@@ -1,138 +1,730 @@
-// Sohbet sitesi sunucusu. Ek paket gerektirmez: "node server.js" yeterli.
+// Muhabbet sunucusu. Ek paket gerektirmez: "node server.js"
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
-const DATA = path.join(__dirname, 'veri.json');
-// İsteğe bağlı: TURN sunucusu gerekirse ICE_SERVERS değişkenine JSON olarak yazılır.
+const FILE = path.join(__dirname, 'veri.json');
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const MEDIA_LIMIT = 60 * 1024 * 1024; // toplam fotoğraf alanı
 let ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
-try { if (process.env.ICE_SERVERS) ICE = JSON.parse(process.env.ICE_SERVERS); }
-catch { console.log('ICE_SERVERS geçerli JSON değil, varsayılan kullanılıyor.'); }
+try { if (process.env.ICE_SERVERS) ICE = JSON.parse(process.env.ICE_SERVERS); } catch { console.log('ICE_SERVERS geçersiz.'); }
 
-let guilds = Object.create(null);
-try { Object.assign(guilds, JSON.parse(fs.readFileSync(DATA, 'utf8'))); } catch {}
-let saveTimer;
-function save() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => fs.writeFile(DATA, JSON.stringify(guilds), () => {}), 500);
+let db = { users: {}, sessions: {}, guilds: {}, dms: {}, messages: {}, mediaIndex: [] };
+const media = new Map(); // id -> data URL
+
+// ---------- Kayıt ----------
+async function redis(...cmd) {
+  const r = await fetch(REDIS_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + REDIS_TOKEN }, body: JSON.stringify(cmd) });
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  return d.result;
+}
+async function load() {
+  if (REDIS_URL) {
+    // Okuma başarısızsa başlatma: boş veriyle eskisinin üstüne yazılmasın.
+    const raw = await redis('GET', 'db');
+    if (raw) db = JSON.parse(raw);
+  } else {
+    try {
+      const d = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+      db = d.db;
+      Object.entries(d.media).forEach(([k, v]) => media.set(k, v));
+    } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  }
+}
+let saveTimer = null, saving = Promise.resolve();
+function write() {
+  saveTimer = null;
+  saving = saving.then(() => REDIS_URL
+    ? redis('SET', 'db', JSON.stringify(db))
+    : fs.promises.writeFile(FILE, JSON.stringify({ db, media: Object.fromEntries(media) }))
+  ).catch((e) => console.log('Kayıt hatası:', e.message));
+  return saving;
+}
+function save() { saveTimer ||= setTimeout(write, 2000); }
+process.on('SIGTERM', () => { clearTimeout(saveTimer); write().then(() => process.exit(0)); });
+
+async function addMedia(dataUrl, max) {
+  if (typeof dataUrl !== 'string' || dataUrl.length > max || !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(dataUrl)) fail('Fotoğraf çok büyük ya da desteklenmiyor');
+  return storeMedia(dataUrl);
+}
+async function storeMedia(dataUrl) {
+  const id = rid(16);
+  if (REDIS_URL) await redis('SET', 'm:' + id, dataUrl);
+  media.set(id, dataUrl);
+  db.mediaIndex.push([id, dataUrl.length]);
+  let total = db.mediaIndex.reduce((n, x) => n + x[1], 0);
+  while (total > MEDIA_LIMIT) {
+    const [old, size] = db.mediaIndex.shift();
+    total -= size;
+    media.delete(old);
+    if (REDIS_URL) redis('DEL', 'm:' + old).catch(() => {});
+  }
+  save();
+  return id;
 }
 
-const clients = new Map(); // id -> {id, token, name, code, voice, muted, sharing, res, last}
-const rid = (n) => crypto.randomBytes(n).toString('hex');
+// ---------- Yardımcılar ----------
+const rid = (n = 8) => crypto.randomBytes(n).toString('hex');
 const clean = (s, n) => String(s ?? '').trim().slice(0, n);
+const has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
+function fail(message) { throw Object.assign(new Error(message), { user: true }); }
+const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 32, (e, k) => (e ? no(e) : ok(k.toString('hex')))));
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+
+const hits = new Map();
+function limit(key, count, ms) {
+  const now = Date.now();
+  const list = (hits.get(key) || []).filter((t) => now - t < ms);
+  if (list.length >= count) fail('Çok hızlısın, biraz bekle');
+  list.push(now);
+  hits.set(key, list);
+}
+setInterval(() => hits.clear(), 3600000).unref();
+
+// ---------- Bağlantılar ----------
+const boards = new Map(); // kanal -> çizgiler (yeniden başlayınca silinir)
+const conns = new Map(); // conn -> {id, user, res, voice, muted, deaf, cam, screen}
+const tickets = new Map(); // tek kullanımlık bağlantı bileti -> kullanıcı
 const send = (c, event, data) => c.res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-const members = (code) => [...clients.values()].filter((c) => c.code === code);
+const connsOf = (user) => [...conns.values()].filter((c) => c.user === user);
+const toUsers = (users, event, data) => conns.forEach((c) => users.includes(c.user) && send(c, event, data));
 
-function broadcastState(code) {
-  const g = guilds[code];
-  if (!g) return;
-  const list = members(code);
-  const data = {
-    name: g.name,
-    channels: g.channels,
-    members: list.map(({ id, name, voice, muted, sharing }) => ({ id, name, voice, muted, sharing })),
-  };
-  list.forEach((c) => send(c, 'state', data));
-}
-
-function readBody(req, cb) {
-  let body = '';
-  req.on('data', (d) => { body += d; if (body.length > 100000) req.destroy(); });
-  req.on('end', () => { try { cb(JSON.parse(body) || {}); } catch { cb(null); } });
-}
-
-const json = (res, status, obj) => {
-  res.writeHead(status, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(obj));
+const publicUser = (id) => {
+  const u = db.users[id];
+  const online = connsOf(id).length > 0;
+  return { id, username: u.username, name: u.name, avatar: u.avatar, about: u.about, status: online && u.status !== 'invisible' ? u.status : 'offline' };
 };
 
-function handle(c, m) {
-  const g = guilds[c.code];
-  if (m.type === 'chat') {
-    const text = clean(m.text, 1000);
-    if (!text || Date.now() - c.last < 300) return;
-    c.last = Date.now();
-    const msg = { name: c.name, text, time: Date.now() };
-    g.messages.push(msg);
-    g.messages = g.messages.slice(-200);
-    save();
-    members(c.code).forEach((x) => send(x, 'chat', msg));
-  } else if (m.type === 'voice') {
-    c.voice = g.channels.includes(m.channel) ? m.channel : null;
-    c.sharing = false;
-    broadcastState(c.code);
-  } else if (m.type === 'status') {
-    c.muted = !!m.muted;
-    c.sharing = !!m.sharing;
-    broadcastState(c.code);
-  } else if (m.type === 'channel') {
-    const name = clean(m.name, 24);
-    if (!name || g.channels.includes(name) || g.channels.length >= 20) return;
-    g.channels.push(name);
-    save();
-    broadcastState(c.code);
-  } else if (m.type === 'signal') {
-    const to = clients.get(m.to);
-    if (to && to.code === c.code) send(to, 'signal', { from: c.id, data: m.data });
-  }
+const PERMS = ['channels', 'messages', 'kick', 'manage'];
+const can = (g, user, perm) => g.owner === user || (g.memberRoles[user] || []).some((id) => g.roles.find((r) => r.id === id)?.perms.includes(perm));
+const canSee = (g, user, ch) => !ch.roles.length || can(g, user, 'channels') || ch.roles.some((r) => (g.memberRoles[user] || []).includes(r));
+function member(user, id, perm) {
+  if (!has(db.guilds, id) || !db.guilds[id].members.includes(user)) fail('Sunucu bulunamadı');
+  if (perm && !can(db.guilds[id], user, perm)) fail('Bunun için yetkin yok');
+  return db.guilds[id];
+}
+// Yetkisi kalmayanları ses kanalından çıkar.
+function checkVoice() {
+  leaveVoiceWhere((c) => { const i = channelInfo(c.voice); return !i || !i.users.includes(c.user); });
 }
 
-http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://x');
-
-  if (req.method === 'GET' && url.pathname === '/') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);
+// Bir kanal kimliğinden, kimlerin erişebildiğini bulur.
+function channelInfo(cid) {
+  if (has(db.dms, cid)) return { users: db.dms[cid], dm: true, type: 'dm' };
+  for (const g of Object.values(db.guilds)) {
+    const ch = g.channels.find((c) => c.id === cid);
+    if (ch) return { guild: g, users: g.members.filter((u) => canSee(g, u, ch)), type: ch.type, channel: ch };
   }
+  return null;
+}
+function access(user, cid) {
+  const info = channelInfo(cid);
+  if (!info || !info.users.includes(user)) fail('Bu kanala erişimin yok');
+  return info;
+}
 
-  if (req.method === 'POST' && url.pathname === '/api/create') {
-    return readBody(req, (b) => {
-      const name = clean(b && b.name, 40);
-      if (!name) return json(res, 400, { error: 'Sunucu adı gerekli' });
-      if (Object.keys(guilds).length >= 200) return json(res, 429, { error: 'Sunucu sınırına ulaşıldı' });
-      const code = rid(6);
-      guilds[code] = { name, channels: ['Sohbet Odası', 'Oyun Odası'], messages: [] };
-      save();
-      json(res, 200, { code });
-    });
-  }
+function snapshot(user) {
+  const guilds = Object.values(db.guilds).filter((g) => g.members.includes(user));
+  const dms = Object.entries(db.dms).filter(([, u]) => u.includes(user)).map(([id, users]) => ({ id, users }));
+  const me = db.users[user];
+  const ids = new Set([user, ...guilds.flatMap((g) => g.members), ...dms.flatMap((d) => d.users)]);
+  for (const g of guilds) for (const ch of g.channels.filter((c) => canSee(g, user, c))) for (const m of db.messages[ch.id] || []) ids.add(m.user);
+  const visible = new Set([...guilds.flatMap((g) => g.channels.filter((c) => canSee(g, user, c)).map((c) => c.id)), ...dms.map((d) => d.id)]);
+  const last = {};
+  for (const cid of visible) last[cid] = db.messages[cid]?.at(-1)?.time || 0;
+  return {
+    me: { ...publicUser(user), status: me.status },
+    users: Object.fromEntries([...ids].filter((i) => has(db.users, i)).map((i) => [i, publicUser(i)])),
+    guilds: guilds.map((g) => ({
+      id: g.id, name: g.name, icon: g.icon, owner: g.owner, members: g.members, invite: g.invite,
+      channels: g.channels.filter((c) => canSee(g, user, c)),
+      roles: g.roles, memberRoles: g.memberRoles, commands: g.commands, xp: g.xp, timeouts: g.timeouts,
+      perms: PERMS.filter((p) => can(g, user, p)),
+      bans: can(g, user, 'kick') ? g.bans : [],
+      bots: can(g, user, 'manage') ? g.bots : [],
+    })),
+    dms,
+    last,
+    voice: [...conns.values()].filter((c) => c.voice && visible.has(c.voice)).map((c) => ({ conn: c.id, user: c.user, channel: c.voice, muted: c.muted, deaf: c.deaf, cam: c.cam, screen: c.screen })),
+  };
+}
+// Art arda değişiklikler tek güncellemede birleştirilir.
+let syncTimer = null;
+function sync() {
+  syncTimer ||= setTimeout(() => {
+    syncTimer = null;
+    conns.forEach((c) => send(c, 'sync', snapshot(c.user)));
+  }, 50);
+}
 
-  if (req.method === 'GET' && url.pathname === '/api/events') {
-    const code = url.searchParams.get('code');
-    const name = clean(url.searchParams.get('name'), 24);
-    // Ücretsiz barındırmada kayıtlar silinebilir: davet linkindeki adla sunucuyu yeniden kur.
-    const guildName = clean(url.searchParams.get('guild'), 40);
-    if (!guilds[code] && guildName && /^[0-9a-f]{12}$/.test(code) && Object.keys(guilds).length < 200) {
-      guilds[code] = { name: guildName, channels: ['Sohbet Odası', 'Oyun Odası'], messages: [] };
-      save();
+function ownGuild(user, id) {
+  if (!has(db.guilds, id) || !db.guilds[id].members.includes(user)) fail('Sunucu bulunamadı');
+  if (db.guilds[id].owner !== user) fail('Bunu sadece sunucu sahibi yapabilir');
+  return db.guilds[id];
+}
+function leaveVoiceWhere(test) {
+  conns.forEach((c) => { if (c.voice && test(c)) { c.voice = c.cam = c.screen = null; send(c, 'voiceKick', {}); } });
+}
+const newChannel = (name, type) => ({ id: rid(), name, type, roles: [], pins: [], locked: false });
+
+// ---------- Mesaj ve bot ----------
+const BOT = 'Muhabbet Bot';
+function post(cid, info, msg) {
+  const list = (db.messages[cid] ||= []);
+  const full = { id: rid(), user: null, text: '', image: null, file: null, poll: null, time: Date.now(), reply: null, reactions: {}, ...msg };
+  list.push(full);
+  if (list.length > 300) list.splice(0, list.length - 300);
+  save();
+  toUsers(info.users, 'message', { channel: cid, message: full });
+  return full;
+}
+const say = (cid, info, text, bot = BOT) => post(cid, info, { bot, text });
+const pick = (list) => list[crypto.randomInt(list.length)];
+const HELP = [
+  '/zar [en büyük sayı]', '/yazitura', '/sec pizza, döner, mantı', '/anket Soru | Seçenek 1 | Seçenek 2',
+  '/hatirlat 10 çayı al (dakika)', '/seviye', '/siralama', '/8top sorun', '/yardim',
+].join('\n');
+
+// Komut ise botun yapacağı işi döndürür.
+function command(user, cid, info, text) {
+  const [cmd, ...words] = text.split(/\s+/), arg = words.join(' ').trim(), name = db.users[user].name;
+  const g = info.guild;
+  const custom = g?.commands.find((c) => c.name === cmd.toLowerCase());
+  if (custom) return () => say(cid, info, custom.reply);
+  switch (cmd.toLocaleLowerCase('tr-TR').replace(/ı/g, 'i')) {
+    case '/yardim': return () => say(cid, info, 'Komutlar:\n' + HELP + (g?.commands.length ? '\n' + g.commands.map((c) => c.name).join('\n') : ''));
+    case '/zar': { const max = Math.min(Math.max(parseInt(arg, 10) || 6, 2), 1000000); return () => say(cid, info, `🎲 ${name}: ${1 + crypto.randomInt(max)} (1-${max})`); }
+    case '/yazitura': return () => say(cid, info, `🪙 ${name}: ${pick(['Yazı', 'Tura'])}`);
+    case '/sec': { const list = arg.split(',').map((x) => x.trim()).filter(Boolean); if (list.length < 2) fail('Örnek: /sec pizza, döner'); return () => say(cid, info, `🤔 Bence: ${pick(list)}`); }
+    case '/8top': return () => say(cid, info, `🎱 ${pick(['Kesinlikle evet', 'Büyük ihtimalle', 'Belki', 'Sonra tekrar sor', 'Pek sanmam', 'Asla'])}`);
+    case '/anket': {
+      const [question, ...options] = arg.split('|').map((x) => x.trim()).filter(Boolean);
+      if (options.length < 2 || options.length > 6) fail('Örnek: /anket Ne oynayalım? | Okey | Tavla');
+      return () => post(cid, info, { user, poll: { question: question.slice(0, 200), options: options.map((o) => ({ text: o.slice(0, 80), votes: [] })) } });
     }
-    if (!guilds[code] || !name) return json(res, 404, { error: 'Sunucu bulunamadı' });
-    if (members(code).length >= 50) return json(res, 429, { error: 'Sunucu dolu' });
-    res.writeHead(200, {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
-      'X-Accel-Buffering': 'no',
-    });
-    const c = { id: rid(8), token: rid(16), name, code, voice: null, muted: false, sharing: false, res, last: 0 };
-    clients.set(c.id, c);
-    send(c, 'hello', { id: c.id, token: c.token, ice: ICE, messages: guilds[code].messages });
-    broadcastState(code);
-    const ping = setInterval(() => res.write(': ping\n\n'), 20000);
-    req.on('close', () => { clearInterval(ping); clients.delete(c.id); broadcastState(code); });
-    return;
+    case '/hatirlat': {
+      const minutes = Number(words[0]), note = words.slice(1).join(' ');
+      if (!(minutes > 0 && minutes <= 10080) || !note) fail('Örnek: /hatirlat 10 çayı al');
+      if (db.reminders.filter((r) => r.user === user).length >= 10) fail('En fazla 10 hatırlatıcı kurabilirsin');
+      return () => { db.reminders.push({ user, channel: cid, note, at: Date.now() + minutes * 60000 }); say(cid, info, `⏰ Tamam ${name}, ${minutes} dakika sonra hatırlatacağım.`); };
+    }
+    case '/seviye': { if (!g) fail('Bu komut sunucuda çalışır'); const xp = g.xp[user] || 0; return () => say(cid, info, `⭐ ${name}: seviye ${level(xp)}, ${xp} puan`); }
+    case '/siralama': {
+      if (!g) fail('Bu komut sunucuda çalışır');
+      const top = Object.entries(g.xp).filter(([u]) => has(db.users, u) && g.members.includes(u)).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      return () => say(cid, info, '🏆 Sıralama\n' + top.map(([u, xp], i) => `${i + 1}. ${db.users[u].name} — seviye ${level(xp)} (${xp})`).join('\n'));
+    }
+    default: return null;
   }
-
-  if (req.method === 'POST' && url.pathname === '/api/send') {
-    return readBody(req, (m) => {
-      const c = m && clients.get(m.id);
-      if (!c || c.token !== m.token) return json(res, 403, { error: 'Oturum yok' });
-      handle(c, m);
-      json(res, 200, { ok: true });
-    });
+}
+const level = (xp) => Math.floor(Math.sqrt(xp / 50));
+const lastXp = new Map();
+function addXp(g, user, cid, info) {
+  if (Date.now() - (lastXp.get(g.id + user) || 0) < 30000) return;
+  lastXp.set(g.id + user, Date.now());
+  const before = level(g.xp[user] || 0);
+  g.xp[user] = (g.xp[user] || 0) + 10;
+  if (level(g.xp[user]) > before) say(cid, info, `🎉 ${db.users[user].name} seviye ${level(g.xp[user])} oldu!`);
+}
+setInterval(() => {
+  const due = (db.reminders || []).filter((r) => r.at <= Date.now());
+  if (!due.length) return;
+  db.reminders = db.reminders.filter((r) => !due.includes(r));
+  for (const r of due) {
+    const info = channelInfo(r.channel);
+    if (info?.users.includes(r.user)) say(r.channel, info, `⏰ @${db.users[r.user].username} hatırlatma: ${r.note}`);
   }
+  save();
+}, 10000).unref();
 
-  res.writeHead(404);
-  res.end();
-}).listen(PORT, () => console.log(`Site hazır: http://localhost:${PORT}`));
+// ---------- Dosya yükleme ----------
+const FILE_LIMIT = 5 * 1024 * 1024;
+const uploads = new Map(); // yüklenmiş ama henüz mesaja eklenmemiş dosyalar
+const recoveryCode = () => rid(8).match(/.{4}/g).join('-');
+
+// ---------- İşlemler ----------
+const ops = {
+  async register(_, b, ip) {
+    limit('reg' + ip, 10, 3600000);
+    const username = clean(b.username, 20).toLowerCase();
+    if (!/^[a-z0-9_.]{3,20}$/.test(username)) fail('Kullanıcı adı 3-20 karakter olmalı: İngilizce harf, rakam, nokta, alt çizgi');
+    const pw = String(b.password || '');
+    if (pw.length < 6 || pw.length > 100) fail('Şifre en az 6 karakter olmalı');
+    const salt = rid(16), hash = await scrypt(pw, salt);
+    if (Object.values(db.users).some((u) => u.username === username)) fail('Bu kullanıcı adı alınmış');
+    if (Object.keys(db.users).length >= 1000) fail('Kayıt sınırı doldu');
+    const id = rid();
+    const recovery = recoveryCode();
+    db.users[id] = { username, name: clean(b.name, 32) || username, salt, hash, avatar: null, about: '', status: 'online', recovery: sha(recovery) };
+    return { ...newSession(id), recovery };
+  },
+  async login(_, b, ip) {
+    limit('log' + ip, 20, 600000);
+    const username = clean(b.username, 20).toLowerCase();
+    const found = Object.entries(db.users).find(([, u]) => u.username === username);
+    const hash = await scrypt(String(b.password || '').slice(0, 100), found ? found[1].salt : 'x');
+    if (!found || found[1].hash !== hash) fail('Kullanıcı adı ya da şifre yanlış');
+    return newSession(found[0]);
+  },
+  async reset(_, b, ip) {
+    limit('reset' + ip, 8, 3600000);
+    const username = clean(b.username, 20).toLowerCase(), pw = String(b.password || '');
+    if (pw.length < 6 || pw.length > 100) fail('Yeni şifre en az 6 karakter olmalı');
+    const found = Object.entries(db.users).find(([, u]) => u.username === username);
+    if (!found || !found[1].recovery || found[1].recovery !== sha(clean(b.code, 40).toLowerCase())) fail('Kullanıcı adı ya da kurtarma kodu yanlış');
+    const [id, u] = found, recovery = recoveryCode();
+    u.hash = await scrypt(pw, u.salt);
+    u.recovery = sha(recovery);
+    for (const [k, v] of Object.entries(db.sessions)) if (v === id) delete db.sessions[k];
+    connsOf(id).forEach((c) => c.res.end());
+    return { ...newSession(id), recovery };
+  },
+  async newRecovery(user, b) {
+    limit('rec' + user, 5, 600000);
+    const u = db.users[user];
+    if (await scrypt(String(b.password || ''), u.salt) !== u.hash) fail('Şifre yanlış');
+    const recovery = recoveryCode();
+    u.recovery = sha(recovery);
+    save();
+    return { recovery };
+  },
+  logout(user, b) { delete db.sessions[sha(b.token)]; save(); connsOf(user).forEach((c) => c.res.end()); },
+  ticket(user) { const t = rid(16); tickets.set(t, user); setTimeout(() => tickets.delete(t), 30000).unref(); return { ticket: t }; },
+
+  async profile(user, b) {
+    const u = db.users[user];
+    if (b.avatar) u.avatar = await addMedia(b.avatar, 200000);
+    if (b.name !== undefined) u.name = clean(b.name, 32) || u.username;
+    if (b.about !== undefined) u.about = clean(b.about, 190);
+    if (['online', 'idle', 'dnd', 'invisible'].includes(b.status)) u.status = b.status;
+    save(); sync();
+  },
+  async password(user, b) {
+    limit('pw' + user, 5, 600000);
+    const u = db.users[user], pw = String(b.password || '');
+    if (await scrypt(String(b.old || ''), u.salt) !== u.hash) fail('Eski şifre yanlış');
+    if (pw.length < 6 || pw.length > 100) fail('Yeni şifre en az 6 karakter olmalı');
+    u.hash = await scrypt(pw, u.salt);
+    for (const [k, v] of Object.entries(db.sessions)) if (v === user && k !== sha(b.token)) delete db.sessions[k];
+    save();
+  },
+
+  guildCreate(user, b) {
+    const name = clean(b.name, 40);
+    if (!name) fail('Sunucu adı gerekli');
+    if (Object.values(db.guilds).filter((g) => g.owner === user).length >= 20) fail('En fazla 20 sunucu kurabilirsin');
+    const id = rid();
+    db.guilds[id] = { id, name, icon: null, owner: user, members: [user], bans: [], invite: rid(5), roles: [], memberRoles: {}, bots: [], commands: [], xp: {}, timeouts: {}, channels: [newChannel('genel', 'text'), newChannel('medya', 'text'), newChannel('Sohbet Odası', 'voice'), newChannel('Oyun Odası', 'voice')] };
+    save(); sync();
+    return { guild: id };
+  },
+  guildJoin(user, b) {
+    limit('join' + user, 20, 600000);
+    const code = clean(b.invite, 200).split('davet=').pop();
+    const g = Object.values(db.guilds).find((x) => x.invite === code);
+    if (!g) fail('Davet kodu geçersiz');
+    if (g.bans.includes(user)) fail('Bu sunucudan yasaklandın');
+    if (!g.members.includes(user)) {
+      if (g.members.length >= 100) fail('Sunucu dolu');
+      g.members.push(user);
+    }
+    save(); sync();
+    return { guild: g.id };
+  },
+  async guildEdit(user, b) {
+    const g = member(user, b.guild, 'manage');
+    if (b.icon) g.icon = await addMedia(b.icon, 200000);
+    if (clean(b.name, 40)) g.name = clean(b.name, 40);
+    if (b.newInvite) g.invite = rid(5);
+    save(); sync();
+  },
+  guildDelete(user, b) {
+    const g = ownGuild(user, b.guild);
+    leaveVoiceWhere((c) => g.channels.some((ch) => ch.id === c.voice));
+    g.channels.forEach((ch) => delete db.messages[ch.id]);
+    delete db.guilds[g.id];
+    save(); sync();
+  },
+  guildLeave(user, b) {
+    const g = member(user, b.guild);
+    if (g.owner === user) fail('Sunucu sahibi ayrılamaz, sunucuyu silebilir');
+    g.members = g.members.filter((m) => m !== user);
+    delete g.memberRoles[user];
+    checkVoice();
+    save(); sync();
+  },
+  kick(user, b) {
+    const g = member(user, b.guild, 'kick');
+    if (b.user === user || b.user === g.owner || !g.members.includes(b.user)) fail('Bu üye atılamaz');
+    if (g.owner !== user && PERMS.some((p) => can(g, b.user, p))) fail('Yetkili birini sadece sahip atabilir');
+    g.members = g.members.filter((m) => m !== b.user);
+    delete g.memberRoles[b.user];
+    if (b.ban) g.bans.push(b.user);
+    checkVoice();
+    save(); sync();
+  },
+  unban(user, b) {
+    const g = member(user, b.guild, 'kick');
+    g.bans = g.bans.filter((x) => x !== b.user);
+    save(); sync();
+  },
+  timeout(user, b) {
+    const g = member(user, b.guild, 'kick');
+    if (b.user === g.owner || !g.members.includes(b.user) || (g.owner !== user && PERMS.some((p) => can(g, b.user, p)))) fail('Bu üye susturulamaz');
+    const minutes = Math.min(Math.max(Number(b.minutes) || 0, 0), 10080);
+    if (minutes) g.timeouts[b.user] = Date.now() + minutes * 60000; else delete g.timeouts[b.user];
+    save(); sync();
+  },
+  // Rolleri yalnız sahip yönetir; böylece kimse kendine yetki ekleyemez.
+  roleSave(user, b) {
+    const g = ownGuild(user, b.guild), name = clean(b.name, 24);
+    if (!name) fail('Rol adı gerekli');
+    const data = { name, color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#99aab5', perms: PERMS.filter((p) => b.perms?.includes(p)) };
+    const role = g.roles.find((r) => r.id === b.role);
+    if (role) Object.assign(role, data);
+    else { if (g.roles.length >= 20) fail('En fazla 20 rol'); g.roles.push({ id: rid(), ...data }); }
+    checkVoice(); save(); sync();
+  },
+  roleDelete(user, b) {
+    const g = ownGuild(user, b.guild);
+    // Özel kanal, son rolü silinince herkese açılmasın diye önce uyar.
+    if (g.channels.some((c) => c.roles.length === 1 && c.roles[0] === b.role)) fail('Bu rol özel bir kanalın tek rolü. Önce kanalın ayarını değiştir.');
+    g.roles = g.roles.filter((r) => r.id !== b.role);
+    for (const u of Object.keys(g.memberRoles)) g.memberRoles[u] = g.memberRoles[u].filter((r) => r !== b.role);
+    g.channels.forEach((c) => { c.roles = c.roles.filter((r) => r !== b.role); });
+    checkVoice(); save(); sync();
+  },
+  roleAssign(user, b) {
+    const g = ownGuild(user, b.guild);
+    if (!g.members.includes(b.user)) fail('Üye bulunamadı');
+    g.memberRoles[b.user] = g.roles.map((r) => r.id).filter((r) => b.roles?.includes(r));
+    checkVoice(); save(); sync();
+  },
+  channelAdd(user, b) {
+    const g = member(user, b.guild, 'channels'), name = clean(b.name, 24);
+    if (!name) fail('Kanal adı gerekli');
+    if (g.channels.length >= 40) fail('Kanal sınırı doldu');
+    g.channels.push(newChannel(name, b.type === 'voice' ? 'voice' : 'text'));
+    save(); sync();
+  },
+  channelEdit(user, b) {
+    const g = member(user, b.guild, 'channels');
+    const ch = g.channels.find((c) => c.id === b.channel);
+    if (!ch) fail('Kanal bulunamadı');
+    ch.name = clean(b.name, 24) || ch.name;
+    ch.roles = g.roles.map((r) => r.id).filter((r) => b.roles?.includes(r));
+    ch.locked = !!b.locked;
+    checkVoice(); save(); sync();
+  },
+  channelDelete(user, b) {
+    const g = member(user, b.guild, 'channels');
+    leaveVoiceWhere((c) => c.voice === b.channel && g.channels.some((x) => x.id === b.channel));
+    if (g.channels.some((c) => c.id === b.channel)) delete db.messages[b.channel];
+    g.channels = g.channels.filter((c) => c.id !== b.channel);
+    save(); sync();
+  },
+  commandSave(user, b) {
+    const g = member(user, b.guild, 'manage');
+    const name = '!' + clean(b.name, 20).toLowerCase().replace(/^[!/]+/, '').replace(/\s+/g, '');
+    const reply = clean(b.reply, 500);
+    g.commands = g.commands.filter((c) => c.name !== name);
+    if (reply && name.length > 1) { if (g.commands.length >= 30) fail('En fazla 30 komut'); g.commands.push({ name, reply }); }
+    save(); sync();
+  },
+  botAdd(user, b) {
+    const g = member(user, b.guild, 'manage'), name = clean(b.name, 24);
+    const ch = g.channels.find((c) => c.id === b.channel && c.type === 'text' && canSee(g, user, c));
+    if (!name || !ch) fail('Bot adı ve yazı kanalı gerekli');
+    if (g.bots.length >= 10) fail('En fazla 10 bot');
+    g.bots.push({ token: rid(20), name, channel: ch.id });
+    save(); sync();
+  },
+  botDelete(user, b) {
+    const g = member(user, b.guild, 'manage');
+    g.bots = g.bots.filter((x) => x.token !== b.bot);
+    save(); sync();
+  },
+
+  dm(user, b) {
+    limit('dm' + user, 20, 60000);
+    const username = clean(b.username, 20).toLowerCase().replace(/^@/, '');
+    const other = Object.keys(db.users).find((i) => db.users[i].username === username);
+    if (!other || other === user) fail('Kullanıcı bulunamadı');
+    const pair = [user, other].sort(), id = 'dm-' + pair.join('-');
+    db.dms[id] = pair;
+    save(); sync();
+    return { channel: id };
+  },
+
+  history(user, b) {
+    access(user, b.channel);
+    return { messages: db.messages[b.channel] || [] };
+  },
+  async message(user, b) {
+    const info = access(user, b.channel);
+    if (info.type === 'voice') fail('Ses kanalına yazılamaz');
+    const g = info.guild;
+    if (g && g.timeouts[user] > Date.now()) fail('Bu sunucuda geçici olarak susturuldun');
+    if (info.channel?.locked && !can(g, user, 'messages')) fail('Bu kanala sadece yetkililer yazabilir');
+    limit('msg' + user, 8, 5000);
+    const text = clean(b.text, 2000);
+    const up = b.file && uploads.get(b.file);
+    const file = up && up.user === user ? { id: b.file, name: up.name, type: up.type, size: up.size } : null;
+    if (!text && !file) return;
+    const run = !file && /^[\/!]/.test(text) ? command(user, b.channel, info, text) : null;
+    const reply = (db.messages[b.channel] || []).find((m) => m.id === b.reply);
+    // Anket komutu kendi mesajını oluşturur; diğer komutlar önce yazılan görünür.
+    if (!run || !text.toLowerCase().startsWith('/anket')) post(b.channel, info, { user, text, file, reply: reply ? reply.id : null });
+    if (file) uploads.delete(b.file);
+    run?.();
+    if (g) addXp(g, user, b.channel, info);
+  },
+  vote(user, b) {
+    const info = access(user, b.channel);
+    limit('vote' + user, 20, 5000);
+    const msg = (db.messages[b.channel] || []).find((m) => m.id === b.id);
+    const option = msg?.poll?.options[b.option];
+    if (!option) return;
+    const had = option.votes.includes(user);
+    msg.poll.options.forEach((o) => { o.votes = o.votes.filter((v) => v !== user); });
+    if (!had) option.votes.push(user);
+    save();
+    toUsers(info.users, 'update', { channel: b.channel, message: msg });
+  },
+  pin(user, b) {
+    const info = access(user, b.channel);
+    if (info.guild && !can(info.guild, user, 'messages')) fail('Sabitlemek için yetkin yok');
+    const msg = (db.messages[b.channel] || []).find((m) => m.id === b.id);
+    if (!msg) return;
+    msg.pinned = !msg.pinned;
+    save();
+    toUsers(info.users, 'update', { channel: b.channel, message: msg });
+  },
+  sound(user, b) {
+    const c = conns.get(b.conn);
+    limit('sound' + user, 4, 5000);
+    if (c?.user !== user || !c.voice || !['alkis', 'korna', 'davul', 'zil', 'huzun', 'zafer'].includes(b.sound)) return;
+    conns.forEach((o) => o.voice === c.voice && send(o, 'sound', { sound: b.sound, user }));
+  },
+  draw(user, b) {
+    const info = access(user, b.channel);
+    limit('draw' + user, 60, 3000);
+    const board = boards.get(b.channel) || [];
+    boards.set(b.channel, board);
+    if (b.clear) board.length = 0;
+    else {
+      const l = b.line;
+      if (!l || !/^#[0-9a-f]{6}$/i.test(l.color) || !Array.isArray(l.points) || l.points.length > 400 || !l.points.every((n) => Number.isFinite(n))) return;
+      board.push({ color: l.color, size: Math.min(Math.max(Number(l.size) || 3, 1), 40), points: l.points });
+      if (board.length > 2000) board.shift();
+    }
+    toUsers(info.users, 'draw', { channel: b.channel, clear: !!b.clear, line: b.clear ? null : board.at(-1) });
+  },
+  board(user, b) { access(user, b.channel); return { lines: boards.get(b.channel) || [] }; },
+  edit(user, b) {
+    const info = access(user, b.channel);
+    const msg = (db.messages[b.channel] || []).find((m) => m.id === b.id);
+    const text = clean(b.text, 2000);
+    if (!msg || msg.user !== user || msg.poll || !text) fail('Bu mesaj düzenlenemez');
+    Object.assign(msg, { text, edited: true });
+    save();
+    toUsers(info.users, 'update', { channel: b.channel, message: msg });
+  },
+  remove(user, b) {
+    const info = access(user, b.channel);
+    const list = db.messages[b.channel] || [];
+    const msg = list.find((m) => m.id === b.id);
+    if (!msg || (msg.user !== user && !(info.guild && can(info.guild, user, 'messages')))) fail('Bu mesaj silinemez');
+    db.messages[b.channel] = list.filter((m) => m !== msg);
+    save();
+    toUsers(info.users, 'remove', { channel: b.channel, id: msg.id });
+  },
+  react(user, b) {
+    const info = access(user, b.channel);
+    limit('react' + user, 20, 5000);
+    const msg = (db.messages[b.channel] || []).find((m) => m.id === b.id);
+    if (!msg || !['👍', '❤️', '😂', '😮', '😢', '🔥'].includes(b.emoji)) return;
+    const who = new Set(msg.reactions[b.emoji]);
+    who.has(user) ? who.delete(user) : who.add(user);
+    if (who.size) msg.reactions[b.emoji] = [...who]; else delete msg.reactions[b.emoji];
+    save();
+    toUsers(info.users, 'update', { channel: b.channel, message: msg });
+  },
+  typing(user, b) {
+    const info = access(user, b.channel);
+    toUsers(info.users.filter((u) => u !== user), 'typing', { channel: b.channel, user });
+  },
+
+  voice(user, b) {
+    const c = conns.get(b.conn);
+    if (!c || c.user !== user) fail('Bağlantı yok');
+    if (b.channel) {
+      const info = access(user, b.channel);
+      if (info.type === 'text') fail('Bu bir yazı kanalı');
+      // Aynı hesap iki yerden aramaya giremez.
+      leaveVoiceWhere((o) => o.user === user && o !== c);
+      const fresh = c.voice !== b.channel;
+      c.voice = b.channel;
+      if (info.dm && fresh) toUsers(info.users.filter((u) => u !== user), 'ring', { channel: b.channel, user });
+    } else c.voice = null;
+    Object.assign(c, { muted: !!b.muted, deaf: !!b.deaf, cam: c.voice ? clean(b.cam, 64) || null : null, screen: c.voice ? clean(b.screen, 64) || null : null });
+    sync();
+  },
+  signal(user, b) {
+    const c = conns.get(b.conn), to = conns.get(b.to);
+    if (c?.user === user && to && c.voice && c.voice === to.voice) send(to, 'signal', { from: c.id, data: b.data });
+  },
+};
+function newSession(user) {
+  const token = rid(24);
+  db.sessions[sha(token)] = user;
+  const keys = Object.keys(db.sessions).filter((k) => db.sessions[k] === user);
+  keys.slice(0, -10).forEach((k) => delete db.sessions[k]);
+  save();
+  return { token };
+}
+
+// ---------- HTTP ----------
+const reply = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#5865f2"/><text x="50" y="68" font-size="52" text-anchor="middle">💬</text></svg>';
+const STATIC = {
+  '/icon.svg': ['image/svg+xml', ICON],
+  '/manifest.json': ['application/manifest+json', JSON.stringify({ name: 'Muhabbet', short_name: 'Muhabbet', start_url: '/', display: 'standalone', background_color: '#1e1f22', theme_color: '#1e1f22', icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }] })],
+  '/sw.js': ['text/javascript', "self.addEventListener('fetch', () => {});"],
+};
+
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://x');
+  if (req.method === 'GET') {
+    if (url.pathname === '/') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);
+    }
+    if (has(STATIC, url.pathname)) {
+      res.writeHead(200, { 'Content-Type': STATIC[url.pathname][0] });
+      return res.end(STATIC[url.pathname][1]);
+    }
+    if (url.pathname.startsWith('/media/')) {
+      const id = url.pathname.slice(7);
+      if (!/^[0-9a-f]{32}$/.test(id)) return reply(res, 404, {});
+      let data = media.get(id);
+      if (!data && REDIS_URL && db.mediaIndex.some((x) => x[0] === id)) {
+        data = await redis('GET', 'm:' + id);
+        if (data) media.set(id, data);
+      }
+      if (!data) return reply(res, 404, {});
+      const [head, body] = data.split(',');
+      const mime = head.slice(5, head.indexOf(';')), buf = Buffer.from(body, 'base64');
+      // Yalnız resim, ses ve video sayfada açılır; diğer her şey indirilir.
+      const inline = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|ogg|quicktime)|audio\/(mpeg|ogg|wav|webm|mp4))$/.test(mime);
+      const headers = { 'Content-Type': inline ? mime : 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=31536000', 'Accept-Ranges': 'bytes' };
+      if (!inline) headers['Content-Disposition'] = `attachment; filename*=UTF-8''${encodeURIComponent(url.searchParams.get('ad') || 'dosya')}`;
+      const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+      if (range && Number(range[1]) < buf.length) {
+        const start = Number(range[1]), end = Math.min(range[2] ? Number(range[2]) : buf.length - 1, buf.length - 1);
+        if (end >= start) {
+          res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${buf.length}` });
+          return res.end(buf.subarray(start, end + 1));
+        }
+      }
+      res.writeHead(200, headers);
+      return res.end(buf);
+    }
+    if (url.pathname === '/api/events') {
+      const ticket = url.searchParams.get('ticket'), user = tickets.get(ticket);
+      tickets.delete(ticket);
+      if (!user) return reply(res, 403, {});
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no' });
+      const c = { id: rid(), user, res, voice: null, muted: false, deaf: false, cam: null, screen: null };
+      conns.set(c.id, c);
+      send(c, 'hello', { conn: c.id, ice: ICE });
+      send(c, 'sync', snapshot(user));
+      sync();
+      const ping = setInterval(() => res.write('event: ping\ndata: 1\n\n'), 20000);
+      res.on('close', () => { clearInterval(ping); conns.delete(c.id); sync(); });
+      return;
+    }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/upload') {
+    const user = db.sessions[sha(String(req.headers['x-token']))];
+    if (!user) return reply(res, 401, { error: 'Oturum yok' });
+    try {
+      limit('up' + user, 8, 60000);
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > FILE_LIMIT) fail('Dosya en fazla 5 MB olabilir');
+        chunks.push(chunk);
+      }
+      if (!size) fail('Dosya boş');
+      let name = 'dosya';
+      try { name = clean(decodeURIComponent(req.headers['x-name']), 100) || name; } catch {}
+      const type = /^[\w.+-]+\/[\w.+-]+$/.test(req.headers['content-type']) ? req.headers['content-type'] : 'application/octet-stream';
+      const id = await storeMedia(`data:${type};base64,${Buffer.concat(chunks).toString('base64')}`);
+      uploads.set(id, { user, name, type, size });
+      return reply(res, 200, { id });
+    } catch (e) {
+      if (!e.user) console.log(e);
+      return reply(res, 400, { error: e.user ? e.message : 'Yükleme başarısız' });
+    }
+  }
+  // Bot adresi: POST /api/bot/<anahtar>  {"text":"..."}
+  if (req.method === 'POST' && url.pathname.startsWith('/api/bot/')) {
+    const key = url.pathname.slice(9);
+    const g = Object.values(db.guilds).find((x) => x.bots.some((b) => b.token === key));
+    if (!g) return reply(res, 404, { error: 'Bot bulunamadı' });
+    const bot = g.bots.find((b) => b.token === key);
+    let raw = '';
+    for await (const chunk of req) { raw += chunk; if (raw.length > 10000) return req.destroy(); }
+    try {
+      limit('bot' + key, 10, 10000);
+      const text = clean(JSON.parse(raw).text, 2000), info = channelInfo(bot.channel);
+      if (!text || !info) fail('text alanı gerekli');
+      say(bot.channel, info, text, bot.name);
+      return reply(res, 200, { ok: true });
+    } catch (e) { return reply(res, 400, { error: e.user ? e.message : 'Geçersiz istek' }); }
+  }
+  if (req.method === 'POST' && url.pathname === '/api/rpc') {
+    let size = 0;
+    const chunks = [];
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > 1000000) return req.destroy();
+      chunks.push(chunk);
+    }
+    try {
+      const body = JSON.parse(Buffer.concat(chunks).toString());
+      if (!has(ops, body.op)) return reply(res, 400, { error: 'Bilinmeyen işlem' });
+      let user = null;
+      if (!['login', 'register', 'reset'].includes(body.op)) {
+        user = db.sessions[sha(String(body.token))];
+        if (!user) return reply(res, 401, { error: 'Oturum süresi doldu, tekrar giriş yap' });
+      }
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0];
+      return reply(res, 200, (await ops[body.op](user, body, ip)) || {});
+    } catch (e) {
+      if (!e.user) console.log(e);
+      return reply(res, 400, { error: e.user ? e.message : 'Bir şeyler ters gitti' });
+    }
+  }
+  reply(res, 404, {});
+}
+
+function upgrade() {
+  for (const g of Object.values(db.guilds)) {
+    g.roles ||= []; g.memberRoles ||= {}; g.bots ||= []; g.commands ||= []; g.xp ||= {}; g.timeouts ||= {};
+    for (const c of g.channels) { c.roles ||= []; c.pins ||= []; }
+  }
+  db.reminders ||= [];
+}
+
+load().then(() => {
+  upgrade();
+  http.createServer((req, res) => handle(req, res).catch((e) => { console.log(e); res.destroy(); }))
+    .listen(PORT, () => console.log(`Site hazır: http://localhost:${PORT} (kayıt: ${REDIS_URL ? 'Upstash' : 'dosya'})`));
+}).catch((e) => { console.log('Veriler okunamadı:', e.message); process.exit(1); });

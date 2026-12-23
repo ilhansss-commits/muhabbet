@@ -3,326 +3,1022 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e1f22">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
 <title>Muhabbet</title>
 <style>
-  :root { --bg:#16141f; --panel:#1f1c2b; --line:#322d45; --text:#eeeaf7; --muted:#9d96b5; --accent:#ff9f43; --danger:#ef5b6b; --ok:#4cd08a; }
+  :root { --rail:#1e1f22; --side:#2b2d31; --bg:#313338; --input:#383a40; --hover:#3f4147; --text:#dbdee1; --muted:#949ba4; --accent:#5865f2; --ok:#23a55a; --warn:#f0b232; --bad:#da373c; }
+  :root[data-theme=amoled] { --rail:#000; --side:#0b0b0d; --bg:#111214; --input:#1c1d21; --hover:#26272c; }
+  :root[data-theme=aydinlik] { --rail:#e3e5e8; --side:#f2f3f5; --bg:#fff; --input:#ebedef; --hover:#dfe1e5; --text:#2e3338; --muted:#5c646e; }
+  :root[data-theme=okyanus] { --rail:#08141b; --side:#0f222d; --bg:#152d3a; --input:#1d3b4b; --hover:#24485b; --accent:#0e9fb5; }
+  :root[data-theme=seker] { --rail:#1d101c; --side:#2b1829; --bg:#362033; --input:#442a41; --hover:#53344f; --accent:#d9468f; }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--text); height:100vh; height:100dvh; }
   [hidden] { display:none !important; }
-  input,button { font:inherit; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--text); padding:9px 12px; }
-  input { width:100%; min-width:0; }
-  button { cursor:pointer; background:var(--line); }
-  button:disabled { opacity:.45; cursor:default; }
-  button.main { background:var(--accent); border-color:var(--accent); color:#231505; font-weight:600; }
-  button.danger { background:var(--danger); border-color:var(--danger); color:#fff; }
-  h1 { margin:0 0 4px; font-size:28px; }
-  h2 { font-size:13px; color:var(--muted); margin:18px 0 6px; font-weight:600; }
-  p { color:var(--muted); margin:0 0 14px; }
-  #home { max-width:380px; margin:0 auto; padding:10vh 20px; display:flex; flex-direction:column; gap:10px; }
-  #app { display:grid; grid-template-columns:240px 1fr 300px; grid-template-rows:100%; height:100%; }
-  aside, .chat { background:var(--panel); padding:14px; display:flex; flex-direction:column; min-height:0; }
-  aside { border-right:1px solid var(--line); overflow-y:auto; }
-  .chat { border-left:1px solid var(--line); }
-  main { display:flex; flex-direction:column; min-width:0; min-height:0; padding:14px; gap:12px; }
-  .channel { width:100%; text-align:left; background:none; border-color:transparent; }
-  .channel.on { background:var(--line); }
-  .person { padding:2px 0 2px 26px; color:var(--muted); font-size:14px; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; }
-  #screens { flex:1; min-height:0; overflow:auto; display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); align-content:start; }
-  figure { margin:0; background:#000; border-radius:10px; overflow:hidden; }
-  video { width:100%; display:block; max-height:70vh; cursor:pointer; }
-  figcaption { padding:6px 10px; font-size:13px; background:var(--panel); }
-  #messages { flex:1; overflow-y:auto; min-height:0; margin-bottom:10px; }
-  .msg { margin-bottom:8px; overflow-wrap:anywhere; }
-  .msg b { color:var(--accent); margin-right:6px; }
-  .msg small { color:var(--muted); }
-  #error { color:var(--danger); }
-  @media (max-width:800px) {
-    #app { grid-template-columns:1fr; grid-template-rows:auto auto 50vh; height:auto; }
-    aside, .chat { border:0; }
-    #screens { max-height:50vh; }
+  html,body { height:100%; }
+  body { margin:0; font:15px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--text); overflow:hidden; }
+  button,input,select,textarea { font:inherit; color:inherit; }
+  input,select,textarea { background:var(--input); border:1px solid transparent; border-radius:8px; padding:10px 12px; width:100%; min-width:0; }
+  input:focus,textarea:focus { outline:2px solid var(--accent); }
+  button { cursor:pointer; border:0; border-radius:8px; padding:8px 12px; background:var(--input); }
+  button:hover { filter:brightness(1.15); }
+  button.main { background:var(--accent); color:#fff; font-weight:600; }
+  button.bad { background:var(--bad); color:#fff; }
+  button.off { background:var(--bad); color:#fff; }
+  button.ghost { background:none; padding:4px 7px; color:var(--muted); }
+  h1,h2,h3 { margin:0; }
+  h3 { font-size:12px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; margin:14px 6px 4px; }
+  #auth { height:100%; display:grid; place-items:center; padding:16px; overflow:auto; background:linear-gradient(135deg,var(--accent),var(--rail) 70%); }
+  .card { background:var(--side); border-radius:16px; padding:26px; width:100%; max-width:400px; display:flex; flex-direction:column; gap:12px; box-shadow:0 20px 60px #0008; }
+  .err { color:#ff8a8d; }
+  #app { height:100%; display:grid; grid-template-columns:72px 240px minmax(0,1fr) 230px; grid-template-rows:100%; }
+  #rail { background:var(--rail); display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 0; overflow-y:auto; }
+  #rail button { flex:none; width:48px; height:48px; border-radius:50%; padding:0; font-weight:700; font-size:18px; background:var(--bg) center/cover; position:relative; }
+  #rail button.on,#rail button:hover { border-radius:16px; background-color:var(--accent); color:#fff; }
+  .dot { position:absolute; right:0; top:0; width:12px; height:12px; border-radius:50%; background:var(--bad); }
+  #side { background:var(--side); display:flex; flex-direction:column; min-height:0; }
+  .head { height:50px; flex:none; display:flex; align-items:center; gap:8px; padding:0 12px; border-bottom:1px solid #0003; font-weight:700; }
+  .head .grow,.grow { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #list { flex:1; overflow-y:auto; padding:6px; }
+  .item { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:6px; cursor:pointer; color:var(--muted); }
+  .item:hover,.item.on { background:var(--hover); color:var(--text); }
+  .item.unread { color:var(--text); font-weight:700; }
+  .item.unread::after { content:''; width:8px; height:8px; border-radius:50%; background:var(--text); }
+  .item .ghost { padding:0 4px; }
+  .sub { margin-left:22px; padding:3px 6px; font-size:14px; }
+  .avatar { flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-weight:700; color:#111; background:center/cover; position:relative; }
+  .avatar.small { width:24px; height:24px; font-size:12px; }
+  .avatar[data-status]::after { content:''; position:absolute; right:-2px; bottom:-2px; width:11px; height:11px; border-radius:50%; border:2px solid var(--side); background:#80848e; }
+  .avatar[data-status=online]::after { background:var(--ok); }
+  .avatar[data-status=idle]::after { background:var(--warn); }
+  .avatar[data-status=dnd]::after { background:var(--bad); }
+  .talking .avatar { box-shadow:0 0 0 2px var(--ok); }
+  #voicebar { padding:8px; border-top:1px solid #0003; }
+  #voicebar .row { display:flex; gap:4px; flex-wrap:wrap; margin-top:6px; }
+  #voicebar button { flex:1; }
+  #mebar { display:flex; gap:8px; align-items:center; padding:8px; background:var(--rail); }
+  #main { display:flex; flex-direction:column; min-width:0; min-height:0; }
+  #stage { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:8px; padding:8px; background:var(--rail); max-height:55%; overflow:auto; flex:none; }
+  #stage:empty { display:none; }
+  figure { margin:0; background:#000; border-radius:10px; overflow:hidden; position:relative; }
+  figure video { display:block; width:100%; height:100%; max-height:50vh; object-fit:contain; cursor:pointer; }
+  figcaption { position:absolute; left:8px; bottom:8px; background:#000a; color:#fff; padding:2px 8px; border-radius:6px; font-size:12px; }
+  #messages { flex:1; overflow-y:auto; padding:12px 0; min-height:0; }
+  .msg { display:flex; gap:12px; padding:5px 16px; position:relative; }
+  .msg:hover { background:#0000001a; }
+  .msg.mention { background:#f0b23222; }
+  .body { min-width:0; flex:1; overflow-wrap:anywhere; white-space:pre-wrap; }
+  .body small { color:var(--muted); margin-left:8px; font-size:12px; }
+  .body img { display:block; max-width:min(420px,100%); max-height:320px; border-radius:8px; margin-top:4px; cursor:pointer; }
+  .body a { color:#00a8fc; }
+  .quote { color:var(--muted); font-size:13px; border-left:3px solid var(--muted); padding-left:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tools { position:absolute; right:12px; top:-10px; background:var(--side); border-radius:8px; display:none; z-index:2; box-shadow:0 2px 8px #0006; }
+  .msg:hover .tools,.msg.open .tools { display:flex; }
+  .tools button { background:none; padding:4px 7px; }
+  .react { padding:1px 8px; margin:4px 4px 0 0; font-size:13px; border:1px solid transparent; }
+  .react.mine { border-color:var(--accent); }
+  #composer { padding:0 12px 12px; }
+  #composer .bar { display:flex; gap:6px; background:var(--input); border-radius:10px; padding:4px; align-items:flex-end; }
+  #text { resize:none; max-height:120px; background:none; outline:0; }
+  #hint { font-size:12px; color:var(--muted); min-height:18px; padding:0 4px; display:flex; gap:8px; }
+  #members { background:var(--side); overflow-y:auto; padding:6px; }
+  .mobile { display:none; }
+  .check { flex-direction:row !important; align-items:center; gap:8px !important; font-size:14px !important; color:var(--text) !important; }
+  .check input { width:auto; }
+  .tag { background:var(--accent); color:#fff; border-radius:4px; font-size:10px; padding:1px 4px; margin-left:6px; }
+  .body video, .body audio { display:block; max-width:min(420px,100%); max-height:320px; margin-top:4px; border-radius:8px; }
+  .filebox { display:inline-block; margin-top:4px; padding:10px 14px; background:var(--side); border-radius:8px; }
+  .poll { background:var(--side); border-radius:10px; padding:10px; max-width:420px; margin-top:4px; white-space:normal; }
+  .poll button { display:flex; justify-content:space-between; width:100%; margin-top:6px; text-align:left; gap:8px; }
+  .poll button.mine { outline:2px solid var(--accent); }
+  .msg.pinned { border-left:3px solid var(--warn); }
+  #board { width:100%; aspect-ratio:16/10; background:#fff; border-radius:8px; touch-action:none; cursor:crosshair; }
+  dialog.wide { width:min(900px,96vw); }
+  .results { max-height:45vh; overflow:auto; display:flex; flex-direction:column; gap:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  dialog { background:var(--side); color:var(--text); border:0; border-radius:14px; padding:20px; width:min(420px,94vw); max-height:88vh; }
+  dialog::backdrop { background:#000a; }
+  dialog form { display:flex; flex-direction:column; gap:10px; }
+  dialog label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--rail); border:1px solid var(--accent); padding:10px 16px; border-radius:10px; z-index:9; display:flex; gap:10px; align-items:center; max-width:92vw; }
+  @media (max-width:850px) {
+    #app { grid-template-columns:64px minmax(0,1fr); }
+    #main,#members { grid-column:1 / -1; grid-row:1; }
+    #side,#rail,#members { grid-row:1; }
+    #rail,#side,#members { display:none; }
+    #app.menu #rail,#app.menu #side { display:flex; }
+    #app.menu #main { display:none; }
+    #app.people #main { display:none; }
+    #app.people #members { display:block; }
+    .mobile { display:inline-block; }
   }
 </style>
 </head>
 <body>
 
-<section id="home">
-  <h1>Muhabbet</h1>
-  <p>Arkadaşlarınla sesli konuş, ekranını paylaş.</p>
-  <input id="nick" placeholder="Takma adın" maxlength="24">
-  <div id="createBox" class="row" style="flex-wrap:nowrap">
-    <input id="guildName" placeholder="Yeni sunucu adı" maxlength="40">
-    <button id="create" class="main">Oluştur</button>
-  </div>
-  <h2 id="joinTitle">Ya da davet koduyla katıl</h2>
-  <div class="row" style="flex-wrap:nowrap">
-    <input id="code" placeholder="Davet kodu">
-    <button id="join">Katıl</button>
-  </div>
-  <div id="error"></div>
+<section id="auth" hidden>
+  <form class="card" id="authForm">
+    <h1>💬 Muhabbet</h1>
+    <div id="authText" style="color:var(--muted)">Arkadaşlarınla konuş, yaz, ekranını paylaş.</div>
+    <input id="username" placeholder="Kullanıcı adı" autocomplete="username" maxlength="20" required>
+    <input id="displayName" placeholder="Görünen ad" maxlength="32" hidden>
+    <input id="password" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" required>
+    <div class="err" id="authError"></div>
+    <button class="main" id="authButton">Giriş yap</button>
+    <button type="button" id="authSwitch">Hesabın yok mu? Kayıt ol</button>
+    <button type="button" id="forgot" class="ghost">Şifremi unuttum</button>
+  </form>
 </section>
 
 <div id="app" hidden>
-  <aside>
-    <strong id="title"></strong>
-    <button id="invite" style="margin-top:8px">Davet linkini kopyala</button>
-    <h2>Sesli kanallar</h2>
-    <div id="channels"></div>
-    <button id="addChannel" class="channel">+ Kanal ekle</button>
-    <h2>Çevrimiçi</h2>
-    <div id="online"></div>
-  </aside>
-  <main>
-    <div class="row">
-      <button id="mute" disabled>Mikrofonu kapat</button>
-      <button id="share" disabled>Ekran paylaş</button>
-      <button id="leave" class="danger" disabled>Aramadan ayrıl</button>
-    </div>
-    <div id="status" style="color:var(--muted)">Konuşmak için soldan bir sesli kanala tıkla.</div>
-    <div id="screens"></div>
-  </main>
-  <section class="chat">
+  <nav id="rail"></nav>
+  <div id="side">
+    <div class="head" id="sideHead"></div>
+    <div id="list"></div>
+    <div id="voicebar" hidden></div>
+    <div id="mebar"></div>
+  </div>
+  <main id="main">
+    <div class="head" id="mainHead"></div>
+    <div id="stage"></div>
     <div id="messages"></div>
-    <form id="chatForm" class="row" style="flex-wrap:nowrap">
-      <input id="text" placeholder="Mesaj yaz" maxlength="1000" autocomplete="off">
-      <button class="main">Gönder</button>
-    </form>
-  </section>
+    <div id="composer">
+      <div id="hint"></div>
+      <div class="bar">
+        <button class="ghost" id="attach" title="Dosya ekle">➕</button>
+        <textarea id="text" rows="1" maxlength="2000"></textarea>
+        <button class="ghost" id="emoji" title="Emoji">😀</button>
+        <button class="main" id="sendButton">Gönder</button>
+      </div>
+    </div>
+  </main>
+  <div id="members"></div>
 </div>
+<dialog id="dialog"></dialog>
+<div id="toast" hidden></div>
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="anyFile" hidden>
 
 <script>
 const $ = (id) => document.getElementById(id);
-let me = null, state = null, events = null, ice = [], guildCode = '', nick = '';
-let guildName = new URLSearchParams(location.search).get('ad') || '';
-let joining = null, myVoice = null, mic = null, screen = null, muted = false;
-const peers = new Map(); // id -> bağlantı bilgisi
-
-const el = (tag, text, cls) => {
-  const e = document.createElement(tag);
-  if (text != null) e.textContent = text;
-  if (cls) e.className = cls;
-  return e;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
 };
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  Object.assign(e, props);
+  e.append(...kids.filter((k) => k != null && k !== false));
+  return e;
+}
+const btn = (text, onclick, className = '', title = '') => el('button', { type: 'button', textContent: text, onclick, className, title });
 
-// Mesajlar sırayla gitsin diye zincirlenir.
+let token = store.get('token'), S = null, conn = null, ice = [], events = null;
+let guildId = store.get('guild') || null, channelId = store.get('channel') || null;
+let messages = [], replyTo = null, editing = null, registering = false;
+const typers = new Map();
+const read = JSON.parse(store.get('read') || '{}');
+const volumes = JSON.parse(store.get('volumes') || '{}');
+document.documentElement.dataset.theme = store.get('theme') || 'koyu';
+
+// ---------- Sunucuyla konuşma ----------
+async function api(op, data = {}) {
+  const r = await fetch('/api/rpc', { method: 'POST', body: JSON.stringify({ ...data, op, token, conn }) });
+  const d = await r.json().catch(() => ({ error: 'Sunucuya ulaşılamadı' }));
+  if (r.status === 401 && S) logoutLocal();
+  if (!r.ok) throw new Error(d.error);
+  return d;
+}
+const run = (op, data) => api(op, data).catch((e) => toast(e.message));
+// Arama mesajları sırayla gitmeli.
 let queue = Promise.resolve();
-function post(msg) {
-  queue = queue.then(() => me && fetch('/api/send', {
-    method: 'POST', body: JSON.stringify({ ...msg, id: me.id, token: me.token }),
-  })).catch(() => {});
+const ordered = (op, data) => (queue = queue.then(() => run(op, data)));
+
+let toastTimer;
+function toast(text, action, label) {
+  $('toast').replaceChildren(el('span', { textContent: text }), ...(action ? [btn(label, () => { $('toast').hidden = true; action(); }, 'main')] : []));
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, action ? 20000 : 4000);
 }
 
 // ---------- Giriş ----------
-const params = new URLSearchParams(location.search);
-$('code').value = params.get('s') || '';
-if (params.get('s')) { $('createBox').hidden = true; $('joinTitle').textContent = 'Davet edildin'; }
-try { $('nick').value = localStorage.getItem('nick') || ''; } catch {}
-
-function needNick() {
-  nick = $('nick').value.trim();
-  if (!nick) { $('error').textContent = 'Önce bir takma ad yaz.'; return false; }
-  try { localStorage.setItem('nick', nick); } catch {}
-  return true;
+function showAuth() {
+  $('auth').hidden = false;
+  $('app').hidden = true;
+  if (new URLSearchParams(location.search).get('davet')) $('authText').textContent = 'Bir sunucuya davet edildin. Giriş yap ya da kayıt ol.';
 }
-$('create').onclick = async () => {
-  if (!needNick()) return;
-  const r = await fetch('/api/create', { method: 'POST', body: JSON.stringify({ name: $('guildName').value }) });
-  const d = await r.json();
-  if (!r.ok) { $('error').textContent = d.error; return; }
-  guildName = $('guildName').value.trim();
-  enter(d.code);
+$('authSwitch').onclick = () => {
+  registering = !registering;
+  $('displayName').hidden = !registering;
+  $('authButton').textContent = registering ? 'Kayıt ol' : 'Giriş yap';
+  $('authSwitch').textContent = registering ? 'Zaten hesabın var mı? Giriş yap' : 'Hesabın yok mu? Kayıt ol';
+  $('authError').textContent = '';
 };
-$('join').onclick = () => {
-  if (!needNick()) return;
-  const v = $('code').value.trim();
-  if (!v.includes('?s=')) return enter(v);
-  const q = new URLSearchParams(v.slice(v.indexOf('?')));
-  guildName = q.get('ad') || '';
-  enter(q.get('s'));
+$('authForm').onsubmit = async (e) => {
+  e.preventDefault();
+  $('authError').textContent = '';
+  try {
+    const d = await api(registering ? 'register' : 'login', { username: $('username').value, password: $('password').value, name: $('displayName').value });
+    token = d.token;
+    store.set('token', token);
+    $('password').value = '';
+    start();
+    if (d.recovery) showRecovery(d.recovery);
+  } catch (err) { $('authError').textContent = err.message; }
 };
+function showRecovery(code) {
+  const box = el('input', { value: code, readOnly: true });
+  modal('Kurtarma kodun', [el('div', { textContent: 'Şifreni unutursan hesabını yalnız bu kodla geri alabilirsin. Bir yere yaz. Bir daha gösterilmeyecek.' }), box,
+    btn('Kopyala', () => navigator.clipboard.writeText(code).then(() => toast('Kopyalandı'), () => box.select()), 'main')]);
+}
+$('forgot').onclick = () => {
+  const user = el('input', { placeholder: 'Kullanıcı adı', required: true, value: $('username').value });
+  const code = el('input', { placeholder: 'Kurtarma kodu', required: true });
+  const pw = el('input', { type: 'password', placeholder: 'Yeni şifre (en az 6)', required: true });
+  modal('Şifre sıfırla', [user, code, pw], 'Sıfırla', async () => {
+    const d = await api('reset', { username: user.value, code: code.value, password: pw.value });
+    token = d.token;
+    store.set('token', token);
+    start();
+    setTimeout(showRecovery, 100, d.recovery);
+  });
+};
+function logoutLocal() {
+  leaveVoice(false);
+  token = S = conn = null;
+  store.set('token', null);
+  events?.close();
+  if ($('dialog').open) $('dialog').close();
+  showAuth();
+}
 
-function enter(code) {
-  guildCode = code;
-  events = new EventSource(`/api/events?code=${encodeURIComponent(code)}&name=${encodeURIComponent(nick)}&guild=${encodeURIComponent(guildName)}`);
-  events.addEventListener('hello', (e) => {
-    const d = JSON.parse(e.data);
-    const rejoin = myVoice;
+let retry;
+async function start() {
+  clearTimeout(retry);
+  if (!token) return showAuth();
+  let ticket;
+  try { ({ ticket } = await api('ticket')); }
+  catch { if (token) retry = setTimeout(start, 3000); return; }
+  events?.close();
+  events = new EventSource('/api/events?ticket=' + ticket);
+  const on = (name, fn) => events.addEventListener(name, (e) => fn(JSON.parse(e.data)));
+  on('hello', (d) => {
+    const rejoin = voice.channel;
     closeAll();
-    me = { id: d.id, token: d.token };
+    conn = d.conn;
     ice = d.ice;
-    $('home').hidden = true;
-    $('app').hidden = false;
-    $('messages').replaceChildren();
-    d.messages.forEach(addMessage);
-    if (rejoin) post({ type: 'voice', channel: rejoin });
-    if (rejoin) post({ type: 'status', muted, sharing: !!screen });
+    if (rejoin) sendVoice();
   });
-  events.addEventListener('state', (e) => {
-    state = JSON.parse(e.data);
-    guildName = state.name;
-    history.replaceState(null, '', '?' + new URLSearchParams({ s: guildCode, ad: guildName }));
-    render();
+  on('sync', onSync);
+  on('message', onMessage);
+  on('update', ({ channel, message }) => { if (channel === channelId) { messages = messages.map((m) => (m.id === message.id ? message : m)); renderMessages(); } });
+  on('remove', ({ channel, id }) => { if (channel === channelId) { messages = messages.filter((m) => m.id !== id); renderMessages(); } });
+  on('typing', ({ channel, user }) => {
+    if (channel !== channelId) return;
+    typers.set(user, Date.now() + 4000);
+    renderHint();
+    setTimeout(renderHint, 4100);
   });
-  events.addEventListener('chat', (e) => addMessage(JSON.parse(e.data)));
-  events.addEventListener('signal', (e) => { const d = JSON.parse(e.data); onSignal(d.from, d.data); });
-  events.onerror = () => {
-    if (events.readyState === EventSource.CLOSED) $('error').textContent = 'Sunucu bulunamadı. Davet kodunu kontrol et.';
-  };
+  on('ring', ({ channel, user }) => {
+    if (voice.channel === channel) return;
+    const name = userOf(user).name;
+    beep(880); setTimeout(() => beep(880), 350);
+    notify(name, 'seni arıyor');
+    toast(name + ' seni arıyor', () => { openChannel(null, channel); joinVoice(channel); }, 'Katıl');
+  });
+  on('signal', (d) => onSignal(d.from, d.data));
+  on('sound', ({ sound, user }) => { if (!voice.deaf) playSound(sound, volumes[user] ?? 1); });
+  on('draw', (d) => { if (d.channel === boardChannel) { if (d.clear) boardClear(); else drawLine(d.line); } });
+  on('voiceKick', () => leaveVoice(false));
+  events.onerror = () => { events.close(); retry = setTimeout(start, 3000); };
 }
 
-// ---------- Arayüz ----------
-function addMessage(m) {
-  const row = el('div', null, 'msg');
-  const time = new Date(m.time).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  row.append(el('b', m.name), el('small', time), el('div', m.text));
-  $('messages').append(row);
-  $('messages').scrollTop = $('messages').scrollHeight;
+let joinedInvite = false;
+async function onSync(data) {
+  const first = !S;
+  S = data;
+  $('auth').hidden = true;
+  $('app').hidden = false;
+  if (first) for (const [cid, time] of Object.entries(S.last)) read[cid] ??= time;
+  const invite = new URLSearchParams(location.search).get('davet');
+  if (invite && !joinedInvite) {
+    joinedInvite = true;
+    history.replaceState(null, '', '/');
+    try { const d = await api('guildJoin', { invite }); return goGuild(d.guild); }
+    catch (e) { toast(e.message); }
+  }
+  // Açık sunucu/kanal artık yoksa ana sayfaya dön.
+  if (guildId && !S.guilds.some((g) => g.id === guildId)) guildId = null;
+  const valid = channelId && (guildId ? guild().channels.some((c) => c.id === channelId && c.type === 'text') : S.dms.some((d) => d.id === channelId));
+  if (!valid) return openGuild(guildId);
+  if (first) return openChannel(guildId, channelId);
+  render();
+  syncPeers();
 }
+
+// ---------- Gezinme ----------
+const guild = () => S.guilds.find((g) => g.id === guildId);
+const may = (g, perm) => !!g && g.perms.includes(perm);
+const rolesOf = (g, id) => (g ? g.roles.filter((r) => g.memberRoles[id]?.includes(r.id)) : []);
+const PERM_NAMES = [['channels', 'Kanalları yönet'], ['messages', 'Mesajları sil ve sabitle'], ['kick', 'Üye at, yasakla, sustur'], ['manage', 'Sunucuyu ve botları yönet']];
+const check = (text, checked) => { const box = el('input', { type: 'checkbox', checked }); return { box, row: el('label', { className: 'check' }, box, text) }; };
+const userOf = (id) => S.users[id] || { id, name: 'Silinmiş kullanıcı', username: '?', status: 'offline' };
+const dmOther = (dm) => userOf(dm.users.find((u) => u !== S.me.id));
+
+function openGuild(id) {
+  const g = S.guilds.find((x) => x.id === id);
+  const first = g ? g.channels.find((c) => c.type === 'text')?.id : null;
+  openChannel(g ? id : null, first || null);
+}
+// Yeni sunucu ya da sohbet listeye düşünce aç.
+const goGuild = (id) => (S?.guilds.some((g) => g.id === id) ? openGuild(id) : setTimeout(goGuild, 80, id));
+const goDm = (id) => (S?.dms.some((d) => d.id === id) ? openChannel(null, id) : setTimeout(goDm, 80, id));
+async function openChannel(gid, cid) {
+  guildId = gid;
+  channelId = cid;
+  store.set('guild', gid);
+  store.set('channel', cid);
+  messages = [];
+  replyTo = editing = null;
+  typers.clear();
+  $('text').value = '';
+  render();
+  syncPeers();
+  if (!cid) return;
+  try {
+    const d = await api('history', { channel: cid });
+    if (channelId !== cid) return;
+    messages = d.messages;
+    markRead();
+    render();
+    $('messages').scrollTop = $('messages').scrollHeight;
+  } catch (e) { toast(e.message); }
+}
+function markRead() {
+  if (!channelId) return;
+  read[channelId] = messages.at(-1)?.time || Date.now();
+  S.last[channelId] = Math.min(S.last[channelId] || 0, read[channelId]);
+  store.set('read', JSON.stringify(read));
+}
+const unread = (cid) => cid !== channelId && (S.last[cid] || 0) > (read[cid] || 0);
+
+// ---------- Çizim ----------
+function avatar(u, small, status) {
+  const a = el('span', { className: 'avatar' + (small ? ' small' : '') });
+  if (u.avatar) a.style.backgroundImage = `url(/media/${u.avatar})`;
+  else {
+    a.textContent = [...u.name][0].toLocaleUpperCase('tr-TR');
+    a.style.backgroundColor = `hsl(${[...u.username].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7)} 75% 68%)`;
+  }
+  if (status) a.dataset.status = u.status;
+  return a;
+}
+const mobileMenu = (cls) => { const c = $('app').classList; const had = c.contains(cls); c.remove('menu', 'people'); if (!had && cls) c.add(cls); };
 
 function render() {
-  $('title').textContent = state.name;
-  $('channels').replaceChildren(...state.channels.map((ch) => {
-    const box = el('div');
-    const b = el('button', '🔊 ' + ch, 'channel' + (ch === myVoice ? ' on' : ''));
-    b.onclick = () => joinVoice(ch);
-    box.append(b, ...state.members.filter((m) => m.voice === ch).map((m) =>
-      el('div', m.name + (m.muted ? ' 🔇' : '') + (m.sharing ? ' 🖥️' : ''), 'person')));
-    return box;
+  renderRail();
+  renderSide();
+  renderHead();
+  renderMessages();
+  renderMembers();
+  renderVoiceBar();
+  renderStage();
+}
+
+function renderRail() {
+  const home = btn('💬', () => openGuild(null), guildId ? '' : 'on', 'Özel mesajlar');
+  if (S.dms.some((d) => unread(d.id))) home.append(el('span', { className: 'dot' }));
+  $('rail').replaceChildren(home, ...S.guilds.map((g) => {
+    const b = btn(g.icon ? '' : [...g.name][0].toLocaleUpperCase('tr-TR'), () => openGuild(g.id), g.id === guildId ? 'on' : '', g.name);
+    if (g.icon) b.style.backgroundImage = `url(/media/${g.icon})`;
+    if (g.channels.some((c) => unread(c.id))) b.append(el('span', { className: 'dot' }));
+    return b;
+  }), btn('＋', addGuild, '', 'Sunucu oluştur veya katıl'));
+}
+
+function renderSide() {
+  const me = S.me;
+  $('mebar').replaceChildren(avatar(me, false, true), el('div', { className: 'grow' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn('⚙️', settings, 'ghost', 'Ayarlar'));
+  const g = guild();
+  if (!g) {
+    $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: 'Özel mesajlar' }), btn('✏️', newDm, 'ghost', 'Yeni mesaj'));
+    $('list').replaceChildren(...S.dms.map((d) => {
+      const u = dmOther(d);
+      return el('div', { className: `item${d.id === channelId ? ' on' : ''}${unread(d.id) ? ' unread' : ''}`, onclick: () => { openChannel(null, d.id); mobileMenu(); } },
+        avatar(u, false, true), el('span', { className: 'grow', textContent: u.name }), S.voice.some((v) => v.channel === d.id) && el('span', { textContent: '📞' }));
+    }), el('button', { textContent: '＋ Arkadaşına mesaj at', onclick: newDm, style: 'width:100%;margin-top:8px' }));
+    return;
+  }
+  const manage = may(g, 'channels');
+  $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: g.name }), btn('👋', () => invite(g), 'ghost', 'Davet et'), btn('⋯', () => guildSettings(g), 'ghost', 'Sunucu ayarları'));
+  const section = (type, title) => [
+    el('h3', {}, el('span', { textContent: title }), manage && btn('＋', () => addChannel(g, type), 'ghost', 'Kanal ekle')),
+    ...g.channels.filter((c) => c.type === type).flatMap((c) => {
+      const inCall = type === 'voice' ? S.voice.filter((v) => v.channel === c.id) : [];
+      const row = el('div', { className: `item${c.id === channelId || c.id === voice.channel ? ' on' : ''}${type === 'text' && unread(c.id) ? ' unread' : ''}` },
+        el('span', { textContent: type === 'text' ? '#' : '🔊' }), el('span', { className: 'grow', textContent: c.name }),
+        (c.roles.length > 0 || c.locked) && el('span', { textContent: '🔒' }),
+        manage && btn('⚙', (e) => { e.stopPropagation(); channelSettings(g, c); }, 'ghost', 'Kanal ayarları'));
+      row.onclick = () => { if (type === 'voice') joinVoice(c.id); else openChannel(g.id, c.id); mobileMenu(); };
+      return [row, ...inCall.map((v) => {
+        const u = userOf(v.user);
+        const line = el('div', { className: 'item sub' }, avatar(u, true), el('span', { className: 'grow', textContent: u.name }),
+          el('span', { textContent: (v.muted ? '🔇' : '') + (v.deaf ? '🙉' : '') + (v.cam ? '📷' : '') + (v.screen ? '🖥️' : '') }));
+        line.dataset.conn = v.conn;
+        line.onclick = () => volumeDialog(u);
+        return line;
+      })];
+    }),
+  ];
+  $('list').replaceChildren(...section('text', 'YAZI KANALLARI'), ...section('voice', 'SES KANALLARI'));
+}
+
+function renderHead() {
+  const g = guild();
+  let title = 'Hoş geldin';
+  if (channelId) title = g ? '# ' + (g.channels.find((c) => c.id === channelId)?.name || '') : '@ ' + dmOther(S.dms.find((d) => d.id === channelId) || { users: [] }).name;
+  const dmCall = channelId && !g && voice.channel !== channelId;
+  $('mainHead').replaceChildren(...[btn('☰', () => mobileMenu('menu'), 'ghost mobile', 'Menü'), el('span', { className: 'grow', textContent: title }),
+    dmCall && btn('📞 Ara', () => joinVoice(channelId), 'main'),
+    channelId && btn('🔍', searchDialog, 'ghost', 'Ara'), channelId && btn('📌', pinsDialog, 'ghost', 'Sabitlenenler'), channelId && btn('🎨', openBoard, 'ghost', 'Çizim tahtası'), g && btn('👥', () => mobileMenu('people'), 'ghost mobile', 'Üyeler')].filter(Boolean));
+  $('composer').hidden = !channelId;
+  $('text').placeholder = 'Mesaj yaz';
+}
+
+function linkify(text) {
+  return text.split(/(https?:\/\/[^\s]+)/g).map((part, i) => (i % 2 ? el('a', { href: part, textContent: part, target: '_blank', rel: 'noopener noreferrer' }) : part));
+}
+function renderMessages() {
+  const box = $('messages');
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  if (!channelId) {
+    box.replaceChildren(el('div', { style: 'text-align:center;padding:40px 20px;color:var(--muted)' },
+      el('h2', { textContent: `Merhaba ${S.me.name} 👋` }), el('p', { textContent: 'Bir sunucu oluştur, davet linkiyle katıl ya da arkadaşının kullanıcı adıyla mesaj at.' }),
+      btn('Sunucu oluştur / katıl', addGuild, 'main'), ' ', btn('Özel mesaj', newDm)));
+    return;
+  }
+  const g = guild();
+  box.replaceChildren(...messages.map((m) => {
+    const u = m.bot ? { id: null, name: m.bot, username: 'bot', avatar: null } : userOf(m.user), mine = !m.bot && m.user === S.me.id;
+    const color = !m.bot && rolesOf(g, m.user)[0]?.color;
+    const date = new Date(m.time);
+    const when = date.toLocaleDateString('tr-TR') + ' ' + date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const quoted = m.reply && messages.find((x) => x.id === m.reply);
+    const act = (op, extra) => run(op, { channel: channelId, id: m.id, ...extra });
+    const body = el('div', { className: 'body' },
+      quoted && el('div', { className: 'quote', textContent: `↪ ${userOf(quoted.user).name}: ${quoted.text || '📎 Ek'}` }),
+      el('b', { textContent: u.name, style: color ? 'color:' + color : '' }), m.bot && el('span', { className: 'tag', textContent: 'BOT' }), el('small', { textContent: when + (m.edited ? ' (düzenlendi)' : '') }),
+      el('div', {}, ...linkify(m.text)),
+      m.image && el('img', { src: '/media/' + m.image, alt: 'Fotoğraf', onclick: () => open('/media/' + m.image) }),
+      m.file && attachment(m.file),
+      m.poll && pollView(m),
+      el('div', {}, ...Object.entries(m.reactions).map(([emoji, who]) => btn(`${emoji} ${who.length}`, () => act('react', { emoji }), 'react' + (who.includes(S.me.id) ? ' mine' : '')))));
+    const tools = el('div', { className: 'tools' },
+      ...['👍', '❤️', '😂', '😮', '😢', '🔥'].map((emoji) => btn(emoji, () => act('react', { emoji }))),
+      btn('↩️', () => { replyTo = m; editing = null; renderHint(); $('text').focus(); }, '', 'Yanıtla'),
+      (!g || may(g, 'messages')) && btn('📌', () => act('pin'), '', m.pinned ? 'Sabitlemeyi kaldır' : 'Sabitle'),
+      mine && m.text && btn('✏️', () => { editing = m; replyTo = null; $('text').value = m.text; renderHint(); $('text').focus(); }, '', 'Düzenle'),
+      (mine || may(g, 'messages')) && btn('🗑️', () => confirm('Mesaj silinsin mi?') && act('remove'), '', 'Sil'));
+    const row = el('div', { className: 'msg' + (m.text.includes('@' + S.me.username) ? ' mention' : '') + (m.pinned ? ' pinned' : '') }, avatar(u), body, tools);
+    row.onclick = (e) => { if (e.target.closest('button,a,img')) return; row.classList.toggle('open'); };
+    return row;
   }));
-  $('online').replaceChildren(...state.members.map((m) => el('div', m.name, 'person')));
-
-  // Kanalımda olmayanların bağlantısını kapat, yeni gelenlere bağlan.
-  const inMine = state.members.filter((m) => myVoice && m.voice === myVoice && m.id !== me.id);
-  for (const id of peers.keys()) if (!inMine.some((m) => m.id === id)) closePeer(id);
-  // İlk teklifi yalnız bir taraf yapar; iki taraf aynı anda yaparsa bağlantı takılabiliyor.
-  inMine.filter((m) => me.id > m.id).forEach((m) => getPeer(m.id));
-  renderScreens();
-
-  $('mute').disabled = !myVoice || !mic;
-  $('share').disabled = !myVoice || !navigator.mediaDevices?.getDisplayMedia;
-  $('leave').disabled = !myVoice;
-  $('mute').textContent = muted ? 'Mikrofonu aç' : 'Mikrofonu kapat';
-  $('share').textContent = screen ? 'Paylaşımı durdur' : 'Ekran paylaş';
+  if (atBottom) box.scrollTop = box.scrollHeight;
+  renderHint();
+}
+function renderHint() {
+  const names = [...typers].filter(([, until]) => until > Date.now()).map(([id]) => userOf(id).name);
+  const parts = [];
+  if (editing) parts.push('✏️ Mesaj düzenleniyor');
+  if (replyTo) parts.push('↪ ' + userOf(replyTo.user).name + ' kişisine yanıt');
+  if (names.length) parts.push(names.join(', ') + ' yazıyor…');
+  $('hint').replaceChildren(el('span', { textContent: parts.join(' · ') }), ...(editing || replyTo ? [btn('İptal', () => { if (editing) $('text').value = ''; editing = replyTo = null; renderHint(); }, 'ghost')] : []));
 }
 
-function renderScreens() {
-  const wanted = new Map();
-  if (screen) wanted.set('me', ['Senin ekranın', screen]);
-  for (const [id, p] of peers) {
-    const m = state.members.find((x) => x.id === id);
-    if (m?.sharing && p.video) wanted.set(id, [m.name + ' ekran paylaşıyor', p.video]);
-  }
-  for (const f of [...$('screens').children]) if (!wanted.has(f.dataset.id)) f.remove();
-  for (const [id, [label, stream]] of wanted) {
-    let f = [...$('screens').children].find((x) => x.dataset.id === id);
-    if (!f) {
-      f = el('figure');
-      f.dataset.id = id;
-      const v = el('video');
-      v.autoplay = v.playsInline = v.muted = true; // ses ayrı çalınır
-      v.title = 'Tam ekran için tıkla';
-      v.onclick = () => v.requestFullscreen?.();
-      f.append(v, el('figcaption', label));
-      $('screens').append(f);
-    }
-    const v = f.firstChild;
-    if (v.srcObject !== stream) v.srcObject = stream;
-  }
+function renderMembers() {
+  const g = guild();
+  const dm = !g && S.dms.find((d) => d.id === channelId);
+  const ids = g ? g.members : dm ? dm.users : [];
+  const users = ids.map(userOf).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  const group = (title, list) => (list.length ? [el('h3', { textContent: `${title} — ${list.length}` }), ...list.map((u) => el('div', { className: 'item', onclick: () => profileCard(u) },
+    avatar(u, false, true), el('span', { className: 'grow', textContent: u.name, style: rolesOf(g, u.id)[0] ? 'color:' + rolesOf(g, u.id)[0].color : '' }), g?.owner === u.id && el('span', { textContent: '👑' })))] : []);
+  $('members').replaceChildren(btn('← Geri', () => mobileMenu('people'), 'mobile'), ...group('ÇEVRİMİÇİ', users.filter((u) => u.status !== 'offline')), ...group('ÇEVRİMDIŞI', users.filter((u) => u.status === 'offline')));
 }
 
-// ---------- Sesli arama (WebRTC) ----------
-async function joinVoice(channel) {
-  if (channel === myVoice || channel === joining) return;
-  leaveVoice();
-  joining = channel;
-  muted = false;
-  $('status').textContent = 'Bağlanılıyor…';
-  let stream = null;
+// ---------- Mesaj gönderme ----------
+function onMessage({ channel, message }) {
+  S.last[channel] = message.time;
+  const mine = !message.bot && message.user === S.me.id;
+  typers.delete(message.user);
+  if (channel === channelId) {
+    const box = $('messages'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    messages.push(message);
+    markRead();
+    renderMessages();
+    if (mine || atBottom) box.scrollTop = box.scrollHeight;
+  }
+  const isDm = S.dms.some((d) => d.id === channel);
+  if (!mine && (isDm || message.text.includes('@' + S.me.username)) && S.me.status !== 'dnd' && (document.hidden || channel !== channelId)) {
+    beep(520);
+    notify(message.bot || S.users[message.user]?.name || 'Yeni mesaj', message.text || 'Dosya gönderdi');
+  }
+  renderRail();
+  renderSide();
+}
+function notify(title, body) {
+  if (document.hidden && window.Notification?.permission === 'granted') try { new Notification(title, { body, icon: '/icon.svg' }); } catch {}
+}
+async function submit() {
+  const text = $('text').value.trim();
+  if (!text || !channelId) return;
+  const data = editing ? { id: editing.id } : { reply: replyTo?.id };
+  const op = editing ? 'edit' : 'message';
+  $('text').value = '';
+  editing = replyTo = null;
+  renderHint();
+  try { await api(op, { channel: channelId, text, ...data }); }
+  catch (e) { $('text').value = text; toast(e.message); }
+}
+$('sendButton').onclick = submit;
+let typed = 0;
+$('text').onkeydown = (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
+  else if (e.key === 'Escape') { editing = replyTo = null; $('text').value = ''; renderHint(); }
+  else if (Date.now() - typed > 2500) { typed = Date.now(); run('typing', { channel: channelId }); }
+};
+$('emoji').onclick = () => modal('Emoji', [el('div', {}, ...[...'😀😂🤣😊😍😎🤔😴😭😡👍👎👏🙏💪🔥✨🎉❤💔🎮🎧⚽🍕☕🌙'].map((e) => btn(e, () => { $('text').value += e; $('dialog').close(); $('text').focus(); })))]);
+
+// Fotoğraf tarayıcıda küçültülür.
+function shrink(file, max, square) {
+  return new Promise((ok, no) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const side = Math.min(img.width, img.height);
+      const sw = square ? side : img.width, sh = square ? side : img.height;
+      const scale = Math.min(1, max / Math.max(sw, sh));
+      const c = el('canvas', { width: Math.max(1, sw * scale), height: Math.max(1, sh * scale) });
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+      let q = 0.85, out = c.toDataURL('image/jpeg', q);
+      while (out.length > 850000 && q > 0.3) out = c.toDataURL('image/jpeg', (q -= 0.15));
+      ok(out);
+    };
+    img.onerror = () => no(new Error('Bu dosya fotoğraf olarak açılamadı'));
+    img.src = url;
+  });
+}
+function pickImage(max, square) {
+  return new Promise((ok) => {
+    $('file').value = '';
+    $('file').onchange = () => shrink($('file').files[0], max, square).then(ok, (e) => toast(e.message));
+    $('file').click();
+  });
+}
+async function sendFile(file) {
+  if (!file || !channelId) return;
+  if (file.size > 5 * 1024 * 1024) return toast('Dosya en fazla 5 MB olabilir');
+  const target = channelId, reply = replyTo?.id;
+  toast('Yükleniyor…');
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-  } catch {}
-  // Kanala ancak mikrofon hazır olunca girilir; erken girilirse ilk bağlantı teklifi kaybolur.
-  if (joining !== channel) { stream?.getTracks().forEach((t) => t.stop()); return; }
-  joining = null;
-  myVoice = channel;
-  mic = stream;
-  $('status').textContent = channel + (mic ? ' kanalındasın.' : ' kanalındasın (mikrofon izni yok, sadece dinliyorsun).');
-  post({ type: 'voice', channel });
+    const r = await fetch('/api/upload', { method: 'POST', body: file, headers: { 'x-token': token, 'x-name': encodeURIComponent(file.name || 'dosya'), 'content-type': file.type || 'application/octet-stream' } });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    await api('message', { channel: target, file: d.id, reply });
+    replyTo = null;
+    renderHint();
+    $('toast').hidden = true;
+  } catch (e) { toast(e.message); }
+}
+$('attach').onclick = () => { $('anyFile').value = ''; $('anyFile').onchange = () => sendFile($('anyFile').files[0]); $('anyFile').click(); };
+$('text').onpaste = (e) => { const file = e.clipboardData.files[0]; if (file) { e.preventDefault(); sendFile(file); } };
+$('main').ondragover = (e) => e.preventDefault();
+$('main').ondrop = (e) => { e.preventDefault(); sendFile(e.dataTransfer.files[0]); };
+
+function attachment(f) {
+  const src = `/media/${f.id}?ad=${encodeURIComponent(f.name)}`;
+  if (/^image\/(jpeg|png|webp|gif)$/.test(f.type)) return el('img', { src, alt: f.name, onclick: () => open(src) });
+  if (f.type.startsWith('video/')) return el('video', { src, controls: true, preload: 'metadata' });
+  if (f.type.startsWith('audio/')) return el('audio', { src, controls: true });
+  return el('div', {}, el('a', { className: 'filebox', href: src, download: f.name, textContent: `📄 ${f.name} (${Math.ceil(f.size / 1024)} KB)` }));
+}
+function pollView(m) {
+  const total = m.poll.options.reduce((n, o) => n + o.votes.length, 0);
+  return el('div', { className: 'poll' }, el('b', { textContent: '📊 ' + m.poll.question }),
+    ...m.poll.options.map((o, i) => btn('', () => run('vote', { channel: channelId, id: m.id, option: i }), o.votes.includes(S.me.id) ? 'mine' : '')).map((b, i) => {
+      const o = m.poll.options[i];
+      b.append(el('span', { textContent: o.text }), el('span', { textContent: `${o.votes.length} oy · %${total ? Math.round((o.votes.length / total) * 100) : 0}` }));
+      return b;
+    }));
 }
 
-function leaveVoice() {
-  if (!myVoice) return;
+function resultList(list) {
+  return el('div', { className: 'results' }, ...(list.length ? list.map((m) => el('div', {}, el('b', { textContent: m.bot || userOf(m.user).name }), ': ' + (m.text || m.poll?.question || m.file?.name || 'Ek'))) : [el('div', { textContent: 'Bir şey bulunamadı' })]));
+}
+function searchDialog() {
+  const input = el('input', { placeholder: 'Bu kanalda ara' });
+  let box = el('div', { className: 'results' });
+  input.oninput = () => {
+    const q = input.value.toLocaleLowerCase('tr-TR').trim();
+    const next = q ? resultList(messages.filter((m) => (m.text + ' ' + (m.file?.name || '')).toLocaleLowerCase('tr-TR').includes(q))) : el('div', { className: 'results' });
+    box.replaceWith(next);
+    box = next;
+  };
+  modal('Mesaj ara', [input, box]);
+}
+const pinsDialog = () => modal('Sabitlenen mesajlar', [resultList(messages.filter((m) => m.pinned))]);
+
+// ---------- Ortak çizim tahtası ----------
+let boardChannel = null, board = null;
+function drawLine(line) {
+  if (!board) return;
+  const x = board.getContext('2d'), p = line.points;
+  Object.assign(x, { strokeStyle: line.color, lineWidth: line.size, lineCap: 'round', lineJoin: 'round' });
+  x.beginPath();
+  x.moveTo(p[0], p[1]);
+  for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]);
+  x.stroke();
+}
+const boardClear = () => board?.getContext('2d').clearRect(0, 0, board.width, board.height);
+async function openBoard() {
+  const cid = channelId;
+  const canvas = el('canvas', { id: 'board', width: 1280, height: 800 });
+  const color = el('input', { type: 'color', value: '#5865f2', style: 'width:60px;height:40px;padding:2px' });
+  const size = el('input', { type: 'range', min: 2, max: 30, value: 5 });
+  let points = null;
+  const at = (e) => { const r = canvas.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 1280 / r.width), Math.round((e.clientY - r.top) * 800 / r.height)]; };
+  const flush = (more) => {
+    if (!points || points.length < 2) return;
+    ordered('draw', { channel: cid, line: { color: color.value, size: Number(size.value), points } });
+    points = more ? points.slice(-2) : null;
+  };
+  canvas.onpointerdown = (e) => { canvas.setPointerCapture(e.pointerId); points = at(e); };
+  canvas.onpointermove = (e) => {
+    if (!points) return;
+    const next = at(e);
+    drawLine({ color: color.value, size: Number(size.value), points: [...points.slice(-2), ...next] });
+    points.push(...next);
+    if (points.length >= 60) flush(true);
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => flush(false);
+  modal('Ortak çizim tahtası', [canvas, el('div', { style: 'display:flex;gap:8px;align-items:center' }, color, size, btn('Temizle', () => ordered('draw', { channel: cid, clear: true }), 'bad'))]);
+  $('dialog').classList.add('wide');
+  board = canvas;
+  boardChannel = cid;
+  try { (await api('board', { channel: cid })).lines.forEach(drawLine); } catch (e) { toast(e.message); }
+}
+$('dialog').addEventListener('close', () => { if ($('dialog').open) return; $('dialog').classList.remove('wide'); boardChannel = board = null; });
+
+// ---------- Pencereler ----------
+function modal(title, content, okLabel, onOk) {
+  const form = el('form', {}, el('h2', { textContent: title }), ...content, el('div', { style: 'display:flex;gap:8px;justify-content:flex-end' },
+    btn('Kapat', () => $('dialog').close()), onOk && el('button', { className: 'main', textContent: okLabel })));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    try { await onOk(); if ($('dialog').firstChild === form) $('dialog').close(); } catch (err) { toast(err.message); }
+  };
+  $('dialog').classList.remove('wide');
+  boardChannel = board = null;
+  $('dialog').replaceChildren(form);
+  if (!$('dialog').open) $('dialog').showModal();
+}
+const field = (label, input) => el('label', {}, label, input);
+
+function addGuild() {
+  const name = el('input', { placeholder: 'Sunucu adı', maxLength: 40 });
+  const code = el('input', { placeholder: 'Davet kodu ya da linki' });
+  modal('Sunucu ekle', [field('Yeni sunucu kur', name), field('Ya da davetle katıl', code)], 'Tamam', async () => {
+    const d = code.value.trim() ? await api('guildJoin', { invite: code.value }) : await api('guildCreate', { name: name.value });
+    goGuild(d.guild);
+  });
+}
+function addChannel(g, type) {
+  const name = el('input', { placeholder: 'Kanal adı', maxLength: 24, required: true });
+  modal(type === 'text' ? 'Yazı kanalı ekle' : 'Ses kanalı ekle', [name], 'Ekle', () => api('channelAdd', { guild: g.id, type, name: name.value }));
+}
+function invite(g) {
+  const link = el('input', { value: `${location.origin}/?davet=${g.invite}`, readOnly: true });
+  modal('Arkadaşlarını davet et', [field('Davet linki', link), btn('Linki kopyala', () => navigator.clipboard.writeText(link.value).then(() => toast('Kopyalandı'), () => link.select()), 'main')]);
+}
+function channelSettings(g, c) {
+  const name = el('input', { value: c.name, maxLength: 24 });
+  const roles = g.roles.map((r) => ({ id: r.id, ...check(r.name, c.roles.includes(r.id)) }));
+  const locked = check('Sadece yetkililer yazabilsin (duyuru kanalı)', c.locked);
+  modal('Kanal ayarları', [field('Kanal adı', name),
+    el('div', { textContent: roles.length ? 'Özel kanal: yalnız seçili roller görür (hiçbiri seçili değilse herkes)' : 'Özel kanal yapmak için önce rol oluştur' }),
+    ...roles.map((r) => r.row), c.type === 'text' && locked.row,
+    btn('Kanalı sil', () => { if (confirm(`"${c.name}" silinsin mi?`)) { run('channelDelete', { guild: g.id, channel: c.id }); $('dialog').close(); } }, 'bad')].filter(Boolean),
+  'Kaydet', () => api('channelEdit', { guild: g.id, channel: c.id, name: name.value, locked: locked.box.checked, roles: roles.filter((r) => r.box.checked).map((r) => r.id) }));
+}
+function guildSettings(g) {
+  const owner = g.owner === S.me.id, close = () => $('dialog').close();
+  const name = el('input', { value: g.name, maxLength: 40 });
+  let icon;
+  const manage = may(g, 'manage');
+  modal('Sunucu ayarları', [
+    manage && field('Sunucu adı', name),
+    manage && btn('Sunucu simgesi seç', async () => { icon = await pickImage(128, true); toast('Simge seçildi, Kaydet’e bas'); }),
+    manage && btn('Davet linkini yenile (eskisi çalışmaz)', () => { run('guildEdit', { guild: g.id, newInvite: true }); close(); }),
+    owner && btn('🎭 Roller', () => rolesDialog(g)),
+    manage && btn('🤖 Botlar ve komutlar', () => botsDialog(g)),
+    ...g.bans.map((id) => btn('Yasağı kaldır: ' + userOf(id).name, () => { run('unban', { guild: g.id, user: id }); close(); })),
+    owner ? btn('Sunucuyu sil', () => { if (confirm(`"${g.name}" tamamen silinsin mi?`)) { run('guildDelete', { guild: g.id }); close(); } }, 'bad')
+      : btn('Sunucudan ayrıl', () => { run('guildLeave', { guild: g.id }); close(); }, 'bad'),
+  ].filter(Boolean), manage && 'Kaydet', manage ? () => api('guildEdit', { guild: g.id, name: name.value, icon }) : null);
+}
+function rolesDialog(g) {
+  modal('Roller', [...g.roles.map((r) => btn('● ' + r.name, () => roleDialog(g, r))), btn('＋ Yeni rol', () => roleDialog(g), 'main'),
+    el('div', { textContent: 'Rol vermek için sağdaki üye listesinden kişiye tıkla.' })]);
+  [...$('dialog').querySelectorAll('button')].slice(0, g.roles.length).forEach((b, i) => { b.style.color = g.roles[i].color; });
+}
+function roleDialog(g, role) {
+  const name = el('input', { value: role?.name || '', placeholder: 'Rol adı', maxLength: 24, required: true });
+  const color = el('input', { type: 'color', value: role?.color || '#f0b232', style: 'height:40px;padding:2px' });
+  const perms = PERM_NAMES.map(([id, text]) => ({ id, ...check(text, !!role?.perms.includes(id)) }));
+  modal(role ? 'Rolü düzenle' : 'Yeni rol', [name, field('Renk', color), ...perms.map((p) => p.row),
+    role && btn('Rolü sil', () => { run('roleDelete', { guild: g.id, role: role.id }); $('dialog').close(); }, 'bad')].filter(Boolean),
+  'Kaydet', () => api('roleSave', { guild: g.id, role: role?.id, name: name.value, color: color.value, perms: perms.filter((p) => p.box.checked).map((p) => p.id) }));
+}
+function botsDialog(g) {
+  const cmd = el('input', { placeholder: 'Komut adı, örn: kurallar', maxLength: 20 });
+  const answer = el('textarea', { placeholder: 'Botun cevabı', maxLength: 500 });
+  const botName = el('input', { placeholder: 'Bot adı', maxLength: 24 });
+  const channel = el('select', {}, ...g.channels.filter((c) => c.type === 'text').map((c) => el('option', { value: c.id, textContent: '# ' + c.name })));
+  const again = () => setTimeout(() => botsDialog(S.guilds.find((x) => x.id === g.id)), 200);
+  const act = async (op, data) => { await run(op, { guild: g.id, ...data }); again(); };
+  modal('Botlar ve komutlar', [
+    el('div', { textContent: 'Hazır bot: herhangi bir kanala /yardim yaz.' }),
+    el('h3', { textContent: 'KENDİ KOMUTLARIN' }),
+    ...g.commands.map((c) => btn(`${c.name} — sil`, () => act('commandSave', { name: c.name, reply: '' }))),
+    cmd, answer, btn('Komutu ekle', () => act('commandSave', { name: cmd.value, reply: answer.value }), 'main'),
+    el('h3', { textContent: 'DIŞARIDAN MESAJ ATAN BOTLAR' }),
+    ...g.bots.flatMap((b) => [el('input', { value: `${location.origin}/api/bot/${b.token}`, readOnly: true, title: b.name }), btn(`${b.name} botunu sil`, () => act('botDelete', { bot: b.token }))]),
+    botName, channel, btn('Bot oluştur', () => act('botAdd', { name: botName.value, channel: channel.value })),
+    el('small', { textContent: 'Bot adresine {"text":"merhaba"} gönderen her program o kanala yazabilir. Adresi gizli tut.' }),
+  ]);
+}
+function newDm() {
+  const name = el('input', { placeholder: 'Arkadaşının kullanıcı adı', required: true });
+  modal('Yeni özel mesaj', [name], 'Aç', async () => {
+    const d = await api('dm', { username: name.value });
+    goDm(d.channel);
+  });
+}
+function volumeSlider(u) {
+  const range = el('input', { type: 'range', min: 0, max: 100, value: (volumes[u.id] ?? 1) * 100 });
+  range.oninput = () => { volumes[u.id] = range.value / 100; store.set('volumes', JSON.stringify(volumes)); applyAudio(); };
+  return field('Ses seviyesi', range);
+}
+function volumeDialog(u) { if (u.id !== S.me.id) modal(u.name, [volumeSlider(u)]); }
+function profileCard(u) {
+  const g = guild(), other = u.id !== S.me.id, owner = g && g.owner === S.me.id;
+  const mod = may(g, 'kick') && other && u.id !== g.owner;
+  const close = () => $('dialog').close();
+  const act = (ban) => { if (confirm(`${u.name} ${ban ? 'yasaklansın' : 'atılsın'} mı?`)) { run('kick', { guild: g.id, user: u.id, ban }); close(); } };
+  const roles = owner ? g.roles.map((r) => ({ id: r.id, ...check(r.name, !!g.memberRoles[u.id]?.includes(r.id)) })) : [];
+  const xp = g?.xp[u.id] || 0;
+  modal(u.name, [el('div', { style: 'display:flex;gap:10px;align-items:center' }, avatar(u, false, true), el('span', { textContent: '@' + u.username })),
+    el('div', { textContent: u.about || '' }),
+    g && el('div', { textContent: `⭐ Seviye ${Math.floor(Math.sqrt(xp / 50))} · ${xp} puan` }),
+    g && !owner && el('div', { textContent: rolesOf(g, u.id).map((r) => r.name).join(', ') }),
+    ...roles.map((r) => r.row),
+    other && volumeSlider(u),
+    other && btn('Mesaj gönder', async () => { close(); const d = await api('dm', { username: u.username }); goDm(d.channel); }, 'main'),
+    mod && (g.timeouts[u.id] > Date.now()
+      ? btn('Susturmayı kaldır', () => { run('timeout', { guild: g.id, user: u.id, minutes: 0 }); close(); })
+      : btn('10 dakika sustur', () => { run('timeout', { guild: g.id, user: u.id, minutes: 10 }); close(); })),
+    mod && btn('Sunucudan at', () => act(false), 'bad'), mod && btn('Yasakla', () => act(true), 'bad')].filter(Boolean),
+  roles.length ? 'Rolleri kaydet' : null, roles.length ? () => api('roleAssign', { guild: g.id, user: u.id, roles: roles.filter((r) => r.box.checked).map((r) => r.id) }) : null);
+}
+async function settings() {
+  const me = S.me;
+  const select = (value, options) => { const s = el('select', {}, ...options.map(([v, t]) => el('option', { value: v, textContent: t }))); s.value = value; return s; };
+  const name = el('input', { value: me.name, maxLength: 32 });
+  const about = el('input', { value: me.about, maxLength: 190 });
+  const status = select(me.status, [['online', 'Çevrimiçi'], ['idle', 'Boşta'], ['dnd', 'Rahatsız etmeyin'], ['invisible', 'Görünmez']]);
+  const theme = select(document.documentElement.dataset.theme, [['koyu', 'Koyu'], ['amoled', 'Simsiyah'], ['aydinlik', 'Aydınlık'], ['okyanus', 'Okyanus'], ['seker', 'Şeker']]);
+  theme.onchange = () => { document.documentElement.dataset.theme = theme.value; store.set('theme', theme.value); };
+  let devices = [];
+  try { devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId); } catch {}
+  const micSelect = select(store.get('mic') || '', [['', 'Varsayılan'], ...devices.map((d, i) => [d.deviceId, d.label || 'Mikrofon ' + (i + 1)])]);
+  micSelect.onchange = () => { store.set('mic', micSelect.value); toast('Sonraki aramada kullanılacak'); };
+  const oldPw = el('input', { type: 'password', autocomplete: 'current-password' }), newPw = el('input', { type: 'password', autocomplete: 'new-password' });
+  let picture;
+  const ptt = check('Bas-konuş: yalnız boşluk tuşuna basılıyken konuş (bilgisayar)', store.get('ptt') === '1');
+  ptt.box.onchange = () => { store.set('ptt', ptt.box.checked ? '1' : null); applyMic(); };
+  modal('Ayarlar', [field('Görünen ad', name), field('Hakkımda', about), field('Durum', status), field('Tema', theme), field('Mikrofon', micSelect), ptt.row,
+    btn('Profil fotoğrafı seç', async () => { picture = await pickImage(128, true); toast('Fotoğraf seçildi, Kaydet’e bas'); }),
+    btn('Bildirimleri aç', () => window.Notification ? Notification.requestPermission().then((p) => toast(p === 'granted' ? 'Bildirimler açık' : 'Bildirim izni verilmedi')) : toast('Bu tarayıcı desteklemiyor')),
+    field('Eski şifre (değiştirmek için)', oldPw), field('Yeni şifre', newPw),
+    btn('Yeni kurtarma kodu al (önce eski şifreni yaz)', () => api('newRecovery', { password: oldPw.value }).then((d) => showRecovery(d.recovery), (e) => toast(e.message))),
+    btn('Çıkış yap', () => { run('logout').then(logoutLocal); }, 'bad')],
+  'Kaydet', async () => {
+    if (newPw.value) await api('password', { old: oldPw.value, password: newPw.value });
+    await api('profile', { name: name.value, about: about.value, status: status.value, avatar: picture });
+  });
+}
+
+// ---------- Ses efektleri ----------
+let audioCtx;
+const ctx = () => { audioCtx ||= new AudioContext(); if (audioCtx.state === 'suspended') audioCtx.resume(); return audioCtx; };
+function beep(freq) {
+  const c = ctx(), o = c.createOscillator(), g = c.createGain();
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.08, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25);
+  o.connect(g).connect(c.destination);
+  o.start();
+  o.stop(c.currentTime + 0.25);
+}
+
+// ---------- Ses efekti paneli ----------
+const SOUNDS = [['alkis', '👏'], ['korna', '📯'], ['davul', '🥁'], ['zil', '🔔'], ['huzun', '😢'], ['zafer', '🏆']];
+function tone(freq, start, length, type = 'sine', volume = 1) {
+  const c = ctx(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + start;
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.12 * volume + 0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  o.connect(g).connect(c.destination);
+  o.start(t);
+  o.stop(t + length);
+}
+function playSound(name, v) {
+  const seq = {
+    alkis: Array.from({ length: 30 }, (_, i) => [800 + Math.random() * 2000, i * 0.04, 0.03, 'square']),
+    korna: [[370, 0, 0.3, 'sawtooth'], [370, 0.35, 0.7, 'sawtooth']],
+    davul: [[110, 0, 0.15], [110, 0.18, 0.15], [70, 0.4, 0.4]],
+    zil: [[1320, 0, 1], [1760, 0, 0.8]],
+    huzun: [[392, 0, 0.35, 'triangle'], [370, 0.4, 0.35, 'triangle'], [349, 0.8, 0.35, 'triangle'], [330, 1.2, 0.9, 'triangle']],
+    zafer: [[523, 0, 0.15, 'square'], [659, 0.15, 0.15, 'square'], [784, 0.3, 0.15, 'square'], [1047, 0.45, 0.6, 'square']],
+  }[name];
+  seq?.forEach(([f, s, l, t]) => tone(f, s, l, t, v));
+}
+
+// ---------- Sesli / görüntülü arama ----------
+const voice = { channel: null, joining: null, mic: null, cam: null, screen: null, muted: false, deaf: false };
+const peers = new Map();
+const sendVoice = () => ordered('voice', { channel: voice.channel, muted: voice.muted, deaf: voice.deaf, cam: voice.cam?.id, screen: voice.screen?.id });
+const stop = (stream) => stream?.getTracks().forEach((t) => t.stop());
+let talkKey = false;
+const micOpen = () => !voice.muted && (store.get('ptt') !== '1' || talkKey);
+const applyMic = () => voice.mic?.getAudioTracks().forEach((t) => { t.enabled = micOpen(); });
+function onTalk(e, down) {
+  if (e.code !== 'Space' || store.get('ptt') !== '1' || !voice.channel || e.target.closest?.('input,textarea,select,button,dialog')) return;
+  e.preventDefault();
+  talkKey = down;
+  applyMic();
+}
+document.addEventListener('keydown', (e) => onTalk(e, true));
+document.addEventListener('keyup', (e) => onTalk(e, false));
+window.addEventListener('blur', () => { talkKey = false; applyMic(); });
+
+async function joinVoice(cid) {
+  if (cid === voice.channel || cid === voice.joining) return;
+  leaveVoice(false);
+  voice.joining = cid;
+  ctx();
+  let mic = null;
+  const deviceId = store.get('mic');
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(deviceId && { deviceId }) } }); } catch {}
+  if (voice.joining !== cid) return stop(mic);
+  // Kanala ancak mikrofon hazır olunca girilir; erken girilirse ilk teklif kaybolur.
+  Object.assign(voice, { joining: null, channel: cid, mic, muted: !mic, deaf: false });
+  if (!mic) toast('Mikrofon izni yok, sadece dinliyorsun');
+  applyMic();
+  sendVoice();
+  renderVoiceBar();
+  renderHead();
+}
+function leaveVoice(tell = true) {
+  voice.joining = null;
+  if (!voice.channel) return;
   closeAll();
-  mic?.getTracks().forEach((t) => t.stop());
-  screen?.getTracks().forEach((t) => t.stop());
-  mic = screen = null;
-  myVoice = null;
-  post({ type: 'voice', channel: null });
-  $('status').textContent = 'Konuşmak için soldan bir sesli kanala tıkla.';
+  stop(voice.mic); stop(voice.cam); stop(voice.screen);
+  Object.assign(voice, { channel: null, mic: null, cam: null, screen: null });
+  if (tell) sendVoice();
+  if (S) { renderSide(); renderHead(); renderVoiceBar(); renderStage(); }
+}
+function renderVoiceBar() {
+  const bar = $('voicebar');
+  bar.hidden = !voice.channel;
+  if (!voice.channel) return;
+  const dm = S.dms.find((d) => d.id === voice.channel);
+  const name = dm ? dmOther(dm).name : S.guilds.flatMap((g) => g.channels).find((c) => c.id === voice.channel)?.name;
+  bar.replaceChildren(el('div', { textContent: '🟢 Bağlı: ' + (name || '') }), el('div', { className: 'row' },
+    btn(voice.muted ? '🔇' : '🎤', toggleMute, voice.muted ? 'off' : '', 'Mikrofon'),
+    btn(voice.deaf ? '🙉' : '🎧', () => { voice.deaf = !voice.deaf; applyAudio(); sendVoice(); renderVoiceBar(); }, voice.deaf ? 'off' : '', 'Sesi kapat'),
+    btn('📷', () => toggleVideo('cam'), voice.cam ? 'main' : '', 'Kamera'),
+    navigator.mediaDevices?.getDisplayMedia && btn('🖥️', () => toggleVideo('screen'), voice.screen ? 'main' : '', 'Ekran paylaş'),
+    btn('📞', () => leaveVoice(), 'bad', 'Aramadan ayrıl')),
+    el('div', { className: 'row' }, ...SOUNDS.map(([id, icon]) => btn(icon, () => run('sound', { sound: id }), '', 'Ses efekti: ' + id))));
+}
+function toggleMute() {
+  if (!voice.mic) return toast('Mikrofon izni yok');
+  voice.muted = !voice.muted;
+  applyMic();
+  sendVoice();
+  renderVoiceBar();
+}
+async function toggleVideo(kind) {
+  if (voice[kind]) return stopVideo(kind);
+  const cid = voice.channel;
+  let stream;
+  try {
+    stream = kind === 'cam'
+      ? await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } })
+      : await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+  } catch { return; }
+  if (voice.channel !== cid || voice[kind]) return stop(stream);
+  voice[kind] = stream;
+  stream.getVideoTracks()[0].onended = () => stopVideo(kind);
+  peers.forEach((p) => { p.senders[kind] = stream.getTracks().map((t) => p.pc.addTrack(t, stream)); });
+  sendVoice();
+  renderVoiceBar();
+  renderStage();
+}
+function stopVideo(kind) {
+  if (!voice[kind]) return;
+  stop(voice[kind]);
+  voice[kind] = null;
+  peers.forEach((p) => { p.senders[kind]?.forEach((s) => p.pc.removeTrack(s)); delete p.senders[kind]; });
+  sendVoice();
+  renderVoiceBar();
+  renderStage();
 }
 
 function getPeer(id) {
   if (peers.has(id)) return peers.get(id);
   const pc = new RTCPeerConnection({ iceServers: ice });
-  const p = { pc, audios: new Map(), video: null, making: false, ignore: false, chain: Promise.resolve(), screenSenders: [] };
+  const p = { pc, audios: new Map(), videos: new Map(), senders: {}, making: false, ignore: false, chain: Promise.resolve() };
   peers.set(id, p);
-  const signal = (data) => post({ type: 'signal', to: id, data });
-
+  const signal = (data) => ordered('signal', { to: id, data });
   pc.onnegotiationneeded = async () => {
-    try {
-      p.making = true;
-      await pc.setLocalDescription();
-      signal({ description: pc.localDescription });
-    } catch (err) { console.warn(err); }
+    try { p.making = true; await pc.setLocalDescription(); signal({ description: pc.localDescription }); }
+    catch (e) { console.warn(e); }
     finally { p.making = false; }
   };
   pc.onicecandidate = (e) => e.candidate && signal({ candidate: e.candidate });
   pc.ontrack = ({ track, streams }) => {
     if (track.kind === 'video') {
-      p.video = streams[0] || new MediaStream([track]);
-      renderScreens();
+      if (streams[0]) p.videos.set(streams[0].id, streams[0]);
+      renderStage();
     } else {
       const a = new Audio();
       a.autoplay = true;
       a.srcObject = new MediaStream([track]);
-      a.play().catch(() => { $('status').textContent = 'Sesi duymak için sayfaya bir kez tıkla.'; });
       p.audios.set(track.id, a);
+      applyAudio();
+      a.play().catch(() => toast('Sesi duymak için sayfaya bir kez tıkla'));
     }
   };
   pc.onconnectionstatechange = () => {
-    if (pc.connectionState === 'failed') {
-      $('status').textContent = 'Bir kişiyle bağlantı kurulamadı. Ağınız TURN sunucusu gerektiriyor olabilir.';
-      pc.restartIce();
-    }
+    if (pc.connectionState === 'failed') { toast('Bir kişiyle bağlantı kurulamadı (ağ engeli olabilir)'); pc.restartIce(); }
   };
-
-  mic?.getTracks().forEach((t) => pc.addTrack(t, mic));
-  addScreen(p);
-  // Mikrofonu olmayan iki kişi de birbirinin ekranını görebilsin.
-  if (!mic && !screen) pc.addTransceiver('audio', { direction: 'recvonly' });
+  if (voice.mic) voice.mic.getTracks().forEach((t) => pc.addTrack(t, voice.mic));
+  for (const kind of ['cam', 'screen']) if (voice[kind]) p.senders[kind] = voice[kind].getTracks().map((t) => pc.addTrack(t, voice[kind]));
+  if (!voice.mic && !voice.cam && !voice.screen) pc.addTransceiver('audio', { direction: 'recvonly' });
   return p;
 }
-
+const inMyCall = () => (voice.channel && S ? S.voice.filter((v) => v.channel === voice.channel && v.conn !== conn) : []);
+let heard = new Set(), heardIn = null;
+function syncPeers() {
+  if (!S) return;
+  const others = inMyCall();
+  const now = new Set(others.map((v) => v.conn));
+  const joined = S.voice.some((v) => v.conn === conn && v.channel === voice.channel);
+  if (joined && heardIn === voice.channel) {
+    if ([...now].some((id) => !heard.has(id))) beep(660);
+    else if ([...heard].some((id) => !now.has(id))) beep(330);
+  }
+  if (joined) { heard = now; heardIn = voice.channel; }
+  if (!voice.channel) heardIn = null;
+  for (const id of peers.keys()) if (!now.has(id)) closePeer(id);
+  // İlk teklifi yalnız bir taraf yapar.
+  others.filter((v) => conn > v.conn).forEach((v) => getPeer(v.conn));
+  applyAudio();
+  renderStage();
+}
 function onSignal(from, { description, candidate }) {
-  const sender = state?.members.find((m) => m.id === from);
-  if (!myVoice || sender?.voice !== myVoice) return;
+  if (!inMyCall().some((v) => v.conn === from)) return;
   const p = getPeer(from), pc = p.pc;
   p.chain = p.chain.then(async () => {
     if (description) {
       const collision = description.type === 'offer' && (p.making || pc.signalingState !== 'stable');
-      p.ignore = collision && me.id > from; // çakışmada bir taraf geri adım atar
+      p.ignore = collision && conn > from;
       if (p.ignore) return;
       await pc.setRemoteDescription(description);
       if (description.type === 'offer') {
         await pc.setLocalDescription();
-        post({ type: 'signal', to: from, data: { description: pc.localDescription } });
+        ordered('signal', { to: from, data: { description: pc.localDescription } });
       }
     } else if (candidate) {
-      try { await pc.addIceCandidate(candidate); } catch (err) { if (!p.ignore) throw err; }
+      try { await pc.addIceCandidate(candidate); } catch (e) { if (!p.ignore) throw e; }
     }
-  }).catch((err) => console.warn(err));
+  }).catch((e) => console.warn(e));
 }
-
 function closePeer(id) {
   const p = peers.get(id);
   if (!p) return;
@@ -331,57 +1027,65 @@ function closePeer(id) {
   peers.delete(id);
 }
 function closeAll() { [...peers.keys()].forEach(closePeer); }
-
-// ---------- Ekran paylaşımı ----------
-function addScreen(p) {
-  if (screen) p.screenSenders = screen.getTracks().map((t) => p.pc.addTrack(t, screen));
-}
-function stopShare() {
-  if (!screen) return;
-  screen.getTracks().forEach((t) => t.stop());
-  screen = null;
-  for (const p of peers.values()) {
-    p.screenSenders.forEach((s) => p.pc.removeTrack(s));
-    p.screenSenders = [];
+function applyAudio() {
+  for (const [id, p] of peers) {
+    const v = S?.voice.find((x) => x.conn === id);
+    p.audios.forEach((a) => { a.muted = voice.deaf; a.volume = volumes[v?.user] ?? 1; });
   }
-  post({ type: 'status', muted, sharing: false });
 }
-$('share').onclick = async () => {
-  if (screen) return stopShare();
-  const channel = myVoice;
-  let s;
-  try { s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }); } catch { return; }
-  if (myVoice !== channel || screen) { s.getTracks().forEach((t) => t.stop()); return; }
-  screen = s;
-  screen.getVideoTracks()[0].onended = stopShare;
-  peers.forEach(addScreen);
-  post({ type: 'status', muted, sharing: true });
-};
+function renderStage() {
+  const wanted = new Map();
+  if (voice.cam) wanted.set('me-cam', ['Sen (kamera)', voice.cam]);
+  if (voice.screen) wanted.set('me-screen', ['Senin ekranın', voice.screen]);
+  for (const v of inMyCall()) {
+    const p = peers.get(v.conn);
+    for (const [kind, label] of [['cam', 'kamera'], ['screen', 'ekran']]) {
+      const stream = v[kind] && p?.videos.get(v[kind]);
+      if (stream) wanted.set(v.conn + kind, [`${userOf(v.user).name} (${label})`, stream]);
+    }
+  }
+  const stage = $('stage');
+  for (const f of [...stage.children]) if (!wanted.has(f.dataset.id)) f.remove();
+  for (const [id, [label, stream]] of wanted) {
+    let f = [...stage.children].find((x) => x.dataset.id === id);
+    if (!f) {
+      const video = el('video', { autoplay: true, playsInline: true, muted: true, title: 'Tam ekran için tıkla' });
+      video.onclick = () => video.requestFullscreen?.();
+      f = el('figure', {}, video, el('figcaption', { textContent: label }));
+      f.dataset.id = id;
+      stage.append(f);
+    }
+    if (f.firstChild.srcObject !== stream) f.firstChild.srcObject = stream;
+  }
+}
 
-$('mute').onclick = () => {
-  muted = !muted;
-  mic.getAudioTracks().forEach((t) => { t.enabled = !muted; });
-  post({ type: 'status', muted, sharing: !!screen });
-};
-$('leave').onclick = leaveVoice;
-$('addChannel').onclick = () => {
-  const name = prompt('Yeni kanalın adı');
-  if (name) post({ type: 'channel', name });
-};
-$('invite').onclick = async () => {
-  try { await navigator.clipboard.writeText(location.href); $('invite').textContent = 'Kopyalandı!'; }
-  catch { prompt('Bu linki kopyala', location.href); }
-  setTimeout(() => { $('invite').textContent = 'Davet linkini kopyala'; }, 1500);
-};
-$('chatForm').onsubmit = (e) => {
-  e.preventDefault();
-  const text = $('text').value.trim();
-  if (text) post({ type: 'chat', text });
-  $('text').value = '';
-};
-// Biri sitedeyken ücretsiz barındırma uykuya geçmesin.
-setInterval(() => post({ type: 'ping' }), 5 * 60 * 1000);
+// Konuşanın etrafında yeşil halka.
+const meters = new WeakMap();
+function loud(stream) {
+  let a = meters.get(stream);
+  if (!a) {
+    a = ctx().createAnalyser();
+    a.fftSize = 512;
+    ctx().createMediaStreamSource(stream).connect(a);
+    meters.set(stream, a);
+  }
+  const d = new Uint8Array(a.fftSize);
+  a.getByteTimeDomainData(d);
+  return d.some((v) => Math.abs(v - 128) > 6);
+}
+setInterval(() => {
+  if (!voice.channel) return;
+  const talking = new Set();
+  if (voice.mic && micOpen() && loud(voice.mic)) talking.add(conn);
+  for (const [id, p] of peers) for (const a of p.audios.values()) if (a.srcObject && loud(a.srcObject)) talking.add(id);
+  document.querySelectorAll('[data-conn]').forEach((e) => e.classList.toggle('talking', talking.has(e.dataset.conn)));
+}, 150);
+
 document.addEventListener('click', () => peers.forEach((p) => p.audios.forEach((a) => a.play().catch(() => {}))));
+// Biri sitedeyken ücretsiz barındırma uykuya geçmesin.
+setInterval(() => token && fetch('/manifest.json').catch(() => {}), 5 * 60 * 1000);
+navigator.serviceWorker?.register('/sw.js').catch(() => {});
+start();
 </script>
 </body>
 </html>
