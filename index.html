@@ -584,10 +584,13 @@ async function openSocial(mode) {
   socialMode = mode === 'explore' ? 'explore' : 'following';
   guildId = null; channelId = null; store.set('guild', null); store.set('channel', null);
   leaveVoice();
+  // Social pages use the normal two-column shell: keep the account panel
+  // anchored in the secondary sidebar instead of leaving it inside the icon rail.
+  $('app').classList.remove('dm-home');
   renderRail();
+  renderSide();
   $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true;
   $('feedView').hidden = false;
-  $('app').classList.remove('dm-home');
   $('mainHead').replaceChildren(el('span',{className:'grow',textContent:socialMode==='explore'?'Keşfet':'Akış'}),btn('Bildirimler',showSocialNotifications,'ghost'));
   $('feedView').innerHTML = '<div class="social-loading">Muhabbet dünyası yükleniyor…</div>';
   try {
@@ -727,6 +730,17 @@ function renderSide() {
     $('profileMenu').hidden = true;
     $('mebar').onclick = () => profileCard(S.me);
     $('rail').append($('mebar'));
+    return;
+  }
+  // On the social pages the secondary column is intentionally quiet; it only
+  // anchors the full user panel at the bottom, rather than showing duplicate DMs.
+  if (socialMode) {
+    $('sideHead').hidden = true;
+    $('list').hidden = true;
+    $('voicebar').hidden = true;
+    $('profileMenu').hidden = true;
+    $('mebar').onclick = (e) => { if (!e.target.closest('button')) profileMenu(); };
+    $('side').append($('mebar'));
     return;
   }
   $('side').append($('mebar'));
