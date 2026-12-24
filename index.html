@@ -171,6 +171,11 @@ figure{border:1px solid #ffffff18;border-radius:16px;box-shadow:0 15px 45px #000
 .dialog,dialog{background:linear-gradient(145deg,#141620,#0a0b10);border:1px solid #ffffff1b;border-radius:19px;box-shadow:0 35px 110px #000c,0 0 0 1px #ffffff05 inset;backdrop-filter:blur(22px)}
 dialog::backdrop{background:#020307d9;backdrop-filter:blur(9px)}
 dialog form{gap:13px}
+img.emoji{height:1.18em;width:1.18em;margin:0 .04em;vertical-align:-.19em;display:inline-block;object-fit:contain}
+.emoji-picker-search{width:100%;margin:2px 0 10px}.emoji-picker-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-height:48vh;overflow:auto;padding:3px;scrollbar-width:thin}
+.emoji-picker-grid button{display:grid;place-items:center;aspect-ratio:1;padding:5px;background:transparent;font-size:25px;border-radius:9px}
+.emoji-picker-grid button:hover{background:var(--hover);transform:scale(1.08)}.emoji-picker-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:22px;font-size:13px}
+.dialog-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}.dialog-tabs button{font-size:11px;padding:6px 9px}
 dialog h2,dialog h3{color:#f3f2ff;letter-spacing:-.03em}
 #toast{background:linear-gradient(120deg,#171927,#0c0e14);border:1px solid #8a7aff55;border-radius:13px;box-shadow:0 15px 50px #000b,0 0 22px #7968ff1a;animation:toastIn .3s cubic-bezier(.16,1,.3,1) both}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
@@ -275,6 +280,7 @@ dialog h2,dialog h3{color:#f3f2ff;letter-spacing:-.03em}
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="anyFile" hidden>
 
+<script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -863,7 +869,53 @@ $('text').onkeydown = (e) => {
   else if (e.key === 'Escape') { editing = replyTo = null; $('text').value = ''; renderHint(); }
   else if (Date.now() - typed > 2500) { typed = Date.now(); run('typing', { channel: channelId }); }
 };
-$('emoji').onclick = () => modal('Emoji', [el('div', {}, ...[...'😀😂🤣😊😍😎🤔😴😭😡👍👎👏🙏💪🔥✨🎉❤💔🎮🎧⚽🍕☕🌙'].map((e) => btn(e, () => { $('text').value += e; $('dialog').close(); $('text').focus(); })))]);
+const EMOJI_GROUPS = {
+  'Sık kullanılanlar': '😀 😃 😄 😁 😆 😅 😂 🤣 🥲 😊 😍 🥰 😎 🤔 🙄 😭 😡 🥳 🫶 ❤️ 💔 💕 👍 👎 👏 🙌 🙏 💪 🔥 ✨ 🎉 💯',
+  'Yüzler': '🙂 🙃 🫠 😉 😌 😏 😘 😗 😙 😚 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 😶‍🌫️ 😒 🙄 😬 🤥 😔 🥺 😬 😮 😯 😲 🥱 😴 🤤 😪 😵 🤯 🥴 🤢 🤮 🤧 😷 🤒 🤕',
+  'El hareketleri': '👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🙏 ✍️ 💅 💪 🦾',
+  'Kalpler': '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 🩵 🩶 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟',
+  'Hayvanlar': '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦆 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🦎 🐙 🦑 🦀 🐠 🐬 🐳 🦈 🐊',
+  'Yiyecek': '🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥕 🌽 🌶️ 🥒 🥬 🥨 🍞 🧀 🍳 🥞 🧇 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🥗 🍝 🍜 🍣 🍱 🍰 🎂 🍩 🍪 ☕ 🧋',
+  'Etkinlik': '⚽ 🏀 🏈 ⚾ 🎾 🏐 🎱 🏓 🏸 🥊 🥋 🛹 🎮 🕹️ 🎲 🎯 🎳 🎤 🎧 🎼 🎹 🥁 🎸 🎻 🎬 🎨 🧩',
+  'Doğa': '🌍 🌎 🌏 🌙 ☀️ ⭐ 🌟 ✨ ⚡ 🔥 🌈 ☁️ ⛈️ ❄️ ☃️ 🌊 🌸 🌺 🌻 🌹 🌷 🍀 🌲 🌴 🌵 🍁 🍂',
+  'Nesneler': '💎 💍 👑 🎁 🎈 🎀 🪄 🧸 📱 💻 ⌨️ 🖥️ 📷 💡 🔦 📚 ✏️ 📝 📌 🔒 🔑 🛠️ ⚙️ 🚀 🛸 🚗 ✈️ 🏆 🥇'
+};
+function openEmojiPicker(target = $('text')) {
+  const search = el('input', { className: 'emoji-picker-search', placeholder: 'Emoji ara…', type: 'search' });
+  const tabs = el('div', { className: 'dialog-tabs' });
+  const grid = el('div', { className: 'emoji-picker-grid' });
+  let active = 'Sık kullanılanlar';
+  const render = () => {
+    const q = search.value.trim().toLocaleLowerCase('tr');
+    const groups = q ? Object.entries(EMOJI_GROUPS).map(([name, value]) => [name, value.split(' ').filter(e => e.includes(q))]).filter(([, values]) => values.length) : [[active, EMOJI_GROUPS[active].split(' ')]];
+    grid.replaceChildren();
+    const values = groups.flatMap(([, items]) => items);
+    if (!values.length) grid.append(el('div', { className: 'emoji-picker-empty', textContent: 'Emoji bulunamadı.' }));
+    else values.forEach(emoji => grid.append(btn(emoji, () => {
+      const start = target.selectionStart ?? target.value.length, end = target.selectionEnd ?? start;
+      target.setRangeText(emoji, start, end, 'end'); target.focus(); $('dialog').close();
+    }, '', emoji)));
+    tabs.replaceChildren(...Object.keys(EMOJI_GROUPS).map(name => btn(name, () => { active = name; search.value = ''; render(); }, active === name ? 'main' : 'ghost')));
+  };
+  search.addEventListener('input', render);
+  modal('Emoji', [search, tabs, grid]);
+  render();
+}
+$('emoji').onclick = () => openEmojiPicker($('text'));
+
+// Twemoji keeps emoji artwork consistent across desktop browsers and devices.
+function parseTwemoji(root = document.body) {
+  if (window.twemoji?.parse) window.twemoji.parse(root, { folder: 'svg', ext: '.svg', className: 'emoji' });
+}
+parseTwemoji();
+if (window.MutationObserver && window.twemoji) {
+  let emojiParseQueued = false;
+  new MutationObserver(() => {
+    if (emojiParseQueued) return;
+    emojiParseQueued = true;
+    requestAnimationFrame(() => { emojiParseQueued = false; parseTwemoji(); });
+  }).observe(document.body, { childList: true, subtree: true });
+}
 
 // Fotoğraf tarayıcıda küçültülür.
 function shrink(file, max, square) {
