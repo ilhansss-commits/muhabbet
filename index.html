@@ -242,6 +242,7 @@ dialog h2,dialog h3{color:#f3f2ff;letter-spacing:-.03em}
     <input id="username" placeholder="Kullanıcı adı" autocomplete="username" maxlength="20" required>
     <input id="displayName" placeholder="Görünen ad" maxlength="32" hidden>
     <input id="password" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" required>
+    <input id="totpCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Authenticator kodu (6 hane)" maxlength="6" hidden>
     <div class="err" id="authError"></div>
     <button class="main" id="authButton">Muhabbete katıl</button>
     <button type="button" id="authSwitch">Hesabın yok mu? Kayıt ol</button>
@@ -266,6 +267,7 @@ dialog h2,dialog h3{color:#f3f2ff;letter-spacing:-.03em}
       <div id="hint"></div>
       <div class="bar">
         <button class="ghost" id="attach" title="Dosya ekle">➕</button>
+        <button class="ghost" id="recordVoice" title="Sesli mesaj kaydet">🎙️</button>
         <textarea id="text" rows="1" maxlength="2000"></textarea>
         <button class="ghost" id="emoji" title="Emoji">😀</button>
         <button class="main" id="sendButton">Gönder</button>
@@ -307,7 +309,7 @@ const btn = (text, onclick, className = '', title = '') => { const b=el('button'
 
 let token = store.get('token'), S = null, conn = null, ice = [], events = null;
 let guildId = store.get('guild') || null, channelId = store.get('channel') || null;
-let socialMode = null, socialPosts = [], socialFollowing = [], socialFollowers = [], socialImage = null;
+let socialMode = null, socialPosts = [], socialFollowing = [], socialFollowers = [], socialImage = null, socialStories = [];
 let messages = [], replyTo = null, editing = null, registering = false;
 const typers = new Map();
 const read = JSON.parse(store.get('read') || '{}');
@@ -352,14 +354,15 @@ $('authSwitch').onclick = () => {
   $('authSwitch').textContent = registering ? 'Zaten hesabın var mı? Giriş yap' : 'Hesabın yok mu? Kayıt ol';
   $('authTitle').textContent = registering ? 'Aramıza katıl' : 'Muhabbet’e hoş geldin';
   $('authButton').textContent = registering ? 'Hesap oluştur' : 'Muhabbete katıl';
-  $('authError').textContent = '';
+  $('authError').textContent = ''; $('totpCode').value=''; $('totpCode').hidden=true;
 };
 $('authForm').onsubmit = async (e) => {
   e.preventDefault();
   $('authError').textContent = '';
   try {
-    const d = await api(registering ? 'register' : 'login', { username: $('username').value, password: $('password').value, name: $('displayName').value });
-    token = d.token;
+    const d = await api(registering ? 'register' : 'login', { username: $('username').value, password: $('password').value, name: $('displayName').value, totp:$('totpCode').value });
+    if(d.needsTotp){ $('totpCode').hidden=false; $('totpCode').focus(); $('authError').textContent='İki aşamalı doğrulama açık. Authenticator uygulamandaki 6 haneli kodu gir.'; return; }
+    token = d.token; $('totpCode').value=''; $('totpCode').hidden=true;
     store.set('token', token);
     $('password').value = '';
     start();
@@ -546,13 +549,18 @@ async function openSocial(mode) {
   $('feedView').hidden = false;
   $('mainHead').replaceChildren(el('span',{className:'grow',textContent:socialMode==='explore'?'Keşfet':'Akış'}),btn('Bildirimler',showSocialNotifications,'ghost'));
   $('feedView').innerHTML = '<div class="social-loading">Muhabbet dünyası yükleniyor…</div>';
-  try { const d = await api('feedList',{mode:socialMode}); socialPosts=d.posts; socialFollowing=d.following; socialFollowers=d.followers; renderSocial(); }
+  try { const d = await api('feedList',{mode:socialMode}); socialPosts=d.posts; socialFollowing=d.following; socialFollowers=d.followers; socialStories=(await api('storyList')).stories; renderSocial(); }
   catch(e){ toast(e.message); }
 }
 function socialAvatar(u) { return avatar(u || {name:'?',username:'?'},false,true); }
 async function renderSocial() {
   const root = $('feedView');
   if (!root || !socialMode) return;
+  const storyStrip = el('div', { className: 'social-stories', style: 'display:flex;gap:10px;overflow-x:auto;padding:12px 2px;margin-bottom:14px' },
+    btn('＋ Hikâyen', async () => { try { const picker=$('anyFile'); picker.value=''; picker.accept='image/*,video/mp4,video/webm,video/ogg'; picker.onchange=async()=>{const file=picker.files[0];if(!file)return;if(file.size>5*1024*1024){toast('Hikâye en fazla 5 MB olabilir');return;}try{const r=await fetch('/api/upload',{method:'POST',body:file,headers:{'x-token':token,'x-name':encodeURIComponent(file.name),'content-type':file.type}});const d=await r.json();if(!r.ok)throw new Error(d.error);await api('storyCreate',{file:d.id});socialStories=(await api('storyList')).stories;renderSocial();toast('Hikâyen 24 saat boyunca yayında');}catch(e){toast(e.message);}};picker.click(); } catch(e){toast(e.message);} }, 'ghost'),
+    ...socialStories.map(st => btn('', async () => { try { await api('storyView',{id:st.id}); const im=st.video?el('video',{src:'/media/'+st.video,controls:true,autoplay:true,style:'max-width:100%;max-height:65vh;border-radius:12px'}):el('img',{src:'/media/'+st.image,style:'max-width:100%;max-height:65vh;border-radius:12px'}); modal(st.author?.name || 'Hikâye',[im,el('p',{textContent:st.text||''}),el('small',{textContent:'24 saat içinde kaybolur'+(st.user===S.me.id?' · '+(st.viewers?.length||0)+' görüntülenme':'')}),st.user===S.me.id&&btn('Hikâyeyi sil',async()=>{await api('storyDelete',{id:st.id});socialStories=(await api('storyList')).stories;renderSocial();$('dialog').close();},'bad')]); } catch(e){toast(e.message);} }, 'ghost'))
+  );
+  socialStories.forEach((st,i)=>{ const b=storyStrip.children[i+1]; if(b){ b.textContent=''; b.style.cssText+=';width:66px;height:66px;min-width:66px;border-radius:50%;border:2px solid #9b83ff;background:center/cover url(/media/'+(st.image||st.video)+')'; b.title=st.author?.name||'Hikâye'; } });
   const composer = el('div', { className: 'social-composer' },
     socialAvatar(S.me),
     el('div', { className: 'social-compose-main' },
@@ -574,6 +582,17 @@ async function renderSocial() {
   const tabs = el('div', { className: 'social-tabs' },
     btn('✦ Takip ettiklerin', () => openSocial('following'), socialMode === 'following' ? 'active' : ''),
     btn('⌕ Keşfet', () => openSocial('explore'), socialMode === 'explore' ? 'active' : ''),
+    btn('Takip istekleri', async () => {
+      try {
+        const d = await api('followRequests');
+        const rows = d.users.length ? d.users.map(u => el('div', { className:'notification-row' },
+          socialAvatar(u), el('span', { textContent:u.name+' · @'+u.username }),
+          btn('Onayla', async () => { await api('followRequestRespond',{user:u.id,accept:true}); toast('Takip isteği onaylandı'); renderSocial(); }, 'main'),
+          btn('Reddet', async () => { await api('followRequestRespond',{user:u.id,accept:false}); toast('İstek reddedildi'); renderSocial(); }, 'ghost')
+        )) : [el('p',{textContent:'Bekleyen takip isteği yok.'})];
+        modal('Takip istekleri', rows);
+      } catch(e) { toast(e.message); }
+    }, 'ghost'),
     el('span', { className: 'social-counts', textContent: `${socialFollowing.length} takip · ${socialFollowers.length} takipçi` })
   );
   const cards = socialPosts.map(p => {
@@ -587,7 +606,7 @@ async function renderSocial() {
       !mine && btn(socialFollowing.includes(p.user) ? 'Takiptesin' : '＋ Takip et', async () => {
         try { const d = await api('followToggle', { user: p.user });
           if (d.following) socialFollowing.push(p.user); else socialFollowing = socialFollowing.filter(x => x !== p.user);
-          await refreshSocial();
+          if(d.pending)toast('Takip isteğin gönderildi.'); await refreshSocial();
         } catch (e) { toast(e.message); }
       }, 'follow-button'),
       mine && btn('⋯', () => { if (confirm('Bu gönderiyi silmek istiyor musun?')) api('feedDelete', { id: p.id }).then(refreshSocial).catch(e => toast(e.message)); }, 'ghost')
@@ -619,13 +638,13 @@ async function renderSocial() {
     el('p', { textContent: socialMode === 'explore' ? 'İlk paylaşımı sen yap ve Muhabbet’i canlandır.' : 'Keşfet’e göz atıp yeni insanları takip edebilirsin.' }),
     btn('Keşfet’e git', () => openSocial('explore'), 'main')
   );
-  root.replaceChildren(el('div', { className: 'social-wrap' }, hero, tabs,
+  root.replaceChildren(el('div', { className: 'social-wrap' }, hero, storyStrip, tabs,
     ...(socialMode === 'following' ? [composer] : []), ...(cards.length ? cards : [empty]),
     ...(socialMode === 'explore' ? [el('div', { className: 'social-explore-note', textContent: 'Herkese açık paylaşımlar · Muhabbet topluluğu' })] : [])
   ));
 }
 async function refreshSocial(){const d=await api('feedList',{mode:socialMode});socialPosts=d.posts;socialFollowing=d.following;socialFollowers=d.followers;renderSocial();}
-async function showSocialNotifications(){try{const d=await api('feedNotifications');modal('Bildirimler',d.notifications.length?d.notifications.map(n=>el('div',{className:'notification-row'},socialAvatar(n.author),el('span',{textContent:(n.author?.name||'Bir kullanıcı')+({like:' gönderini beğendi',comment:' gönderine yorum yaptı',follow:' seni takip etmeye başladı'}[n.type]||' etkileşimde bulundu')}))):[el('p',{textContent:'Henüz bildirimin yok.'})]);}catch(e){toast(e.message);}}
+async function showSocialNotifications(){try{const d=await api('feedNotifications');modal('Bildirimler',d.notifications.length?d.notifications.map(n=>el('div',{className:'notification-row'},socialAvatar(n.author),el('span',{textContent:(n.author?.name||'Bir kullanıcı')+({like:' gönderini beğendi',comment:' gönderine yorum yaptı',follow:' seni takip etmeye başladı',follow_request:' sana takip isteği gönderdi',follow_accepted:' takip isteğini kabul etti',story_view:' hikâyeni görüntüledi'}[n.type]||' etkileşimde bulundu')}))):[el('p',{textContent:'Henüz bildirimin yok.'})]);}catch(e){toast(e.message);}}
 
 function renderRail() {
   const home = btn('💬', () => openGuild(null), guildId ? '' : 'on', 'Özel mesajlar');
@@ -711,7 +730,12 @@ function renderHead() {
 }
 
 function linkify(text) {
-  return text.split(/(https?:\/\/[^\s]+)/g).map((part, i) => (i % 2 ? el('a', { href: part, textContent: part, target: '_blank', rel: 'noopener noreferrer' }) : part));
+  const g=guild(), custom=g?.emojis||[];
+  return text.split(/(https?:\/\/[^\s]+|:[a-z0-9_]{2,24}:)/gi).map((part, i) => { if(/^https?:\/\//i.test(part)) return el('a',{href:part,textContent:part,target:'_blank',rel:'noopener noreferrer'}); const match=part.match(/^:([a-z0-9_]{2,24}):$/i); const item=match&&custom.find(x=>x.name===match[1]); return item?el('img',{src:'/media/'+item.image,alt:':'+item.name+':',title:item.name,style:'width:26px;height:26px;vertical-align:middle;display:inline-block'}):part; });
+}
+function openReactionPicker(message) {
+  const emojis=Object.values(EMOJI_GROUPS).join(' ').split(' ').filter(Boolean);
+  modal('Tepki seç', [el('div',{className:'emoji-picker-grid'},...emojis.map(emoji=>btn(emoji,async()=>{try{await api('react',{channel:channelId,id:message.id,emoji});$('dialog').close();}catch(e){toast(e.message);}},'',emoji)))]);
 }
 function renderMessages() {
   const box = $('messages');
@@ -740,6 +764,7 @@ function renderMessages() {
       el('div', {}, ...Object.entries(m.reactions).map(([emoji, who]) => btn(`${emoji} ${who.length}`, () => act('react', { emoji }), 'react' + (who.includes(S.me.id) ? ' mine' : '')))));
     const tools = el('div', { className: 'tools' },
       ...['👍', '❤️', '😂', '😮', '😢', '🔥'].map((emoji) => btn(emoji, () => act('react', { emoji }))),
+      btn('＋', () => openReactionPicker(m), 'ghost', 'Daha fazla emoji tepkisi'),
       btn('↩️', () => { replyTo = m; editing = null; renderHint(); $('text').focus(); }, '', 'Yanıtla'),
       (!g || may(g, 'messages')) && btn('📌', () => act('pin'), '', m.pinned ? 'Sabitlemeyi kaldır' : 'Sabitle'),
       mine && m.text && btn('✏️', () => { editing = m; replyTo = null; $('text').value = m.text; renderHint(); $('text').focus(); }, '', 'Düzenle'),
@@ -887,15 +912,15 @@ function openEmojiPicker(target = $('text')) {
   let active = 'Sık kullanılanlar';
   const render = () => {
     const q = search.value.trim().toLocaleLowerCase('tr');
-    const groups = q ? Object.entries(EMOJI_GROUPS).map(([name, value]) => [name, value.split(' ').filter(e => e.includes(q))]).filter(([, values]) => values.length) : [[active, EMOJI_GROUPS[active].split(' ')]];
+    const custom=(guild()?.emojis||[]); const groups = q ? [...Object.entries(EMOJI_GROUPS).map(([name, value]) => [name, value.split(' ').filter(e => e.includes(q))]).filter(([, values]) => values.length), ['Sunucu',custom.filter(x=>x.name.includes(q)).map(x=>x.name)].filter(([,values])=>values.length)] : [[active, active==='Sunucu' ? custom.map(x=>x.name) : (EMOJI_GROUPS[active]||'').split(' ')]];
     grid.replaceChildren();
     const values = groups.flatMap(([, items]) => items);
     if (!values.length) grid.append(el('div', { className: 'emoji-picker-empty', textContent: 'Emoji bulunamadı.' }));
-    else values.forEach(emoji => grid.append(btn(emoji, () => {
-      const start = target.selectionStart ?? target.value.length, end = target.selectionEnd ?? start;
-      target.setRangeText(emoji, start, end, 'end'); target.focus(); $('dialog').close();
-    }, '', emoji)));
-    tabs.replaceChildren(...Object.keys(EMOJI_GROUPS).map(name => btn(name, () => { active = name; search.value = ''; render(); }, active === name ? 'main' : 'ghost')));
+    else values.forEach(emoji => { const customEmoji=active==='Sunucu'||(q&&custom.some(x=>x.name===emoji))?custom.find(x=>x.name===emoji):null; const b=btn(customEmoji?'':emoji, () => {
+      const value=customEmoji?`:${customEmoji.name}:`:emoji; const start = target.selectionStart ?? target.value.length, end = target.selectionEnd ?? start;
+      target.setRangeText(value, start, end, 'end'); target.focus(); $('dialog').close();
+    }, '', emoji); if(customEmoji){const im=el('img',{src:'/media/'+customEmoji.image,alt:customEmoji.name,style:'width:24px;height:24px;object-fit:contain'});b.replaceChildren(im);} grid.append(b); });
+    tabs.replaceChildren(...Object.keys(EMOJI_GROUPS).map(name => btn(name, () => { active = name; search.value = ''; render(); }, active === name ? 'main' : 'ghost')), ...(custom.length?[btn('Sunucu',()=>{active='Sunucu';search.value='';render();},active==='Sunucu'?'main':'ghost')]:[]));
   };
   search.addEventListener('input', render);
   modal('Emoji', [search, tabs, grid]);
@@ -974,7 +999,20 @@ async function sendFile(file) {
     $('toast').hidden = true;
   } catch (e) { toast(e.message); }
 }
-$('attach').onclick = () => { $('anyFile').value = ''; $('anyFile').onchange = () => sendFile($('anyFile').files[0]); $('anyFile').click(); };
+$('attach').onclick = () => { $('anyFile').accept=''; $('anyFile').value = ''; $('anyFile').onchange = () => sendFile($('anyFile').files[0]); $('anyFile').click(); };
+let voiceRecorder=null, voiceChunks=[];
+$('recordVoice').onclick=async()=>{
+  const button=$('recordVoice');
+  try {
+    if(voiceRecorder?.state==='recording'){ voiceRecorder.stop(); button.textContent='🎙️'; button.title='Sesli mesaj kaydet'; return; }
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    voiceChunks=[]; voiceRecorder=new MediaRecorder(stream);
+    voiceRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data);};
+    voiceRecorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'});if(blob.size>5*1024*1024){toast('Ses kaydı 5 MB sınırını aşıyor');return;}const file=new File([blob],`sesli-mesaj-${Date.now()}.webm`,{type:blob.type});await sendFile(file);};
+    voiceRecorder.start();button.textContent='⏹';button.title='Kaydı bitir ve gönder';toast('Ses kaydı başladı. Bitirmek için ⏹ tuşuna bas.');
+  }catch(e){toast('Mikrofon izni alınamadı: '+e.message);}
+};
+
 $('text').onpaste = (e) => { const file = e.clipboardData.files[0]; if (file) { e.preventDefault(); sendFile(file); } };
 $('main').ondragover = (e) => e.preventDefault();
 $('main').ondrop = (e) => { e.preventDefault(); sendFile(e.dataTransfer.files[0]); };
@@ -1149,6 +1187,7 @@ function guildSettings(g) {
     manage && btn('Davet linkini yenile (eskisi çalışmaz)', () => { run('guildEdit', { guild: g.id, newInvite: true }); close(); }),
     manage && btn('▤ Kanallar ve kategoriler', () => channelsDialog(g)),
     manage && btn('👥 Üyeleri yönet', () => membersDialog(g)),
+    manage && btn('😎 Sunucu emojilerini yönet', async()=>{const name=el('input',{placeholder:'Emoji adı (küçük harf/rakam/_)',maxLength:24});let image;modal('Sunucu emojileri',[...((g.emojis||[]).map(x=>btn(':'+x.name+':  · Sil',async()=>{await api('guildEmojiDelete',{guild:g.id,id:x.id});toast('Emoji silindi');guildSettings(S.guilds.find(y=>y.id===g.id));},'ghost'))),name,btn('Görsel seç',async()=>{image=await pickImage(128,true);toast('Görsel seçildi');})],'Ekle',async()=>{await api('guildEmojiAdd',{guild:g.id,name:name.value,image});toast('Sunucu emojisi eklendi');});}),
     owner && btn('🎭 Roller ve izinler', () => rolesDialog(g)),
     manage && btn('🤖 Botlar ve komutlar', () => botsDialog(g)),
     ...g.bans.map((id) => btn('Yasağı kaldır: ' + userOf(id).name, () => { run('unban', { guild: g.id, user: id }); close(); })),
@@ -1206,12 +1245,18 @@ function profileCard(u) {
   const close = () => $('dialog').close();
   const act = (ban) => { if (confirm(`${u.name} ${ban ? 'yasaklansın' : 'atılsın'} mı?`)) { run('kick', { guild: g.id, user: u.id, ban }); close(); } };
   const roles = owner ? g.roles.map((r) => ({ id: r.id, ...check(r.name, !!g.memberRoles[u.id]?.includes(r.id)) })) : [];
-  modal(u.name, [el('div', { style: 'display:flex;gap:10px;align-items:center' }, avatar(u, false, true), el('span', { textContent: '@' + u.username })),
+  modal(u.name, [u.cover && el('img',{src:'/media/'+u.cover,style:'width:100%;max-height:150px;object-fit:cover;border-radius:10px'}),el('div', { style: 'display:flex;gap:10px;align-items:center' }, avatar(u, false, true), el('span', { textContent: '@' + u.username })),
     el('div', { textContent: u.about || '' }),
+    u.pronouns && el('small',{textContent:u.pronouns}),
+    u.website && el('a',{href:u.website,textContent:u.website,target:'_blank',rel:'noopener noreferrer'}),
+    u.badges?.length && el('div',{className:'member-meta',textContent:u.badges.map(x=>'✦ '+x).join('  ')}),
     g && !owner && el('div', { className:'member-meta' }, ...roleBadges(g, u.id)),
     ...roles.map((r) => r.row),
     other && volumeSlider(u),
+    btn('Profili görüntüle',async()=>{try{const d=await api('profileView',{user:u.id});const p=d.profile;const rows=[p.cover&&el('img',{src:'/media/'+p.cover,style:'width:100%;max-height:150px;object-fit:cover;border-radius:10px'}),el('div',{style:'display:flex;gap:10px;align-items:center'},avatar(p,false,true),el('div',{},el('b',{textContent:p.name}),el('small',{textContent:'@'+p.username}),el('p',{textContent:p.about||''}))),el('div',{className:'member-meta',textContent:`${d.postsCount} gönderi · ${d.followers} takipçi · ${d.following} takip`}),p.badges?.length&&el('div',{className:'member-meta',textContent:p.badges.map(x=>'✦ '+x).join('  ')}),d.locked&&el('p',{textContent:'🔒 Bu hesap özel. Gönderileri yalnızca onaylı takipçiler görebilir.'}),...d.posts.map(post=>el('div',{className:'post-card'},el('p',{textContent:post.text||''}),post.image&&el('img',{src:'/media/'+post.image,style:'max-width:100%;border-radius:10px'})))].filter(Boolean);close();modal(p.name,rows);}catch(e){toast(e.message);}},'ghost'),
     other && btn('Mesaj gönder', async () => { close(); const d = await api('dm', { username: u.username }); goDm(d.channel); }, 'main'),
+    other && btn('Kullanıcıyı engelle / engeli kaldır', async () => { try { const d=await api('blockToggle',{user:u.id}); toast(d.blocked?'Kullanıcı engellendi':'Engel kaldırıldı'); close(); } catch(e){toast(e.message);} }, 'ghost'),
+    other && btn('Kullanıcıyı şikâyet et', () => { const reason=el('textarea',{placeholder:'Şikâyet nedenini yaz…',maxLength:500,required:true}); modal('Şikâyet',[reason],'Gönder',async()=>{await api('reportCreate',{type:'user',target:u.id,reason:reason.value});toast('Şikâyetin alındı');}); }, 'ghost'),
     mod && (g.timeouts[u.id] > Date.now()
       ? btn('Susturmayı kaldır', () => { run('timeout', { guild: g.id, user: u.id, minutes: 0 }); close(); })
       : btn('10 dakika sustur', () => { run('timeout', { guild: g.id, user: u.id, minutes: 10 }); close(); })),
@@ -1240,7 +1285,12 @@ async function settings() {
   const select = (value, options) => { const s = el('select', {}, ...options.map(([v, t]) => el('option', { value: v, textContent: t }))); s.value = value; return s; };
   const name = el('input', { value: me.name, maxLength: 32 });
   const about = el('input', { value: me.about, maxLength: 190 });
+  const pronouns = el('input',{value:me.pronouns||'',maxLength:32,placeholder:'Örn. o / onu'});
+  const website = el('input',{value:me.website||'',maxLength:120,placeholder:'https://...'});
+  const profileTheme = select(me.theme||'default',[['default','Varsayılan'],['violet','Mor'],['blue','Mavi'],['emerald','Zümrüt'],['rose','Gül']]);
+  let cover;
   const status = select(me.status, [['online', 'Çevrimiçi'], ['idle', 'Boşta'], ['dnd', 'Rahatsız etmeyin'], ['invisible', 'Görünmez']]);
+  const privateAccount=check('Özel hesap: gönderilerimi ve hikâyelerimi yalnızca onayladığım takipçiler görsün',!!me.privateAccount);
   const theme = select(document.documentElement.dataset.theme, [['koyu', 'Koyu'], ['amoled', 'Simsiyah'], ['aydinlik', 'Aydınlık'], ['okyanus', 'Okyanus'], ['seker', 'Şeker']]);
   theme.onchange = () => { document.documentElement.dataset.theme = theme.value; store.set('theme', theme.value); };
   let devices = [];
@@ -1251,8 +1301,12 @@ async function settings() {
   let picture;
   const ptt = check('Bas-konuş: yalnız boşluk tuşuna basılıyken konuş (bilgisayar)', store.get('ptt') === '1');
   ptt.box.onchange = () => { store.set('ptt', ptt.box.checked ? '1' : null); applyMic(); };
-  modal('Ayarlar', [field('Görünen ad', name), field('Hakkımda', about), field('Durum', status), field('Tema', theme), field('Mikrofon', micSelect), ptt.row,
+  modal('Ayarlar', [field('Görünen ad', name), field('Hakkımda', about), field('Zamirler',pronouns), field('Web sitesi',website), field('Profil rengi',profileTheme), field('Durum', status), privateAccount.row, field('Tema', theme), field('Mikrofon', micSelect), ptt.row,
     btn('Profil fotoğrafı / animasyonlu GIF seç', async () => { picture = await pickAvatarImage(); toast('Profil görseli seçildi, Kaydet’e bas'); }),
+    btn('Profil kapak fotoğrafı seç',async()=>{cover=await pickImage(1400,false);toast('Kapak seçildi, Kaydet’e bas');}),
+    me.twoFactorEnabled ? btn('🔐 İki aşamalı doğrulamayı kapat',()=>{const code=el('input',{placeholder:'Authenticator kodu',inputMode:'numeric',maxLength:6,required:true});modal('İki aşamalı doğrulama',[code],'Kapat',async()=>{await api('totpDisable',{code:code.value});S.me.twoFactorEnabled=false;toast('İki aşamalı doğrulama kapatıldı');settings();});},'ghost') : btn('🔐 İki aşamalı doğrulamayı etkinleştir',async()=>{try{const d=await api('totpSetup');const code=el('input',{placeholder:'Authenticator uygulamasındaki 6 haneli kod',inputMode:'numeric',maxLength:6,required:true});const secret=el('div',{className:'settings-section-title',textContent:'Gizli anahtar: '+d.secret});modal('İki aşamalı doğrulama',[el('p',{textContent:'Authenticator uygulamasında hesap ekle > anahtarı manuel gir seçeneğini kullan. Anahtarını kimseyle paylaşma.'}),secret,btn('Anahtarı kopyala',()=>navigator.clipboard.writeText(d.secret).then(()=>toast('Anahtar kopyalandı'),()=>toast('Kopyalanamadı')),'ghost'),el('small',{textContent:d.otpauth}),field('Doğrulama kodu',code)],'Etkinleştir',async()=>{await api('totpEnable',{code:code.value});S.me.twoFactorEnabled=true;toast('İki aşamalı doğrulama etkin');settings();});}catch(e){toast(e.message);}},'ghost'),
+    me.admin && btn('Platform şikâyetlerini yönet',async()=>{try{const d=await api('reportList');modal('Şikâyet kuyruğu',d.reports.length?d.reports.map(r=>el('div',{className:'notification-row'},el('span',{textContent:r.type+' · '+r.target+' · '+r.reason}),btn('Çözüldü',async()=>{await api('reportResolve',{id:r.id});toast('Şikâyet kapatıldı');settings();},'main'))):[el('p',{textContent:'Bekleyen şikâyet yok.'})]);}catch(e){toast(e.message);}}),
+    btn('Engellenen kullanıcıları yönet',async()=>{try{const d=await api('blockList');modal('Engellenen kullanıcılar',d.users.length?d.users.map(u=>btn(u.name+' · Engeli kaldır',async()=>{await api('blockToggle',{user:u.id});toast('Engel kaldırıldı');settings();})): [el('p',{textContent:'Engellenen kullanıcı yok.'})]);}catch(e){toast(e.message);}}),
     el('small', { textContent:'Animasyonlu GIF kullanabilirsin. Dosya boyutu en fazla 140 KB olmalı.' }),
     btn('Bildirimleri aç', () => window.Notification ? Notification.requestPermission().then((p) => toast(p === 'granted' ? 'Bildirimler açık' : 'Bildirim izni verilmedi')) : toast('Bu tarayıcı desteklemiyor')),
     field('Eski şifre (değiştirmek için)', oldPw), field('Yeni şifre', newPw),
@@ -1260,7 +1314,7 @@ async function settings() {
     btn('Çıkış yap', () => { run('logout').then(logoutLocal); }, 'bad')],
   'Kaydet', async () => {
     if (newPw.value) await api('password', { old: oldPw.value, password: newPw.value });
-    await api('profile', { name: name.value, about: about.value, status: status.value, avatar: picture });
+    await api('profile', { name: name.value, about: about.value, pronouns:pronouns.value, website:website.value, profileTheme:profileTheme.value, privateAccount:privateAccount.box.checked, cover, status: status.value, avatar: picture });
   });
 }
 

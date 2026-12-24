@@ -74,6 +74,11 @@ const has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 function fail(message) { throw Object.assign(new Error(message), { user: true }); }
 const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 32, (e, k) => (e ? no(e) : ok(k.toString('hex')))));
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const b32 = (buf) => { const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits=0,value=0,out=''; for(const byte of buf){value=(value<<8)|byte;bits+=8;while(bits>=5){out+=chars[(value>>>(bits-5))&31];bits-=5;}} if(bits)out+=chars[(value<<(5-bits))&31]; return out; };
+const unb32 = (str) => { const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits=0,value=0,out=[]; for(const c of String(str).replace(/=+$/,'').toUpperCase()){const n=chars.indexOf(c);if(n<0)throw new Error('Invalid base32');value=(value<<5)|n;bits+=5;if(bits>=8){out.push((value>>>(bits-8))&255);bits-=8;}} return Buffer.from(out); };
+function totp(secret, at=Date.now()) { const counter=Math.floor(at/30000), msg=Buffer.alloc(8); msg.writeBigUInt64BE(BigInt(counter)); const h=crypto.createHmac('sha1',unb32(secret)).update(msg).digest(); const o=h[h.length-1]&15; const n=(h.readUInt32BE(o)&0x7fffffff)%1000000; return String(n).padStart(6,'0'); }
+function verifyTotp(secret, code) { if(!/^\d{6}$/.test(String(code||'')))return false; return [-1,0,1].some(w=>totp(secret,Date.now()+w*30000)===String(code)); }
+
 
 const hits = new Map();
 function limit(key, count, ms) {
@@ -95,8 +100,9 @@ const toUsers = (users, event, data) => conns.forEach((c) => users.includes(c.us
 
 const publicUser = (id) => {
   const u = db.users[id];
+  if (!u) return null;
   const online = connsOf(id).length > 0;
-  return { id, username: u.username, name: u.name, avatar: u.avatar, about: u.about, status: online && u.status !== 'invisible' ? u.status : 'offline' };
+  return { id, username: u.username, name: u.name, avatar: u.avatar, about: u.about, cover: u.cover || null, pronouns: u.pronouns || '', website: u.website || '', theme: u.profileTheme || 'default', badges: u.badges || [], privateAccount: !!u.privateAccount, twoFactorEnabled: !!u.totpSecret, admin: !!(process.env.ADMIN_USERNAME && u.username === process.env.ADMIN_USERNAME.toLowerCase()), status: online && u.status !== 'invisible' ? u.status : 'offline' };
 };
 
 const PERMS = ['channels', 'messages', 'kick', 'manage', 'voice'];
@@ -142,7 +148,7 @@ function snapshot(user) {
     guilds: guilds.map((g) => ({
       id: g.id, name: g.name, icon: g.icon, banner: g.banner || null, owner: g.owner, members: g.members, invite: g.invite,
       channels: g.channels.filter((c) => canSee(g, user, c)), categories: g.categories || [], description: g.description || '',
-      roles: g.roles, memberRoles: g.memberRoles, commands: g.commands, xp: g.xp, timeouts: g.timeouts,
+      roles: g.roles, memberRoles: g.memberRoles, commands: g.commands, xp: g.xp, timeouts: g.timeouts, emojis: g.emojis || [],
       perms: PERMS.filter((p) => can(g, user, p)),
       bans: can(g, user, 'kick') ? g.bans : [],
       bots: can(g, user, 'manage') ? g.bots : [],
@@ -268,6 +274,8 @@ const ops = {
     const found = Object.entries(db.users).find(([, u]) => u.username === username);
     const hash = await scrypt(String(b.password || '').slice(0, 100), found ? found[1].salt : 'x');
     if (!found || found[1].hash !== hash) fail('Kullanıcı adı ya da şifre yanlış');
+    if (found[1].totpSecret && !b.totp) return { needsTotp:true };
+    if (found[1].totpSecret && !verifyTotp(found[1].totpSecret,b.totp)) fail('Doğrulama kodu hatalı');
     return newSession(found[0]);
   },
   async reset(_, b, ip) {
@@ -296,10 +304,12 @@ const ops = {
   ticket(user) { const t = rid(16); tickets.set(t, user); setTimeout(() => tickets.delete(t), 30000).unref(); return { ticket: t }; },
 
   feedList(user, b) {
+    const blocked = new Set(db.blocks?.[user] || []);
     const mode = b.mode === 'following' ? 'following' : 'explore';
     const followed = db.follows[user] || [];
-    const posts = (db.posts || []).filter(p => has(db.users, p.user) && (mode === 'explore' || p.user === user || followed.includes(p.user)))
-      .slice(-120).reverse().map(p => ({ ...p, author: publicUser(p.user), liked: p.likes.includes(user), comments: p.comments.slice(-30).map(c => ({ ...c, author: publicUser(c.user) })) }));
+    const eligible = (db.posts || []).filter(p => has(db.users, p.user) && !blocked.has(p.user) && !(db.blocks?.[p.user] || []).includes(user) && (!db.users[p.user].privateAccount || p.user === user || followed.includes(p.user)) && (mode === 'explore' || p.user === user || followed.includes(p.user)));
+    const posts = (mode === 'explore' ? eligible.sort((a,b) => ((b.likes?.length||0)*2+(b.comments?.length||0)*3+(b.time||0)/86400000)-((a.likes?.length||0)*2+(a.comments?.length||0)*3+(a.time||0)/86400000)) : eligible.sort((a,b)=>(b.time||0)-(a.time||0)))
+      .slice(0,120).map(p => ({ ...p, author: publicUser(p.user), liked: p.likes.includes(user), comments: p.comments.slice(-30).map(c => ({ ...c, author: publicUser(c.user) })) }));
     return { posts, following: followed, followers: Object.entries(db.follows).filter(([, ids]) => ids.includes(user)).map(([id]) => id) };
   },
   async feedPost(user, b) {
@@ -310,6 +320,7 @@ const ops = {
     const image = b.image ? await addMedia(b.image, 900000) : null;
     const post = { id: rid(12), user, text, image, time: Date.now(), likes: [], comments: [] };
     (db.posts ||= []).push(post);
+    const badges = (db.users[user].badges ||= []); if (!badges.includes('İlk paylaşım')) badges.push('İlk paylaşım');
     if (db.posts.length > 3000) db.posts.splice(0, db.posts.length - 3000);
     save();
     return { ok: true, id: post.id };
@@ -317,6 +328,7 @@ const ops = {
   feedLike(user, b) {
     const p = (db.posts || []).find(x => x.id === b.id);
     if (!p) fail('Gönderi bulunamadı');
+    if ((db.blocks?.[user] || []).includes(p.user) || (db.blocks?.[p.user] || []).includes(user) || (db.users[p.user]?.privateAccount && p.user!==user && !(db.follows[user]||[]).includes(p.user))) fail('Bu gönderiye erişimin yok');
     p.likes ||= [];
     const i = p.likes.indexOf(user);
     if (i >= 0) p.likes.splice(i, 1); else {
@@ -329,6 +341,7 @@ const ops = {
     const p = (db.posts || []).find(x => x.id === b.id);
     const text = clean(b.text, 500);
     if (!p || !text) fail('Yorum boş olamaz');
+    if ((db.blocks?.[user] || []).includes(p.user) || (db.blocks?.[p.user] || []).includes(user) || (db.users[p.user]?.privateAccount && p.user!==user && !(db.follows[user]||[]).includes(p.user))) fail('Bu gönderiye erişimin yok');
     p.comments ||= [];
     if (p.comments.length >= 500) fail('Yorum sınırına ulaşıldı');
     const comment = { id: rid(), user, text, time: Date.now() };
@@ -343,24 +356,121 @@ const ops = {
   },
   followToggle(user, b) {
     if (!has(db.users, b.user) || b.user === user) fail('Bu kullanıcı takip edilemez');
+    if ((db.blocks?.[user] || []).includes(b.user) || (db.blocks?.[b.user] || []).includes(user)) fail('Engellenen kullanıcı takip edilemez');
     const list = (db.follows[user] ||= []), i = list.indexOf(b.user);
     if (i >= 0) list.splice(i, 1); else {
       if (list.length >= 2000) fail('Takip sınırına ulaştın');
+      if (db.users[b.user].privateAccount) { db.followRequests ||= {}; const req=db.followRequests[b.user] ||= []; if(!req.includes(user))req.push(user); (db.notifications[b.user] ||= []).unshift({ id: rid(), type: 'follow_request', from: user, time: Date.now(), seen: false }); save(); return { following:false, pending:true }; }
       list.push(b.user);
       (db.notifications[b.user] ||= []).unshift({ id: rid(), type: 'follow', from: user, time: Date.now(), seen: false });
     }
-    save(); return { following: list.includes(b.user) };
+    save(); return { following: list.includes(b.user), pending:false };
   },
   feedNotifications(user) {
     const list = (db.notifications[user] || []).slice(0, 60).map(n => ({ ...n, author: publicUser(n.from) }));
     (db.notifications[user] || []).forEach(n => n.seen = true); save();
     return { notifications: list };
   },
+  followRequests(user) { return { users:(db.followRequests?.[user]||[]).map(id=>publicUser(id)).filter(Boolean) }; },
+  followRequestRespond(user,b) {
+    const requests=db.followRequests ||= {}; const list=requests[user] ||= []; const i=list.indexOf(b.user);
+    if(i<0) fail('Takip isteği bulunamadı'); list.splice(i,1);
+    if(b.accept){ const followers=db.follows[b.user] ||= []; if(!followers.includes(user))followers.push(user); (db.notifications[b.user] ||= []).unshift({id:rid(),type:'follow_accepted',from:user,time:Date.now(),seen:false}); }
+    save(); return {ok:true};
+  },
+  storyCreate: async (user, b) => {
+    limit('story' + user, 10, 3600000);
+    let image=null, video=null;
+    if (b.file) { const up=uploads.get(b.file); if(!up || up.user!==user || !/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|ogg))$/.test(up.type)) fail('Hikâye için desteklenen bir fotoğraf veya video seçmelisin'); if(up.size>5*1024*1024) fail('Hikâye en fazla 5 MB olabilir'); if(up.type.startsWith('image/'))image=b.file; else video=b.file; uploads.delete(b.file); }
+    else if (b.image) image = await addMedia(b.image, 1200000);
+    else fail('Hikâye için fotoğraf veya video seçmelisin');
+    const story = { id: rid(12), user, image, video, mediaType:video?'video': 'image', text: clean(b.text, 180), time: Date.now(), expires: Date.now() + 86400000, viewers: [] };
+    (db.stories ||= []).push(story); save(); return { ok: true, id: story.id };
+  },
+  storyList(user) {
+    db.stories ||= [];
+    db.stories = db.stories.filter(x => x.expires > Date.now());
+    const hidden = new Set(db.blocks?.[user] || []);
+    const stories = db.stories.filter(x => !hidden.has(x.user) && !(db.blocks?.[x.user] || []).includes(user) && (!db.users[x.user]?.privateAccount || x.user===user || (db.follows[user]||[]).includes(x.user)))
+      .map(x => ({ ...x, author: publicUser(x.user), viewed: x.viewers.includes(user), viewers: x.user === user ? x.viewers.map(publicUser).filter(Boolean) : undefined }));
+    return { stories };
+  },
+  storyView(user, b) {
+    const s = (db.stories || []).find(x => x.id === b.id && x.expires > Date.now());
+    if (!s) fail('Hikâye bulunamadı');
+    if ((db.blocks?.[user] || []).includes(s.user) || (db.blocks?.[s.user] || []).includes(user) || (db.users[s.user]?.privateAccount && s.user!==user && !(db.follows[user]||[]).includes(s.user))) fail('Bu hikâyeye erişimin yok');
+    if (s.user !== user && !(s.viewers || []).includes(user)) { s.viewers.push(user); (db.notifications[s.user] ||= []).unshift({id:rid(),type:'story_view',from:user,story:s.id,time:Date.now(),seen:false}); }
+    save(); return { ok: true };
+  },
+  storyDelete(user, b) {
+    const i = (db.stories || []).findIndex(x => x.id === b.id && x.user === user);
+    if (i < 0) fail('Hikâye bulunamadı'); db.stories.splice(i, 1); save(); return { ok: true };
+  },
+  blockToggle(user, b) {
+    if (!has(db.users, b.user) || b.user === user) fail('Bu kullanıcı engellenemez');
+    const list = (db.blocks[user] ||= []), i = list.indexOf(b.user);
+    if (i >= 0) list.splice(i, 1); else { if (list.length >= 2000) fail('Engelleme sınırına ulaştın'); list.push(b.user); }
+    if (i < 0) { const a=db.follows[user] ||= []; const j=a.indexOf(b.user); if(j>=0)a.splice(j,1); const z=db.follows[b.user] ||= []; const k=z.indexOf(user); if(k>=0)z.splice(k,1); }
+    save(); return { blocked: list.includes(b.user) };
+  },
+  blockList(user) { return { users: (db.blocks[user] || []).map(id => publicUser(id)).filter(Boolean) }; },
+  reportCreate(user, b) {
+    const target = clean(b.target, 80), reason = clean(b.reason, 500), type = ['user','post','message','guild'].includes(b.type) ? b.type : 'user';
+    if (!target || !reason) fail('Şikâyet nedeni ve hedef gerekli');
+    if (type === 'user' && !has(db.users,target)) fail('Şikâyet edilecek kullanıcı bulunamadı');
+    if (type === 'post' && !(db.posts||[]).some(p=>p.id===target)) fail('Şikâyet edilecek gönderi bulunamadı');
+    (db.reports ||= []).push({ id: rid(12), user, target, type, reason, time: Date.now(), status: 'open' });
+    if (db.reports.length > 10000) db.reports.shift(); save(); return { ok: true };
+  },
+  reportList(user) {
+    if (!process.env.ADMIN_USERNAME || db.users[user]?.username !== process.env.ADMIN_USERNAME.toLowerCase()) fail('Şikâyetleri yalnızca platform yöneticisi görüntüleyebilir');
+    return { reports: (db.reports || []).filter(r => r.status === 'open').slice(-100).reverse() };
+  },
+  reportResolve(user, b) {
+    if (!process.env.ADMIN_USERNAME || db.users[user]?.username !== process.env.ADMIN_USERNAME.toLowerCase()) fail('Şikâyetleri yalnızca platform yöneticisi yönetebilir');
+    const r = (db.reports || []).find(x => x.id === b.id); if (r) r.status='resolved'; save(); return { ok:true };
+  },
+  async guildEmojiAdd(user,b) {
+    const g = member(user,b.guild,'manage'); const name=clean(b.name,24).toLowerCase();
+    if (!/^[a-z0-9_]{2,24}$/.test(name)) fail('Emoji adı 2-24 karakter olmalı');
+    if (!b.image) fail('Emoji görseli gerekli'); g.emojis ||= [];
+    if (g.emojis.length>=50 || g.emojis.some(x=>x.name===name)) fail('Emoji sınırı dolu veya isim kullanılıyor');
+    const image=await addMedia(b.image,180000); const item={id:rid(8),name,image,by:user}; g.emojis.push(item); save(); sync(); return item;
+  },
+  guildEmojiDelete(user,b) {
+    const g=member(user,b.guild,'manage'); g.emojis ||= []; g.emojis=g.emojis.filter(x=>x.id!==b.id); save(); sync(); return {ok:true};
+  },
+  totpSetup(user) {
+    if(db.users[user].totpSecret) fail('İki aşamalı doğrulama zaten etkin');
+    const secret=b32(crypto.randomBytes(20)); db.users[user].totpPending=secret; save();
+    const issuer='Muhabbet', account=db.users[user].username;
+    return {secret,otpauth:`otpauth://totp/${encodeURIComponent(issuer+':'+account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`};
+  },
+  totpEnable(user,b) {
+    const u=db.users[user]; if(u.totpSecret) fail('İki aşamalı doğrulama zaten etkin'); if(!u.totpPending || !verifyTotp(u.totpPending,b.code)) fail('Doğrulama kodu hatalı');
+    u.totpSecret=u.totpPending; delete u.totpPending; save(); sync(); return {enabled:true};
+  },
+  totpDisable(user,b) {
+    const u=db.users[user]; if(!u.totpSecret || !verifyTotp(u.totpSecret,b.code)) fail('Doğrulama kodu hatalı');
+    delete u.totpSecret; delete u.totpPending; save(); sync(); return {enabled:false};
+  },
+  profileView(user,b) {
+    const target=b.user; if(!has(db.users,target)) fail('Kullanıcı bulunamadı');
+    if((db.blocks?.[user]||[]).includes(target)||(db.blocks?.[target]||[]).includes(user)) fail('Bu profile erişimin yok');
+    const u=db.users[target], allowed=target===user || !u.privateAccount || (db.follows[user]||[]).includes(target);
+    const posts=allowed?(db.posts||[]).filter(p=>p.user===target).slice(-20).reverse().map(p=>({...p,liked:p.likes.includes(user)})):[];
+    return {profile:publicUser(target),posts,postsCount:(db.posts||[]).filter(p=>p.user===target).length,followers:Object.entries(db.follows).filter(([,ids])=>ids.includes(target)).length,following:(db.follows[target]||[]).length,locked:!allowed};
+  },
   async profile(user, b) {
     const u = db.users[user];
     if (b.avatar) u.avatar = await addMedia(b.avatar, 200000);
     if (b.name !== undefined) u.name = clean(b.name, 32) || u.username;
     if (b.about !== undefined) u.about = clean(b.about, 190);
+    if (b.pronouns !== undefined) u.pronouns = clean(b.pronouns, 32);
+    if (b.website !== undefined) { const w=clean(b.website,120); if (w && !/^https?:\/\//i.test(w)) fail('Web sitesi http:// veya https:// ile başlamalı'); u.website=w; }
+    if (b.cover) u.cover = await addMedia(b.cover, 900000);
+    if (b.profileTheme !== undefined && ['default','violet','blue','emerald','rose'].includes(b.profileTheme)) u.profileTheme=b.profileTheme;
+    if (b.privateAccount !== undefined) u.privateAccount=!!b.privateAccount;
     if (['online', 'idle', 'dnd', 'invisible'].includes(b.status)) u.status = b.status;
     save(); sync();
   },
@@ -380,6 +490,7 @@ const ops = {
     if (Object.values(db.guilds).filter((g) => g.owner === user).length >= 20) fail('En fazla 20 sunucu kurabilirsin');
     const id = rid();
     const textCategory = rid(), voiceCategory = rid();
+    db.users[user].badges ||= []; if (!db.users[user].badges.includes('Topluluk kurucusu')) db.users[user].badges.push('Topluluk kurucusu');
     db.guilds[id] = { id, name, description: '', icon: null, owner: user, members: [user], bans: [], invite: rid(5), categories: [{id:textCategory,name:'METİN KANALLARI',type:'text'},{id:voiceCategory,name:'SES KANALLARI',type:'voice'}], roles: [], memberRoles: {}, voiceOrder: {}, bots: [], commands: [], xp: {}, timeouts: {}, channels: [newChannel('genel', 'text', textCategory), newChannel('medya', 'text', textCategory), newChannel('Sohbet Odası', 'voice', voiceCategory), newChannel('Oyun Odası', 'voice', voiceCategory)] };
     save(); sync();
     return { guild: id };
@@ -558,6 +669,7 @@ const ops = {
     const username = clean(b.username, 20).toLowerCase().replace(/^@/, '');
     const other = Object.keys(db.users).find((i) => db.users[i].username === username);
     if (!other || other === user) fail('Kullanıcı bulunamadı');
+    if ((db.blocks?.[user] || []).includes(other) || (db.blocks?.[other] || []).includes(user)) fail('Bu kullanıcıyla mesajlaşamazsın');
     const pair = [user, other].sort(), id = 'dm-' + pair.join('-');
     db.dms[id] = pair;
     save(); sync();
@@ -570,6 +682,7 @@ const ops = {
   },
   async message(user, b) {
     const info = access(user, b.channel);
+    if (info.dm && info.users.some(id => id !== user && ((db.blocks?.[user] || []).includes(id) || (db.blocks?.[id] || []).includes(user)))) fail('Bu kullanıcıyla mesajlaşma kapalı');
     if (info.type === 'voice') fail('Ses kanalına yazılamaz');
     const g = info.guild;
     if (g && g.timeouts[user] > Date.now()) fail('Bu sunucuda geçici olarak susturuldun');
@@ -651,7 +764,7 @@ const ops = {
     const info = access(user, b.channel);
     limit('react' + user, 20, 5000);
     const msg = (db.messages[b.channel] || []).find((m) => m.id === b.id);
-    if (!msg || !['👍', '❤️', '😂', '😮', '😢', '🔥'].includes(b.emoji)) return;
+    if (!msg || typeof b.emoji !== 'string' || [...b.emoji].length > 16 || !/\p{Extended_Pictographic}/u.test(b.emoji)) return;
     const who = new Set(msg.reactions[b.emoji]);
     who.has(user) ? who.delete(user) : who.add(user);
     if (who.size) msg.reactions[b.emoji] = [...who]; else delete msg.reactions[b.emoji];
@@ -820,7 +933,7 @@ async function handle(req, res) {
 }
 
 function upgrade() {
-  db.posts ||= []; db.follows ||= {}; db.notifications ||= {}; db.mediaIndex ||= [];
+  db.posts ||= []; db.follows ||= {}; db.notifications ||= {}; db.mediaIndex ||= []; db.stories ||= []; db.blocks ||= {}; db.reports ||= []; db.followRequests ||= {};
   for (const g of Object.values(db.guilds)) {
     g.roles ||= []; g.memberRoles ||= {}; g.voiceOrder ||= {}; g.bots ||= []; g.commands ||= []; g.xp ||= {}; g.timeouts ||= {}; g.categories ||= []; g.description ||= '';
     for (const c of g.channels) { c.roles ||= []; c.pins ||= []; c.categoryId ||= ''; c.type ||= 'text'; }
