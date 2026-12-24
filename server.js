@@ -360,7 +360,7 @@ const ops = {
     const list = (db.follows[user] ||= []), i = list.indexOf(b.user);
     if (i >= 0) list.splice(i, 1); else {
       if (list.length >= 2000) fail('Takip sınırına ulaştın');
-      if (db.users[b.user].privateAccount) { db.followRequests ||= {}; db.outgoingFollowRequests ||= {}; const req=db.followRequests[b.user] ||= []; if(!req.includes(user))req.push(user); const out=db.outgoingFollowRequests[user] ||= []; if(!out.includes(b.user))out.push(b.user); (db.notifications[b.user] ||= []).unshift({ id: rid(), type: 'follow_request', from: user, time: Date.now(), seen: false }); save(); return { following:false, pending:true }; }
+      if (db.users[b.user].privateAccount) { db.followRequests ||= {}; const req=db.followRequests[b.user] ||= []; if(!req.includes(user))req.push(user); (db.notifications[b.user] ||= []).unshift({ id: rid(), type: 'follow_request', from: user, time: Date.now(), seen: false }); save(); return { following:false, pending:true }; }
       list.push(b.user);
       (db.notifications[b.user] ||= []).unshift({ id: rid(), type: 'follow', from: user, time: Date.now(), seen: false });
     }
@@ -372,10 +372,21 @@ const ops = {
     return { notifications: list };
   },
   followRequests(user) { return { users:(db.followRequests?.[user]||[]).map(id=>publicUser(id)).filter(Boolean) }; },
-  friendHub(user) { const following=db.follows?.[user]||[]; const followers=Object.entries(db.follows||{}).filter(([,ids])=>ids.includes(user)).map(([id])=>id); const mutual=following.filter(id=>followers.includes(id)); return { friends:mutual.map(id=>publicUser(id)).filter(Boolean), incoming:(db.followRequests?.[user]||[]).map(id=>publicUser(id)).filter(Boolean), outgoing:(db.outgoingFollowRequests?.[user]||[]).map(id=>publicUser(id)).filter(Boolean) }; },
+  socialGraph(user) {
+    const following = db.follows[user] || [];
+    const followers = Object.entries(db.follows).filter(([, ids]) => ids.includes(user)).map(([id]) => id);
+    const friends = following.filter(id => followers.includes(id)).map(publicUser).filter(Boolean);
+    const incoming = (db.followRequests?.[user] || []).map(publicUser).filter(Boolean);
+    const outgoing = Object.entries(db.followRequests || {}).filter(([, ids]) => ids.includes(user)).map(([id]) => publicUser(id)).filter(Boolean);
+    return { friends, incoming, outgoing };
+  },
+  followRequestCancel(user, b) {
+    const list = db.followRequests?.[b.user] || []; const i = list.indexOf(user);
+    if (i < 0) fail('Bekleyen istek bulunamadı'); list.splice(i, 1); save(); return { ok: true };
+  },
   followRequestRespond(user,b) {
-    const requests=db.followRequests ||= {}; db.outgoingFollowRequests ||= {}; const list=requests[user] ||= []; const i=list.indexOf(b.user);
-    if(i<0) fail('Takip isteği bulunamadı'); list.splice(i,1); const out=db.outgoingFollowRequests ||= {}; out[b.user]=(out[b.user]||[]).filter(id=>id!==user);
+    const requests=db.followRequests ||= {}; const list=requests[user] ||= []; const i=list.indexOf(b.user);
+    if(i<0) fail('Takip isteği bulunamadı'); list.splice(i,1);
     if(b.accept){ const followers=db.follows[b.user] ||= []; if(!followers.includes(user))followers.push(user); (db.notifications[b.user] ||= []).unshift({id:rid(),type:'follow_accepted',from:user,time:Date.now(),seen:false}); }
     save(); return {ok:true};
   },
@@ -934,7 +945,7 @@ async function handle(req, res) {
 }
 
 function upgrade() {
-  db.posts ||= []; db.follows ||= {}; db.notifications ||= {}; db.mediaIndex ||= []; db.stories ||= []; db.blocks ||= {}; db.reports ||= []; db.followRequests ||= {}; db.outgoingFollowRequests ||= {};
+  db.posts ||= []; db.follows ||= {}; db.notifications ||= {}; db.mediaIndex ||= []; db.stories ||= []; db.blocks ||= {}; db.reports ||= []; db.followRequests ||= {};
   for (const g of Object.values(db.guilds)) {
     g.roles ||= []; g.memberRoles ||= {}; g.voiceOrder ||= {}; g.bots ||= []; g.commands ||= []; g.xp ||= {}; g.timeouts ||= {}; g.categories ||= []; g.description ||= '';
     for (const c of g.channels) { c.roles ||= []; c.pins ||= []; c.categoryId ||= ''; c.type ||= 'text'; }

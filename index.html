@@ -158,6 +158,10 @@ figure{border:1px solid #ffffff18;border-radius:16px;box-shadow:0 15px 45px #000
 .tools{background:#151722;border:1px solid #ffffff1b;border-radius:12px;backdrop-filter:blur(16px)}
 .react{background:#11141d;border:1px solid #ffffff17;border-radius:9px;transition:all .2s}
 .react:hover{background:#7968ff20;border-color:#7968ff66;transform:translateY(-2px)}
+#dmHub{width:min(1080px,100%);margin:0 auto;padding:30px clamp(16px,3vw,38px) 46px;animation:hubIn .35s ease both}
+@keyframes hubIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.dm-hub-top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:25px}.dm-hub-kicker{font-size:10px;letter-spacing:.2em;color:#9d91ff;font-weight:850}.dm-hub-title{font-size:clamp(27px,4vw,38px);letter-spacing:-.055em;color:#f5f4ff;margin:5px 0}.dm-hub-sub{font-size:13px;color:#85899b}.dm-hub-new{border:1px solid #8d80ff55;background:linear-gradient(120deg,#7565ed,#5548b8);box-shadow:0 8px 25px #5c50d633;color:white;padding:11px 16px;white-space:nowrap}.dm-hub-tabs{display:flex;gap:7px;padding:6px;background:#0c0e14;border:1px solid #ffffff12;border-radius:14px;margin-bottom:19px;overflow:auto}.dm-hub-tab{background:transparent;color:#9297a9;border:1px solid transparent;padding:10px 15px;white-space:nowrap}.dm-hub-tab.active{background:#24233a;color:#f4f1ff;border-color:#7569d755;box-shadow:inset 0 0 18px #7165d411}.dm-hub-count{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:5px;padding:0 5px;border-radius:20px;background:#ffffff12;font-size:10px}.dm-hub-search{max-width:340px;margin:0 0 15px}.dm-hub-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dm-hub-card{display:flex;align-items:center;gap:13px;min-width:0;padding:14px;border:1px solid #ffffff12;border-radius:15px;background:linear-gradient(145deg,#141620,#0d0f15);transition:transform .18s,border-color .18s,background .18s}.dm-hub-card:hover{transform:translateY(-2px);border-color:#8175ff55;background:linear-gradient(145deg,#191a29,#10121b)}.dm-hub-card .avatar{width:46px;height:46px;box-shadow:0 0 0 2px #ffffff12}.dm-hub-copy{flex:1;min-width:0}.dm-hub-copy b{display:block;color:#f0eff8;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-hub-copy small{display:block;color:#7f8497;font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-hub-actions{display:flex;gap:6px;flex:none}.dm-hub-actions button{font-size:11px;padding:8px 10px}.dm-hub-empty{text-align:center;padding:45px 20px;border:1px dashed #ffffff1b;border-radius:17px;background:radial-gradient(ellipse at 50% 0%,#7968ff12,transparent 65%)}.dm-hub-empty .empty-icon{font-size:28px;color:#a69bff;margin-bottom:10px}.dm-hub-empty b{display:block;color:#eeedfa;font-size:15px}.dm-hub-empty p{color:#85899b;font-size:12px;margin:6px 0 15px}.dm-hub-section{font-size:10px;letter-spacing:.15em;color:#747b90;font-weight:850;margin:18px 2px 10px}
+@media(max-width:700px){#dmHub{padding:20px 13px 35px}.dm-hub-top{align-items:flex-start;flex-direction:column}.dm-hub-new{width:100%}.dm-hub-list{grid-template-columns:1fr}.dm-hub-card{padding:12px}.dm-hub-tabs{margin-bottom:14px}.dm-hub-tab{padding:9px 11px;font-size:12px}}
 .react.mine{background:#7968ff25;border-color:#9487ff}
 #composer{padding:0 25px 22px;background:linear-gradient(180deg,transparent,#07080b 30%)}
 #composer .bar{background:#10121a;border:1px solid #ffffff18;border-radius:17px;padding:9px;box-shadow:0 12px 42px #0008,inset 0 1px #ffffff0a;transition:border-color .2s,box-shadow .2s}
@@ -229,10 +233,6 @@ dialog h2,dialog h3{color:#f3f2ff;letter-spacing:-.03em}
   #members .member-name{font-size:13px;font-weight:650;line-height:1.35;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #members .member-level{font-size:10px;line-height:1.25;color:var(--muted)}
   #members .member-crown{font-size:12px;flex:none}
-
-/* Özel mesajlar merkezi */
-.dmhub-wrap{width:min(100%,1050px);margin:0 auto;padding:34px clamp(16px,4vw,46px) 60px;overflow:auto;max-height:100%;animation:feedIn .35s ease}.dmhub-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:28px}.dmhub-heading h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.045em;margin:5px 0 4px;color:var(--text)}.dmhub-heading p{margin:0;color:var(--muted)}.dmhub-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.dmhub-tabs button{border-radius:10px}.dmhub-count{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:7px;padding:0 5px;border-radius:20px;background:#ffffff20;font-size:11px}.dmhub-list{display:grid;gap:9px}.dmhub-person{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#ffffff06,transparent);min-width:0}.dmhub-person-info{display:flex;flex:1;min-width:0;flex-direction:column}.dmhub-person-info b{font-size:14px}.dmhub-person-info small{color:var(--muted);font-size:12px}.dmhub-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.dmhub-pending{font-size:12px;color:var(--muted);padding:7px 10px;border-radius:9px;background:var(--input)}.dmhub-empty{text-align:center;padding:55px 18px;border:1px dashed #ffffff20;border-radius:18px;background:#ffffff04}.dmhub-empty h3{font-size:18px;margin:0 0 7px}.dmhub-empty p{color:var(--muted);margin:0 0 18px}.dmhub-person .avatar{flex:none}@media(max-width:650px){.dmhub-wrap{padding:20px 12px 40px}.dmhub-heading{align-items:flex-start;flex-direction:column}.dmhub-heading>button{width:100%}.dmhub-person{align-items:flex-start;flex-wrap:wrap}.dmhub-actions{width:100%;padding-left:52px}.dmhub-actions button{flex:1}}
-
 </style>
 </head>
 <body>
@@ -314,8 +314,8 @@ const btn = (text, onclick, className = '', title = '') => { const b=el('button'
 let token = store.get('token'), S = null, conn = null, ice = [], events = null;
 let guildId = store.get('guild') || null, channelId = store.get('channel') || null;
 let socialMode = null, socialPosts = [], socialFollowing = [], socialFollowers = [], socialImage = null, socialStories = [];
+let dmHubTab = 'chats', dmHubGraph = null, dmHubLoading = false;
 let messages = [], replyTo = null, editing = null, registering = false;
-let dmHubTab = 'chats', dmHubData = { friends: [], incoming: [], outgoing: [] };
 const typers = new Map();
 const read = JSON.parse(store.get('read') || '{}');
 const volumes = JSON.parse(store.get('volumes') || '{}');
@@ -724,7 +724,7 @@ function renderSide() {
 
 function renderHead() {
   const g = guild();
-  let title = channelId ? 'Sohbet' : (guildId ? 'Sunucu' : 'Mesajlar ve arkadaşlar');
+  let title = !g && !channelId ? 'Mesajlar' : 'Hoş geldin';
   if (channelId) title = g ? '# ' + (g.channels.find((c) => c.id === channelId)?.name || '') : '@ ' + dmOther(S.dms.find((d) => d.id === channelId) || { users: [] }).name;
   const dmCall = channelId && !g && voice.channel !== channelId;
   $('mainHead').replaceChildren(...[btn('☰', () => mobileMenu('menu'), 'ghost mobile', 'Menü'), el('span', { className: 'grow', textContent: title }),
@@ -742,36 +742,14 @@ function openReactionPicker(message) {
   const emojis=Object.values(EMOJI_GROUPS).join(' ').split(' ').filter(Boolean);
   modal('Tepki seç', [el('div',{className:'emoji-picker-grid'},...emojis.map(emoji=>btn(emoji,async()=>{try{await api('react',{channel:channelId,id:message.id,emoji});$('dialog').close();}catch(e){toast(e.message);}},'',emoji)))]);
 }
-async function refreshDmHub() {
-  try { dmHubData = await api('friendHub'); dmHubData._loaded = true; renderDmHub(); }
-  catch (e) { toast(e.message); }
-}
-function dmHubPerson(u, actions=[]) {
-  const line=el('div',{className:'dmhub-person'},avatar(u,false,true),el('div',{className:'dmhub-person-info'},el('b',{textContent:u.name}),el('small',{textContent:'@'+u.username+' · '+(u.status==='online'?'Çevrimiçi':u.status==='idle'?'Uzakta':u.status==='dnd'?'Rahatsız etmeyin':'Çevrimdışı')})),el('div',{className:'dmhub-actions'},...actions));
-  return line;
-}
-function renderDmHub() {
-  const tabs=[['chats','Sohbetlerim'],['friends','Arkadaşlarım'],['incoming','Gelen istekler'],['outgoing','Giden istekler']];
-  const nav=el('div',{className:'dmhub-tabs'},...tabs.map(([id,label])=>{const b=btn(label,()=>{dmHubTab=id;renderDmHub();},dmHubTab===id?'main':'ghost');const count=id==='incoming'?dmHubData.incoming.length:id==='outgoing'?dmHubData.outgoing.length:0;if(count)b.append(el('span',{className:'dmhub-count',textContent:String(count)}));return b;}));
-  let content=[];
-  if(dmHubTab==='chats') {
-    content=S.dms.length?S.dms.map(d=>{const u=dmOther(d);return dmHubPerson(u,[btn('Mesajı aç',()=>openChannel(null,d.id),'main')]);}):[el('div',{className:'dmhub-empty'},el('h3',{textContent:'Henüz sohbetin yok'}),el('p',{textContent:'Bir arkadaşına mesaj göndererek sohbet etmeye başlayabilirsin.'}),btn('Yeni mesaj',newDm,'main'))];
-  } else if(dmHubTab==='friends') {
-    content=dmHubData.friends.length?dmHubData.friends.map(u=>dmHubPerson(u,[btn('Mesaj gönder',async()=>{try{const d=await api('dm',{username:u.username});goDm(d.channel);}catch(e){toast(e.message);}},'main')])):[el('div',{className:'dmhub-empty'},el('h3',{textContent:'Henüz karşılıklı arkadaşın yok'}),el('p',{textContent:'Birbirinizi takip ettiğinizde burada görünürsünüz.'}),btn('Kullanıcı bul / mesaj at',newDm,'main'))];
-  } else if(dmHubTab==='incoming') {
-    content=dmHubData.incoming.length?dmHubData.incoming.map(u=>dmHubPerson(u,[btn('Kabul et',async()=>{try{await api('followRequestRespond',{user:u.id,accept:true});await refreshDmHub();}catch(e){toast(e.message);}},'main'),btn('Reddet',async()=>{try{await api('followRequestRespond',{user:u.id,accept:false});await refreshDmHub();}catch(e){toast(e.message);}},'ghost')])):[el('div',{className:'dmhub-empty'},el('h3',{textContent:'Bekleyen arkadaşlık isteği yok'}),el('p',{textContent:'Yeni istekler burada görünecek.'}))];
-  } else {
-    content=dmHubData.outgoing.length?dmHubData.outgoing.map(u=>dmHubPerson(u,[el('span',{className:'dmhub-pending',textContent:'Yanıt bekleniyor'})])):[el('div',{className:'dmhub-empty'},el('h3',{textContent:'Giden istek yok'}),el('p',{textContent:'Gönderdiğin takip/arkadaşlık istekleri burada görünür.'}))];
-  }
-  const head=el('div',{className:'dmhub-heading'},el('div',{},el('div',{className:'social-eyebrow',textContent:'MUHABBET / MESAJLAR'}),el('h1',{textContent:'Mesajlar ve arkadaşlar'}),el('p',{textContent:'Sohbetlerini, arkadaşlarını ve isteklerini tek yerden yönet.'})),btn('＋ Yeni mesaj',newDm,'main'));
-  box.replaceChildren(el('section',{className:'dmhub-wrap'},head,nav,el('div',{className:'dmhub-list'},...content)));
-  if(!dmHubData._loaded){dmHubData._loaded=true;refreshDmHub();}
-}
-
 function renderMessages() {
   const box = $('messages');
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-  if (!channelId) { renderDmHub(); return; }
+  if (!channelId) {
+    if (!guildId) renderDmHub();
+    else box.replaceChildren();
+    return;
+  }
   const g = guild();
   box.replaceChildren(...messages.map((m) => {
     const u = m.bot ? { id: null, name: m.bot, username: 'bot', avatar: null } : userOf(m.user), mine = !m.bot && m.user === S.me.id;
@@ -802,6 +780,42 @@ function renderMessages() {
   if (atBottom) box.scrollTop = box.scrollHeight;
   renderHint();
 }
+async function loadDmHubGraph() {
+  try { dmHubGraph = await api('socialGraph'); }
+  catch (e) { toast(e.message); dmHubGraph = {friends:[],incoming:[],outgoing:[]}; }
+  dmHubLoading = false;
+  if (!channelId && !guildId && !socialMode) renderDmHub();
+}
+function dmHubOpen(user) { api('dm', {username:user.username}).then(d=>goDm(d.channel)).catch(e=>toast(e.message)); }
+function dmHubCard(u, actions=[]) {
+  const copy=el('div',{className:'dm-hub-copy'},el('b',{textContent:u.name}),el('small',{textContent:'@'+u.username+' · '+(u.status==='online'?'Çevrimiçi':u.status==='idle'?'Boşta':u.status==='dnd'?'Rahatsız etmeyin':'Çevrimdışı')}));
+  const actionBox=el('div',{className:'dm-hub-actions'},...actions);
+  return el('div',{className:'dm-hub-card'},avatar(u,false,true),copy,actionBox);
+}
+function renderDmHub() {
+  const box=$('messages');
+  if (!dmHubGraph && !dmHubLoading) { dmHubLoading=true; box.replaceChildren(el('div',{className:'dm-hub-empty'},el('div',{className:'empty-icon',textContent:'✦'}),el('b',{textContent:'Mesajların hazırlanıyor'}),el('p',{textContent:'Arkadaşların ve sohbetlerin yükleniyor…'}))); loadDmHubGraph(); return; }
+  const graph=dmHubGraph||{friends:[],incoming:[],outgoing:[]};
+  const tabs=[['chats','Sohbetlerim',S.dms.length],['friends','Arkadaşlarım',graph.friends.length],['incoming','Gelen istekler',graph.incoming.length],['outgoing','Giden istekler',graph.outgoing.length]];
+  const header=el('div',{className:'dm-hub-top'},el('div',{},el('div',{className:'dm-hub-kicker',textContent:'MUHABBET / MESAJ MERKEZİ'}),el('h1',{className:'dm-hub-title',textContent:'Bağlantıların'}),el('div',{className:'dm-hub-sub',textContent:'Sohbetlerin, arkadaşların ve isteklerin tek bir yerde.'})),btn('＋ Yeni mesaj',newDm,'dm-hub-new'));
+  const tabbar=el('div',{className:'dm-hub-tabs'},...tabs.map(([id,label,count])=>btn(label+(count?' '+count:''),()=>{dmHubTab=id;renderDmHub();},'dm-hub-tab'+(dmHubTab===id?' active':''))));
+  let content=[];
+  if(dmHubTab==='chats') {
+    const search=el('input',{className:'dm-hub-search',placeholder:'Sohbetlerinde ara…',oninput:e=>{const q=e.target.value.toLocaleLowerCase('tr');list.replaceChildren(...chatRows().filter(x=>x.dataset.search.includes(q)));}});
+    const chatRows=()=>S.dms.map(d=>{const u=dmOther(d);const row=dmHubCard(u,[btn('Sohbeti aç',()=>openChannel(null,d.id),'main')]);row.dataset.search=(u.name+' '+u.username).toLocaleLowerCase('tr');row.onclick=e=>{if(!e.target.closest('button'))openChannel(null,d.id);};return row;});
+    const list=el('div',{className:'dm-hub-list'},...chatRows());
+    content=[search,list];
+    if(!S.dms.length)content=[el('div',{className:'dm-hub-empty'},el('div',{className:'empty-icon',textContent:'✉'}),el('b',{textContent:'Henüz sohbetin yok'}),el('p',{textContent:'Bir arkadaşına mesaj göndererek ilk sohbetini başlat.'}),btn('Yeni mesaj başlat',newDm,'main'))];
+  } else if(dmHubTab==='friends') {
+    content=graph.friends.length?[el('div',{className:'dm-hub-section',textContent:'ARKADAŞLARIN · '+graph.friends.length}),el('div',{className:'dm-hub-list'},...graph.friends.map(u=>dmHubCard(u,[btn('Mesaj',()=>dmHubOpen(u),'main')])) )]:[el('div',{className:'dm-hub-empty'},el('div',{className:'empty-icon',textContent:'♧'}),el('b',{textContent:'Henüz arkadaşın yok'}),el('p',{textContent:'Birbirinizi takip ettiğiniz kullanıcılar burada görünür.'}),btn('Yeni mesaj gönder',newDm,'main'))];
+  } else if(dmHubTab==='incoming') {
+    content=graph.incoming.length?[el('div',{className:'dm-hub-section',textContent:'GELEN ARKADAŞLIK İSTEKLERİ · '+graph.incoming.length}),el('div',{className:'dm-hub-list'},...graph.incoming.map(u=>dmHubCard(u,[btn('Reddet',async()=>{try{await api('followRequestRespond',{user:u.id,accept:false});dmHubGraph=null;renderDmHub();}catch(e){toast(e.message);}},''),btn('Kabul et',async()=>{try{await api('followRequestRespond',{user:u.id,accept:true});dmHubGraph=null;renderDmHub();}catch(e){toast(e.message);}},'main')])) )]:[el('div',{className:'dm-hub-empty'},el('div',{className:'empty-icon',textContent:'✓'}),el('b',{textContent:'Bekleyen istek yok'}),el('p',{textContent:'Yeni arkadaşlık istekleri geldiğinde burada göreceksin.'}))];
+  } else {
+    content=graph.outgoing.length?[el('div',{className:'dm-hub-section',textContent:'YANIT BEKLEYEN İSTEKLER · '+graph.outgoing.length}),el('div',{className:'dm-hub-list'},...graph.outgoing.map(u=>dmHubCard(u,[btn('İsteği iptal et',async()=>{try{await api('followRequestCancel',{user:u.id});dmHubGraph=null;renderDmHub();}catch(e){toast(e.message);}},'')])) )]:[el('div',{className:'dm-hub-empty'},el('div',{className:'empty-icon',textContent:'↗'}),el('b',{textContent:'Giden isteğin yok'}),el('p',{textContent:'Özel hesaplara gönderdiğin arkadaşlık istekleri burada görünür.'}))];
+  }
+  box.replaceChildren(el('div',{id:'dmHub'},header,tabbar,...content));
+}
+
 function renderHint() {
   const names = [...typers].filter(([, until]) => until > Date.now()).map(([id]) => userOf(id).name);
   const parts = [];
