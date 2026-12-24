@@ -12,7 +12,7 @@ const MEDIA_LIMIT = 60 * 1024 * 1024; // toplam fotoğraf alanı
 let ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
 try { if (process.env.ICE_SERVERS) ICE = JSON.parse(process.env.ICE_SERVERS); } catch { console.log('ICE_SERVERS geçersiz.'); }
 
-let db = { users: {}, sessions: {}, guilds: {}, dms: {}, messages: {}, mediaIndex: [] };
+let db = { users: {}, sessions: {}, guilds: {}, dms: {}, messages: {}, mediaIndex: [], posts: [], follows: {}, notifications: {} };
 const media = new Map(); // id -> data URL
 
 // ---------- Kayıt ----------
@@ -295,6 +295,67 @@ const ops = {
   logout(user, b) { delete db.sessions[sha(b.token)]; save(); connsOf(user).forEach((c) => c.res.end()); },
   ticket(user) { const t = rid(16); tickets.set(t, user); setTimeout(() => tickets.delete(t), 30000).unref(); return { ticket: t }; },
 
+  feedList(user, b) {
+    const mode = b.mode === 'following' ? 'following' : 'explore';
+    const followed = db.follows[user] || [];
+    const posts = (db.posts || []).filter(p => has(db.users, p.user) && (mode === 'explore' || p.user === user || followed.includes(p.user)))
+      .slice(-120).reverse().map(p => ({ ...p, author: publicUser(p.user), liked: p.likes.includes(user), comments: p.comments.slice(-30).map(c => ({ ...c, author: publicUser(c.user) })) }));
+    return { posts, following: followed, followers: Object.entries(db.follows).filter(([, ids]) => ids.includes(user)).map(([id]) => id) };
+  },
+  async feedPost(user, b) {
+    limit('post' + user, 12, 60000);
+    const text = clean(b.text, 1200);
+    if (!text && !b.image) fail('Bir şeyler yaz ya da fotoğraf ekle');
+    if ((db.posts || []).filter(p => p.user === user).length >= 500) fail('Gönderi sınırına ulaştın');
+    const image = b.image ? await addMedia(b.image, 900000) : null;
+    const post = { id: rid(12), user, text, image, time: Date.now(), likes: [], comments: [] };
+    (db.posts ||= []).push(post);
+    if (db.posts.length > 3000) db.posts.splice(0, db.posts.length - 3000);
+    save();
+    return { ok: true, id: post.id };
+  },
+  feedLike(user, b) {
+    const p = (db.posts || []).find(x => x.id === b.id);
+    if (!p) fail('Gönderi bulunamadı');
+    p.likes ||= [];
+    const i = p.likes.indexOf(user);
+    if (i >= 0) p.likes.splice(i, 1); else {
+      p.likes.push(user);
+      if (p.user !== user) { (db.notifications[p.user] ||= []).unshift({ id: rid(), type: 'like', from: user, post: p.id, time: Date.now(), seen: false }); }
+    }
+    save(); return { likes: p.likes.length, liked: p.likes.includes(user) };
+  },
+  feedComment(user, b) {
+    const p = (db.posts || []).find(x => x.id === b.id);
+    const text = clean(b.text, 500);
+    if (!p || !text) fail('Yorum boş olamaz');
+    p.comments ||= [];
+    if (p.comments.length >= 500) fail('Yorum sınırına ulaşıldı');
+    const comment = { id: rid(), user, text, time: Date.now() };
+    p.comments.push(comment);
+    if (p.user !== user) { (db.notifications[p.user] ||= []).unshift({ id: rid(), type: 'comment', from: user, post: p.id, time: Date.now(), seen: false }); }
+    save(); return { ...comment, author: publicUser(user) };
+  },
+  feedDelete(user, b) {
+    const i = (db.posts || []).findIndex(p => p.id === b.id && p.user === user);
+    if (i < 0) fail('Gönderi bulunamadı veya sana ait değil');
+    db.posts.splice(i, 1); save(); return { ok: true };
+  },
+  followToggle(user, b) {
+    if (!has(db.users, b.user) || b.user === user) fail('Bu kullanıcı takip edilemez');
+    const list = (db.follows[user] ||= []), i = list.indexOf(b.user);
+    if (i >= 0) list.splice(i, 1); else {
+      if (list.length >= 2000) fail('Takip sınırına ulaştın');
+      list.push(b.user);
+      (db.notifications[b.user] ||= []).unshift({ id: rid(), type: 'follow', from: user, time: Date.now(), seen: false });
+    }
+    save(); return { following: list.includes(b.user) };
+  },
+  feedNotifications(user) {
+    const list = (db.notifications[user] || []).slice(0, 60).map(n => ({ ...n, author: publicUser(n.from) }));
+    (db.notifications[user] || []).forEach(n => n.seen = true); save();
+    return { notifications: list };
+  },
   async profile(user, b) {
     const u = db.users[user];
     if (b.avatar) u.avatar = await addMedia(b.avatar, 200000);
@@ -745,6 +806,7 @@ async function handle(req, res) {
 }
 
 function upgrade() {
+  db.posts ||= []; db.follows ||= {}; db.notifications ||= {}; db.mediaIndex ||= [];
   for (const g of Object.values(db.guilds)) {
     g.roles ||= []; g.memberRoles ||= {}; g.bots ||= []; g.commands ||= []; g.xp ||= {}; g.timeouts ||= {}; g.categories ||= []; g.description ||= '';
     for (const c of g.channels) { c.roles ||= []; c.pins ||= []; c.categoryId ||= ''; c.type ||= 'text'; }

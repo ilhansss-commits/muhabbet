@@ -204,6 +204,13 @@ dialog h2,dialog h3{color:#f3f2ff;letter-spacing:-.03em}
 @media(max-width:520px){#rail button{width:49px;height:49px;border-radius:15px}.card{border-radius:23px;padding:27px}}
 @media(prefers-reduced-motion:reduce){.msg,.brandmark,#app,#toast{animation:none!important}}
 
+
+/* MUHABBET SOCIAL / Noir editorial feed */
+#feedView{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#29283a transparent;padding:28px 20px 60px;animation:feedIn .48s cubic-bezier(.2,.8,.2,1)}
+@keyframes feedIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.social-wrap{width:min(760px,100%);margin:0 auto}.social-hero{padding:24px 26px 22px;border:1px solid #ffffff12;border-radius:22px;background:radial-gradient(ellipse at 88% 10%,#7968ff25,transparent 42%),linear-gradient(135deg,#151522,#0b0c12 72%);box-shadow:0 18px 55px #0005;position:relative;overflow:hidden;margin-bottom:18px}.social-hero:after{content:'✦';position:absolute;right:35px;top:12px;font-size:100px;color:#a99cff10;animation:starFloat 7s ease-in-out infinite}.social-eyebrow{font-size:10px;letter-spacing:.22em;color:#a69bff;font-weight:850}.social-hero h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.055em;margin:12px 0 6px;color:#f6f4ff}.social-hero p{margin:0;color:#9295a8;font-size:13px}.social-tabs{display:flex;align-items:center;gap:8px;margin:16px 0;padding:6px;border:1px solid #ffffff10;border-radius:14px;background:#0b0c12}.social-tabs button{padding:9px 14px;color:#9296a8;background:transparent;box-shadow:none}.social-tabs button.active{color:#fff;background:linear-gradient(110deg,#6658e9aa,#4b5fae66);border-color:#9789ff55}.social-counts{margin-left:auto;color:#777d91;font-size:11px;padding-right:9px}.social-composer,.post-card{border:1px solid #ffffff12;border-radius:18px;background:linear-gradient(145deg,#12141c,#0c0d12);box-shadow:0 14px 40px #0004}.social-composer{display:flex;gap:13px;padding:17px;margin-bottom:16px}.social-compose-main{flex:1;min-width:0}.social-compose-main textarea{width:100%;min-height:76px;resize:vertical;background:#090a0f;border-color:#ffffff0d;padding:13px;font-size:14px}.social-compose-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.social-hint{font-size:11px;color:#777d91}.social-actions{display:flex;align-items:center;gap:7px}.social-actions button{padding:8px 13px;font-size:12px}.social-image-ready{font-size:11px;color:#8cdbb8}.post-card{padding:17px;margin-bottom:15px;animation:postRise .42s ease both;transition:border-color .2s,transform .25s,box-shadow .25s}.post-card:hover{border-color:#8c7cff35;transform:translateY(-2px);box-shadow:0 20px 50px #0006,0 0 24px #7968ff0a}@keyframes postRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.post-top{display:flex;align-items:center;gap:11px}.post-author{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.post-author b{font-size:13px;color:#f0eff8}.post-author small{font-size:10px;color:#777d90}.follow-button{font-size:11px;padding:7px 10px;border:1px solid #7968ff44;background:#7968ff14;color:#c4bdff}.post-copy{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px 2px 8px;font-size:14px;line-height:1.7;color:#e1e2eb}.post-image{display:block;width:100%;max-height:520px;object-fit:contain;border-radius:13px;margin-top:12px;background:#050507;cursor:zoom-in;border:1px solid #ffffff10}.post-actions{display:flex;align-items:center;gap:15px;padding:9px 0;border-top:1px solid #ffffff0b;border-bottom:1px solid #ffffff0b;color:#777d91;font-size:11px}.post-actions button{padding:6px 9px;background:transparent;box-shadow:none;color:#a9adbd}.post-actions button.liked{color:#ff7295;background:#ff729512}.post-comments{display:flex;flex-direction:column;gap:8px;padding:10px 0}.post-comment{display:flex;gap:8px;font-size:11px;color:#aeb2c1}.post-comment b{color:#e4e3ed;white-space:nowrap}.post-comment-row{display:flex;gap:7px}.post-comment-input{flex:1;min-width:0;padding:9px 12px;font-size:11px;background:#090a0f}.post-comment-row button{font-size:11px;padding:8px 12px}.social-empty{text-align:center;padding:45px 20px;border:1px dashed #ffffff1b;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#7968ff13,transparent 65%)}.social-empty .empty-star{font-size:35px;color:#a89bff;text-shadow:0 0 25px #7968ff99}.social-empty h2{font-size:19px;margin:12px 0 6px}.social-empty p{font-size:12px;color:#888da0;margin:0 0 18px}.social-empty button{padding:10px 16px}.social-explore-note{text-align:center;color:#666d80;font-size:10px;letter-spacing:.08em;padding:12px}.notification-row{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #ffffff0b;font-size:12px}.social-loading{color:#888da0;text-align:center;padding:50px}
+@keyframes starFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(9px) rotate(8deg)}}
+@media(max-width:650px){#feedView{padding:14px 10px 40px}.social-hero{padding:20px 18px}.social-composer{padding:12px;gap:9px}.social-counts{display:none}.social-tabs button{flex:1;padding:9px 5px}.post-card{padding:13px}.social-compose-bottom{align-items:flex-start;flex-direction:column}.social-actions{width:100%;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -246,6 +253,7 @@ dialog h2,dialog h3{color:#f3f2ff;letter-spacing:-.03em}
         <button class="main" id="sendButton">Gönder</button>
       </div>
     </div>
+    <section id="feedView" hidden></section>
   </main>
   <div id="members"></div>
 </div>
@@ -280,6 +288,7 @@ const btn = (text, onclick, className = '', title = '') => { const b=el('button'
 
 let token = store.get('token'), S = null, conn = null, ice = [], events = null;
 let guildId = store.get('guild') || null, channelId = store.get('channel') || null;
+let socialMode = null, socialPosts = [], socialFollowing = [], socialFollowers = [], socialImage = null;
 let messages = [], replyTo = null, editing = null, registering = false;
 const typers = new Map();
 const read = JSON.parse(store.get('read') || '{}');
@@ -449,6 +458,7 @@ function openGuild(id) {
 const goGuild = (id) => (S?.guilds.some((g) => g.id === id) ? openGuild(id) : setTimeout(goGuild, 80, id));
 const goDm = (id) => (S?.dms.some((d) => d.id === id) ? openChannel(null, id) : setTimeout(goDm, 80, id));
 async function openChannel(gid, cid) {
+  socialMode = null;
   guildId = gid;
   channelId = cid;
   store.set('guild', gid);
@@ -493,17 +503,108 @@ const mobileMenu = (cls) => { const c = $('app').classList; const had = c.contai
 function render() {
   renderRail();
   renderSide();
-  renderHead();
-  renderMessages();
-  renderMembers();
-  renderVoiceBar();
-  renderStage();
+  if (socialMode) { renderSocial(); $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true; $('feedView').hidden = false; return; }
+  $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = false;
+  $('feedView').hidden = true;
+  renderHead(); renderMessages(); renderMembers(); renderVoiceBar(); renderStage();
 }
+
+async function openSocial(mode) {
+  socialMode = mode === 'explore' ? 'explore' : 'following';
+  guildId = null; channelId = null; store.set('guild', null); store.set('channel', null);
+  leaveVoice();
+  renderRail();
+  $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true;
+  $('feedView').hidden = false;
+  $('mainHead').replaceChildren(el('span',{className:'grow',textContent:socialMode==='explore'?'Keşfet':'Akış'}),btn('Bildirimler',showSocialNotifications,'ghost'));
+  $('feedView').innerHTML = '<div class="social-loading">Muhabbet dünyası yükleniyor…</div>';
+  try { const d = await api('feedList',{mode:socialMode}); socialPosts=d.posts; socialFollowing=d.following; socialFollowers=d.followers; renderSocial(); }
+  catch(e){ toast(e.message); }
+}
+function socialAvatar(u) { return avatar(u || {name:'?',username:'?'},false,true); }
+async function renderSocial() {
+  const root = $('feedView');
+  if (!root || !socialMode) return;
+  const composer = el('div', { className: 'social-composer' },
+    socialAvatar(S.me),
+    el('div', { className: 'social-compose-main' },
+      el('textarea', { id: 'socialText', maxLength: 1200, placeholder: 'Aklından neler geçiyor? Muhabbet’e bir şeyler bırak…' }),
+      el('div', { className: 'social-compose-bottom' },
+        el('span', { className: 'social-hint', textContent: 'Fotoğraf veya kısa bir düşünce paylaş.' }),
+        el('div', { className: 'social-actions' },
+          btn('▧ Fotoğraf', async () => { socialImage = await pickImage(1500, false); renderSocial(); }, 'ghost'),
+          socialImage && el('span', { className: 'social-image-ready', textContent: 'Fotoğraf hazır ✓' }),
+          btn('Paylaş', async () => {
+            const text = $('socialText')?.value || '';
+            try { await api('feedPost', { text, image: socialImage }); socialImage = null; toast('Gönderin paylaşıldı'); await refreshSocial(); }
+            catch (e) { toast(e.message); }
+          }, 'main')
+        )
+      )
+    )
+  );
+  const tabs = el('div', { className: 'social-tabs' },
+    btn('✦ Takip ettiklerin', () => openSocial('following'), socialMode === 'following' ? 'active' : ''),
+    btn('⌕ Keşfet', () => openSocial('explore'), socialMode === 'explore' ? 'active' : ''),
+    el('span', { className: 'social-counts', textContent: `${socialFollowing.length} takip · ${socialFollowers.length} takipçi` })
+  );
+  const cards = socialPosts.map(p => {
+    const author = p.author || userOf(p.user), mine = p.user === S.me.id;
+    const top = el('div', { className: 'post-top' },
+      socialAvatar(author),
+      el('div', { className: 'post-author' },
+        el('b', { textContent: author.name }),
+        el('small', { textContent: '@' + author.username + ' · ' + new Date(p.time).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }) })
+      ),
+      !mine && btn(socialFollowing.includes(p.user) ? 'Takiptesin' : '＋ Takip et', async () => {
+        try { const d = await api('followToggle', { user: p.user });
+          if (d.following) socialFollowing.push(p.user); else socialFollowing = socialFollowing.filter(x => x !== p.user);
+          await refreshSocial();
+        } catch (e) { toast(e.message); }
+      }, 'follow-button'),
+      mine && btn('⋯', () => { if (confirm('Bu gönderiyi silmek istiyor musun?')) api('feedDelete', { id: p.id }).then(refreshSocial).catch(e => toast(e.message)); }, 'ghost')
+    );
+    const body = el('div', { className: 'post-copy', textContent: p.text || '' });
+    if (p.image) {
+      const img = el('img', { className: 'post-image', src: '/media/' + p.image, alt: 'Paylaşılan fotoğraf', loading: 'lazy' });
+      img.onclick = () => window.open(img.src, '_blank', 'noopener'); body.append(img);
+    }
+    const actions = el('div', { className: 'post-actions' },
+      btn((p.liked ? '♥' : '♡') + ' ' + p.likes.length, async () => { try { await api('feedLike', { id: p.id }); await refreshSocial(); } catch (e) { toast(e.message); } }, p.liked ? 'liked' : 'ghost'),
+      el('span', { textContent: '◌ ' + p.comments.length + ' yorum' })
+    );
+    const commentInput = el('input', { className: 'post-comment-input', placeholder: 'Yorum yaz…', maxLength: 500 });
+    const commentSend = btn('Gönder', async () => { try { await api('feedComment', { id: p.id, text: commentInput.value }); await refreshSocial(); } catch (e) { toast(e.message); } }, 'ghost');
+    const comments = el('div', { className: 'post-comments' }, ...p.comments.map(c =>
+      el('div', { className: 'post-comment' }, el('b', { textContent: c.author?.name || 'Kullanıcı' }), el('span', { textContent: c.text }))
+    ));
+    return el('article', { className: 'post-card' }, top, body, actions, comments, el('div', { className: 'post-comment-row' }, commentInput, commentSend));
+  });
+  const hero = el('div', { className: 'social-hero' },
+    el('div', { className: 'social-eyebrow', textContent: 'MUHABBET / SOCIAL' }),
+    el('h1', { textContent: socialMode === 'explore' ? 'Yeni şeyler keşfet.' : 'Düşünceler burada akıyor.' }),
+    el('p', { textContent: socialMode === 'explore' ? 'Topluluktan fotoğraflar, fikirler ve yeni insanlar.' : 'Takip ettiğin kişilerin paylaşımlarına göz at.' })
+  );
+  const empty = el('div', { className: 'social-empty' },
+    el('div', { textContent: '✦', className: 'empty-star' }),
+    el('h2', { textContent: socialMode === 'explore' ? 'Henüz keşfedilecek gönderi yok' : 'Akışın şimdilik sessiz' }),
+    el('p', { textContent: socialMode === 'explore' ? 'İlk paylaşımı sen yap ve Muhabbet’i canlandır.' : 'Keşfet’e göz atıp yeni insanları takip edebilirsin.' }),
+    btn('Keşfet’e git', () => openSocial('explore'), 'main')
+  );
+  root.replaceChildren(el('div', { className: 'social-wrap' }, hero, tabs,
+    ...(socialMode === 'following' ? [composer] : []), ...(cards.length ? cards : [empty]),
+    ...(socialMode === 'explore' ? [el('div', { className: 'social-explore-note', textContent: 'Herkese açık paylaşımlar · Muhabbet topluluğu' })] : [])
+  ));
+}
+async function refreshSocial(){const d=await api('feedList',{mode:socialMode});socialPosts=d.posts;socialFollowing=d.following;socialFollowers=d.followers;renderSocial();}
+async function showSocialNotifications(){try{const d=await api('feedNotifications');modal('Bildirimler',d.notifications.length?d.notifications.map(n=>el('div',{className:'notification-row'},socialAvatar(n.author),el('span',{textContent:(n.author?.name||'Bir kullanıcı')+({like:' gönderini beğendi',comment:' gönderine yorum yaptı',follow:' seni takip etmeye başladı'}[n.type]||' etkileşimde bulundu')}))):[el('p',{textContent:'Henüz bildirimin yok.'})]);}catch(e){toast(e.message);}}
 
 function renderRail() {
   const home = btn('💬', () => openGuild(null), guildId ? '' : 'on', 'Özel mesajlar');
   if (S.dms.some((d) => unread(d.id))) home.append(el('span', { className: 'dot' }));
-  $('rail').replaceChildren(home, ...S.guilds.map((g) => {
+  const social = btn('✦', () => openSocial('following'), socialMode === 'following' ? 'on' : '', 'Akış');
+  const discover = btn('⌕', () => openSocial('explore'), socialMode === 'explore' ? 'on' : '', 'Keşfet');
+  $('rail').replaceChildren(home, social, discover, ...S.guilds.map((g) => {
     const b = btn(g.icon ? '' : [...g.name][0].toLocaleUpperCase('tr-TR'), () => openGuild(g.id), g.id === guildId ? 'on' : '', g.name);
     if (g.icon) b.style.backgroundImage = `url(/media/${g.icon})`;
     if (g.channels.some((c) => unread(c.id))) b.append(el('span', { className: 'dot' }));
