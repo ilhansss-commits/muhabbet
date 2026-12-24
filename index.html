@@ -138,6 +138,19 @@ h3{color:#777d91;font-size:10px;letter-spacing:.16em;margin:21px 9px 9px}
 #mebar:hover{border-color:#8a7aff55;transform:translateY(-2px)}
 #mebar .avatar{box-shadow:0 0 0 2px #7968ff55,0 0 18px #7968ff2b}
 #voicebar{margin:0 9px 8px;border:1px solid #ffffff10;border-radius:12px;background:#0d0f15}
+
+/* DM merkezi ana giriş ekranı: yinelenen özel mesaj sütununu kaldır. */
+#app.dm-home{grid-template-columns:76px minmax(0,1fr);}
+#app.dm-home #side,#app.dm-home #members{display:none!important;}
+#app.dm-home #main{grid-column:2;grid-row:1;}
+#app.dm-home #rail #mebar{margin:auto 0 0;width:58px;min-height:58px;padding:7px;justify-content:center;border-radius:16px;cursor:pointer;}
+#app.dm-home #rail #mebar .grow,#app.dm-home #rail #mebar>button{display:none;}
+#app.dm-home #rail #mebar .avatar{width:40px;height:40px;}
+#app.dm-home #rail{align-items:center;}
+@media(max-width:1100px){#app.dm-home{grid-template-columns:72px minmax(0,1fr)!important;}}
+@media(max-width:850px){#app.dm-home{grid-template-columns:72px minmax(0,1fr)!important;}#app.dm-home #main{grid-column:2;grid-row:1;display:flex;}#app.dm-home #rail{display:flex;grid-column:1;grid-row:1;position:relative;}#app.dm-home #side,#app.dm-home #members{display:none!important;}}
+@media(max-width:520px){#app.dm-home{grid-template-columns:64px minmax(0,1fr)!important;}#app.dm-home #rail{padding:12px 5px;}#app.dm-home #rail button{width:48px;height:48px;}#app.dm-home #rail #mebar{width:52px;}}
+
 #main{position:relative;isolation:isolate;background:#07080b;overflow:hidden}
 #main:before{content:"";position:absolute;z-index:-1;inset:-20%;pointer-events:none;background:radial-gradient(ellipse at 52% 5%,#5144a51b,transparent 35%),radial-gradient(ellipse at 100% 90%,#1c5d7a0c,transparent 36%);animation:ambientDrift 24s ease-in-out infinite alternate}
 @keyframes ambientDrift{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(2%,-2%,0) scale(1.08)}}
@@ -458,6 +471,17 @@ async function onSync(data) {
     try { const d = await api('guildJoin', { invite }); return goGuild(d.guild); }
     catch (e) { toast(e.message); }
   }
+  // Her yeni oturumda uygulama doğrudan Mesaj Merkezi ile açılsın.
+  // Sunucu ve kanal seçimleri oturum içinde gezinirken korunur; yalnızca ilk açılışta sıfırlanır.
+  if (first) {
+    guildId = null;
+    channelId = null;
+    store.set('guild', null);
+    store.set('channel', null);
+    dmHubTab = 'chats';
+    dmHubGraph = null;
+    dmHubLoading = false;
+  }
   // Açık sunucu/kanal artık yoksa ana sayfaya dön.
   if (guildId && !S.guilds.some((g) => g.id === guildId)) guildId = null;
   const valid = channelId && (guildId ? guild().channels.some((c) => c.id === channelId && c.type === 'text') : S.dms.some((d) => d.id === channelId));
@@ -537,6 +561,8 @@ function avatar(u, small, status) {
 const mobileMenu = (cls) => { const c = $('app').classList; const had = c.contains(cls); c.remove('menu', 'people'); if (!had && cls) c.add(cls); };
 
 function render() {
+  const dmHome = !guildId && !channelId && !socialMode;
+  $('app').classList.toggle('dm-home', dmHome);
   renderRail();
   renderSide();
   if (socialMode) { renderSocial(); $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true; $('feedView').hidden = false; return; }
@@ -667,9 +693,23 @@ function renderRail() {
 function renderSide() {
   const me = S.me;
   $('mebar').replaceChildren(avatar(me, false, true), el('div', { className: 'grow profile-trigger', title: 'Kullanıcı menüsü' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn('⚙️', settings, 'ghost', 'Kullanıcı ayarları'));
-  $('mebar').onclick = (e) => { if (!e.target.closest('button')) profileMenu(); };
   $('mebar').title = 'Kullanıcı menüsünü aç';
   const g = guild();
+  const dmHome = !g && !channelId && !socialMode;
+  if (dmHome) {
+    $('sideHead').hidden = true;
+    $('list').hidden = true;
+    $('voicebar').hidden = true;
+    $('profileMenu').hidden = true;
+    $('mebar').onclick = () => profileCard(S.me);
+    $('rail').append($('mebar'));
+    return;
+  }
+  $('side').append($('mebar'));
+  $('sideHead').hidden = false;
+  $('list').hidden = false;
+  $('voicebar').hidden = false;
+  $('mebar').onclick = (e) => { if (!e.target.closest('button')) profileMenu(); };
   if (!g) {
     $('sideHead').className = 'head'; $('sideHead').style.backgroundImage = ''; $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: 'Özel mesajlar' }), btn('✏️', newDm, 'ghost', 'Yeni mesaj'));
     $('list').replaceChildren(...S.dms.map((d) => {
