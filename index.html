@@ -327,6 +327,8 @@ const btn = (text, onclick, className = '', title = '') => { const b=el('button'
 let token = store.get('token'), S = null, conn = null, ice = [], events = null;
 let guildId = store.get('guild') || null, channelId = store.get('channel') || null;
 let socialMode = null, socialPosts = [], socialFollowing = [], socialFollowers = [], socialImage = null, socialStories = [];
+// Navigation token prevents late feed/history responses from restoring an outdated view.
+let navigationVersion = 0;
 let dmHubTab = 'chats', dmHubGraph = null, dmHubLoading = false;
 let messages = [], replyTo = null, editing = null, registering = false;
 const typers = new Map();
@@ -501,6 +503,8 @@ const userOf = (id) => S.users[id] || { id, name: 'Silinmiş kullanıcı', usern
 const dmOther = (dm) => userOf(dm.users.find((u) => u !== S.me.id));
 
 function openGuild(id) {
+  // Always leave the social feed before entering the message center or a server.
+  socialMode = null;
   const g = S.guilds.find((x) => x.id === id);
   const first = g ? g.channels.find((c) => c.type === 'text')?.id : null;
   openChannel(g ? id : null, first || null);
@@ -509,6 +513,7 @@ function openGuild(id) {
 const goGuild = (id) => (S?.guilds.some((g) => g.id === id) ? openGuild(id) : setTimeout(goGuild, 80, id));
 const goDm = (id) => (S?.dms.some((d) => d.id === id) ? openChannel(null, id) : setTimeout(goDm, 80, id));
 async function openChannel(gid, cid) {
+  const navVersion = ++navigationVersion;
   socialMode = null;
   guildId = gid;
   channelId = cid;
@@ -523,7 +528,7 @@ async function openChannel(gid, cid) {
   if (!cid) return;
   try {
     const d = await api('history', { channel: cid });
-    if (channelId !== cid) return;
+    if (navVersion !== navigationVersion || channelId !== cid || socialMode) return;
     messages = d.messages;
     markRead();
     render();
@@ -572,16 +577,25 @@ function render() {
 }
 
 async function openSocial(mode) {
+  const navVersion = ++navigationVersion;
   socialMode = mode === 'explore' ? 'explore' : 'following';
   guildId = null; channelId = null; store.set('guild', null); store.set('channel', null);
   leaveVoice();
   renderRail();
   $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true;
   $('feedView').hidden = false;
+  $('app').classList.remove('dm-home');
   $('mainHead').replaceChildren(el('span',{className:'grow',textContent:socialMode==='explore'?'Keşfet':'Akış'}),btn('Bildirimler',showSocialNotifications,'ghost'));
   $('feedView').innerHTML = '<div class="social-loading">Muhabbet dünyası yükleniyor…</div>';
-  try { const d = await api('feedList',{mode:socialMode}); socialPosts=d.posts; socialFollowing=d.following; socialFollowers=d.followers; socialStories=(await api('storyList')).stories; renderSocial(); }
-  catch(e){ toast(e.message); }
+  try {
+    const modeAtRequest = socialMode;
+    const d = await api('feedList',{mode:modeAtRequest});
+    if (navVersion !== navigationVersion || socialMode !== modeAtRequest) return;
+    socialPosts=d.posts; socialFollowing=d.following; socialFollowers=d.followers;
+    const stories = await api('storyList');
+    if (navVersion !== navigationVersion || socialMode !== modeAtRequest) return;
+    socialStories=stories.stories; renderSocial();
+  } catch(e){ if (navVersion === navigationVersion && socialMode) toast(e.message); }
 }
 function socialAvatar(u) { return avatar(u || {name:'?',username:'?'},false,true); }
 async function renderSocial() {
@@ -678,7 +692,7 @@ async function refreshSocial(){const d=await api('feedList',{mode:socialMode});s
 async function showSocialNotifications(){try{const d=await api('feedNotifications');modal('Bildirimler',d.notifications.length?d.notifications.map(n=>el('div',{className:'notification-row'},socialAvatar(n.author),el('span',{textContent:(n.author?.name||'Bir kullanıcı')+({like:' gönderini beğendi',comment:' gönderine yorum yaptı',follow:' seni takip etmeye başladı',follow_request:' sana takip isteği gönderdi',follow_accepted:' takip isteğini kabul etti',story_view:' hikâyeni görüntüledi'}[n.type]||' etkileşimde bulundu')}))):[el('p',{textContent:'Henüz bildirimin yok.'})]);}catch(e){toast(e.message);}}
 
 function renderRail() {
-  const home = btn('💬', () => openGuild(null), guildId ? '' : 'on', 'Özel mesajlar');
+  const home = btn('💬', () => openGuild(null), !guildId && !socialMode ? 'on' : '', 'Özel mesajlar');
   if (S.dms.some((d) => unread(d.id))) home.append(el('span', { className: 'dot' }));
   const social = btn('✦', () => openSocial('following'), socialMode === 'following' ? 'on' : '', 'Akış');
   const discover = btn('⌕', () => openSocial('explore'), socialMode === 'explore' ? 'on' : '', 'Keşfet');
