@@ -8,7 +8,7 @@
 <link rel="icon" href="/icon.svg">
 <title>Muhabbet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
 <style>
   :root { --rail:#000; --side:#060607; --bg:#000; --input:#101012; --hover:#18181b; --line:#ffffff14; --text:#ececef; --muted:#888891; --ok:#22c55e; --warn:#f0b232; --bad:#ef4444; --accent:#2f7cff; --wall:none; }
   :root[data-theme=amoled] { --accent:#e5323e; --wall:radial-gradient(900px circle at 50% -20%,#e5323e22,transparent 60%),#000; }
@@ -166,83 +166,85 @@
     figure.tile .avatar { width:52px; height:52px; font-size:22px; }
   }
 
-  /* ---------- Sade tasarım ---------- */
-  :root { --accent:#ededed; --on:#000; --line:#1d1d20; --input:#0c0c0e; --hover:#141416; --side:#000; --text:#e6e6e8; --muted:#76767e; }
-  :root[data-theme=amoled],:root[data-theme=okyanus],:root[data-theme=seker],:root[data-theme=uzay],:root[data-theme=gunbatimu] { --on:#fff; --wall:#000; }
-  :root[data-theme=aydinlik] { --accent:#18181b; --on:#fff; --line:#e6e6e9; }
-  body { font:13.5px/1.55 Inter,-apple-system,"Segoe UI",system-ui,sans-serif; letter-spacing:-.003em; font-feature-settings:'cv11','ss01'; }
-  svg.i,.item svg.i,.tools svg.i { width:16px; height:16px; stroke-width:1.6; }
-  h1 { font-size:20px; font-weight:600; letter-spacing:-.025em; } h2 { font-size:15px; font-weight:600; }
-  h3 { font-size:11px; font-weight:500; letter-spacing:.02em; text-transform:none; margin:20px 8px 6px; }
-  input,select,textarea { border-radius:6px; padding:8px 11px; }
-  input:focus,select:focus,textarea:focus { box-shadow:none; border-color:#55555c; }
-  button { border-radius:6px; padding:7px 12px; background:transparent; border:1px solid var(--line); font-weight:500; }
-  button:hover { filter:none; background:var(--hover); } button:active { transform:none; }
-  button.main,.card button.main { background:var(--accent); border-color:var(--accent); color:var(--on); font-weight:500; }
-  button.main:hover,.card button.main:hover { background:var(--accent); opacity:.88; }
-  button.ghost,.card button.ghost,.tools button { border:0; }
-  button.bad { background:transparent; border-color:#4a1d20; color:#f87171; } button.bad:hover { background:#1c0b0c; }
-  button.off { background:#1c0b0c; border-color:#4a1d20; color:#f87171; }
-  #auth { background:#000; }
-  .card { background:#000; border:0; box-shadow:none; backdrop-filter:none; max-width:340px; padding:24px; text-align:left; gap:10px; }
-  .card button { padding:9px; background:transparent; }
-  .card button.ghost { color:var(--muted); }
-  .logo { width:36px; height:36px; margin:0 0 8px; border-radius:8px; box-shadow:none; background:var(--accent); color:var(--on); }
-  .logo svg.i { width:19px; height:19px; }
-  #app { grid-template-columns:60px 232px minmax(0,1fr) 212px; }
-  #rail { padding:12px 0; gap:8px; }
-  #rail button,#rail button:hover,#rail button.on { width:36px; height:36px; border-radius:8px; font-size:13px; font-weight:600; box-shadow:none; }
-  #rail button { border:1px solid var(--line); background-color:#000; }
-  #rail button:hover { background-color:var(--hover); color:var(--text); }
-  #rail button.on { background-color:var(--accent); border-color:var(--accent); color:var(--on); }
-  #rail button::before { left:-13px; width:2px; } #rail button.on::before { height:20px; } #rail button:hover::before { height:10px; }
-  #rail button:first-child { margin-bottom:4px; box-shadow:none; }
-  #rail button:last-child,#rail button:last-child:hover { color:var(--muted); background-color:transparent; border-style:dashed; }
-  .head { height:48px; box-shadow:none; font-size:13.5px; font-weight:600; }
-  .item { padding:5px 9px; margin:0; border-radius:6px; font-weight:400; }
-  .item.on { box-shadow:none; }
-  .item.sub { margin-left:22px; }
-  .avatar,.item .avatar:not(.small),#mebar .avatar { background-color:#17171a; color:#c9c9d0; font-weight:500; width:30px; height:30px; font-size:12px; box-shadow:inset 0 0 0 1px #ffffff12; }
-  .avatar.small { width:20px; height:20px; font-size:10px; }
-  .avatar[data-status]::after { width:8px; height:8px; border-width:2px; right:-2px; bottom:-2px; border-color:#000; }
-  .talking .avatar { box-shadow:0 0 0 1.5px var(--ok); }
-  #voicebar { margin:0; padding:10px; border:0; border-top:1px solid var(--line); border-radius:0; background:#000; }
-  #voicebar > div:first-child { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:500; color:var(--text); }
-  #voicebar > div:first-child::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--ok); }
-  #voicebar button { padding:6px 0; }
-  .sounds button { flex:1 0 30% !important; font-size:12px; color:var(--muted); }
-  #mebar { border-top:1px solid var(--line); }
-  #stage { background:#000; border-bottom:1px solid var(--line); gap:8px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
-  figure { border:1px solid var(--line); border-radius:8px; animation:none; }
-  figure.tile { aspect-ratio:auto; height:120px; min-height:0; }
-  figure.tile .avatar { width:44px; height:44px; font-size:16px; }
-  #stage { grid-auto-rows:auto; }
-  figcaption { background:#000a; border-radius:4px; font-size:11.5px; font-weight:500; padding:1px 7px; }
-  .intro { padding:24px 20px 4px; } .intro .logo { display:none; } .intro h2 { font-size:17px; }
-  .day { font-weight:500; font-size:11px; }
-  .msg { padding:1px 20px; gap:12px; margin-top:12px; }
-  .msg.cont { margin-top:0; }
-  .msg:hover { background:#ffffff06; }
-  .msg.mention { background:#f0b2320c; box-shadow:inset 2px 0 #a77c24; }
-  .body b { font-weight:600; font-size:13.5px; } .body small { font-size:11px; }
-  .tag { background:transparent; border:1px solid var(--line); color:var(--muted); font-weight:500; }
-  .tools { box-shadow:none; border-radius:6px; background:#000; }
-  .react,.poll,.filebox,.body img,.body video { border-radius:8px; }
-  .react.mine,.poll button.mine { border-color:#66666e; background:var(--hover); outline:0; }
-  .poll { background:#000; }
-  #composer .bar { border-radius:8px; padding:4px 6px; } #composer .bar:focus-within { border-color:#44444b; }
-  #text,#text:focus { border:0; }
-  #members { border-left:1px solid var(--line); }
-  dialog { background:#08080a; border-radius:10px; box-shadow:0 24px 60px #000; animation:none; }
-  dialog::backdrop { background:#000c; backdrop-filter:none; }
-  #toast { border:1px solid var(--line); border-radius:8px; box-shadow:none; }
-  .welcome .orb { display:none; }
-  :root[data-theme=aydinlik] :is(.card,#auth,dialog,#rail button,#voicebar,.tools,.poll,#stage) { background-color:#fff; }
-  :root[data-theme=aydinlik] :is(#side,#members,#mebar) { background:#fafafa; }
-  :root[data-theme=aydinlik] .avatar { background-color:#e9e9ec; color:#333; }
-  :root[data-theme=aydinlik] #rail button.on { background-color:var(--accent); }
-  @media (max-width:1100px) { #app { grid-template-columns:60px 216px minmax(0,1fr) 180px; } }
-  @media (max-width:850px) { #app { grid-template-columns:60px minmax(0,1fr); } }
+  /* ---------- Sunucu-kanal düzeni ---------- */
+  :root { --accent:#5865f2; --on:#fff; --rail:#000; --side:#0c0c0e; --bg:#050506; --input:#17181b; --hover:#1d1e22; --line:#1f2023; --text:#dfe0e4; --muted:#8e9099; --ok:#23a55a; --bad:#f23f43; }
+  :root[data-theme=amoled],:root[data-theme=okyanus],:root[data-theme=seker],:root[data-theme=uzay],:root[data-theme=gunbatimu] { --wall:none; }
+  :root[data-theme=aydinlik] { --accent:#5865f2; --rail:#e3e5e8; --side:#f2f3f5; --bg:#fff; --input:#ebedef; --hover:#e0e2e6; --line:#e1e2e5; --text:#2b2d31; --muted:#5c5e66; }
+  body { font:15px/1.375 "Noto Sans",Inter,"Segoe UI",system-ui,sans-serif; letter-spacing:0; }
+  svg.i { width:20px; height:20px; stroke-width:1.9; } .item svg.i,.tools svg.i { width:18px; height:18px; }
+  button { border:0; border-radius:8px; background:var(--input); }
+  button.main,.card button.main { background:var(--accent); color:#fff; border:0; }
+  button.main:hover,.card button.main:hover { background:var(--accent); opacity:1; filter:brightness(1.1); }
+  button.ghost,.card button.ghost { background:transparent; } button.ghost:hover { background:var(--hover); }
+  button.bad { background:#da373c; color:#fff; } button.bad:hover { background:#a12828; }
+  button.off { background:transparent; color:var(--bad); }
+  input,select,textarea { border-radius:8px; border-color:var(--line); background:var(--input); }
+  input:focus,select:focus,textarea:focus { border-color:var(--accent); }
+  .card { background:var(--side); border:1px solid var(--line); border-radius:8px; max-width:420px; padding:32px; text-align:center; }
+  .card button { background:var(--input); } .logo { margin:0 auto 8px; width:56px; height:56px; border-radius:18px; } .logo svg.i { width:30px; height:30px; }
+  #app { grid-template-columns:72px 240px minmax(0,1fr) 240px; }
+  #rail { background:var(--rail); border:0; padding:12px 0; gap:8px; }
+  #rail button,#rail button:hover,#rail button.on { width:48px; height:48px; font-size:18px; font-weight:500; border:0; border-radius:50%; }
+  #rail button { background-color:var(--input); color:var(--text); }
+  #rail button:hover,#rail button.on { border-radius:16px; background-color:var(--accent); color:#fff; }
+  #rail button::before { left:-12px; width:4px; height:0; } #rail button:hover::before { height:20px; } #rail button.on::before { height:40px; }
+  #rail button:first-child { margin-bottom:8px; box-shadow:0 9px 0 -8px #444; }
+  #rail button:last-child { background-color:var(--input); color:var(--ok); border:0; }
+  #rail button:last-child:hover { background-color:var(--ok); color:#fff; }
+  #side { background:var(--side); border:0; border-radius:12px 0 0 0; border-top:1px solid var(--line); border-left:1px solid var(--line); }
+  .head { height:48px; font-size:15.5px; font-weight:600; padding:0 16px; }
+  .head .ghost { color:var(--muted); }
+  #list { padding:8px; }
+  h3 { font-size:13px; font-weight:600; letter-spacing:0; margin:16px 4px 4px; cursor:pointer; user-select:none; }
+  h3 > span::after { content:'⌄'; margin-left:6px; }
+  h3.closed > span::after { content:'›'; }
+  .item { padding:6px 8px; margin:1px 0; border-radius:8px; gap:8px; font-weight:500; font-size:15px; }
+  .item.on { background:var(--hover); color:#fff; }
+  .item.unread::before { left:-8px; }
+  .item.sub { margin-left:28px; padding:3px 8px; font-size:14px; }
+  .avatar,.item .avatar:not(.small),#mebar .avatar { width:32px; height:32px; font-size:14px; font-weight:600; color:#fff; box-shadow:none; }
+  .msg > .avatar { width:40px; height:40px; font-size:17px; cursor:pointer; }
+  .avatar.small { width:24px; height:24px; font-size:11px; }
+  .avatar[data-status]::after { width:10px; height:10px; border-width:3px; right:-4px; bottom:-4px; border-color:var(--side); }
+  .talking .avatar { box-shadow:0 0 0 2px var(--ok); }
+  #mebar { background:var(--input); margin:0 8px 8px; border:0; border-radius:8px; padding:8px; gap:8px; }
+  #mebar .ghost { padding:6px; color:var(--text); } #mebar .ghost.off { color:var(--bad); }
+  #mebar .grow { font-size:14px; } #mebar small { font-size:12px; }
+  #voicebar { background:var(--input); margin:0 8px; padding:10px; border:0; border-bottom:1px solid var(--line); border-radius:8px 8px 0 0; }
+  #voicebar:not([hidden]) + #mebar { border-radius:0 0 8px 8px; }
+  #voicebar > div:first-child { color:var(--ok); font-size:14px; font-weight:600; }
+  #voicebar button { background:#232428; padding:6px 0; } #voicebar button.main { background:var(--accent); } #voicebar button.bad { background:#da373c; }
+  #voicebar button.ghost { background:transparent; }
+  #main { background:var(--bg); border-top:1px solid var(--line); border-left:1px solid var(--line); }
+  .intro { padding:24px 16px 8px; } .intro .logo { display:grid; margin:0 0 8px; width:68px; height:68px; border-radius:50%; background:var(--input); color:#fff; box-shadow:none; }
+  .intro .logo svg.i { width:38px; height:38px; } .intro h2 { font-size:30px; font-weight:700; }
+  .day { margin:20px 16px 4px; font-size:12px; font-weight:600; }
+  .msg { padding:2px 16px; gap:16px; margin-top:17px; } .msg.cont { margin-top:0; }
+  .msg:hover { background:#ffffff08; }
+  .body { line-height:1.375; } .body b { font-size:15.5px; font-weight:600; cursor:pointer; } .body small { font-size:12px; }
+  .tag { background:var(--accent); border:0; color:#fff; font-weight:600; }
+  .tools { background:var(--side); border-radius:8px; top:-18px; }
+  .poll,.filebox { background:var(--side); border-radius:8px; }
+  #composer { padding:0 8px 8px; }
+  #composer .bar { background:var(--input); border:1px solid var(--line); border-radius:8px; padding:4px 8px; min-height:56px; }
+  #composer .bar:focus-within { border-color:var(--line); }
+  #sendButton { display:none; }
+  #hint { min-height:24px; }
+  #members { background:var(--bg); border-left:1px solid var(--line); border-top:1px solid var(--line); }
+  #members h3 { cursor:default; } #members h3::after { content:none; }
+  #members .item { padding:5px 8px; gap:12px; }
+  #members .item.away { opacity:.4; }
+  #stage { background:#000; }
+  figure.tile { height:150px; background:var(--input); border:2px solid transparent; }
+  figure.tile .avatar { width:64px; height:64px; font-size:24px; }
+  figure.talking { border-color:var(--ok); }
+  dialog { background:var(--side); border-radius:12px; }
+  .welcome .orb { display:grid; }
+  :root[data-theme=aydinlik] :is(#side,#members) { background:var(--side); }
+  :root[data-theme=aydinlik] #voicebar button:not(.main,.bad) { background:#fff; }
+  :root[data-theme=aydinlik] .item.on { color:#000; }
+  @media (max-width:1100px) { #app { grid-template-columns:72px 220px minmax(0,1fr) 200px; } }
+  @media (max-width:850px) { #app { grid-template-columns:72px minmax(0,1fr); } #sendButton { display:inline-flex; } }
 </style>
 </head>
 <body>
@@ -534,6 +536,7 @@ function avatar(u, small, status) {
   const a = el('span', { className: 'avatar' + (small ? ' small' : '') });
   if (u.avatar) a.style.backgroundImage = `url(/media/${u.avatar})`;
   else {
+    a.style.backgroundColor = ['#5865f2', '#3ba55c', '#c98a18', '#d83c3e', '#c4477f', '#2b8ca8'][[...u.username].reduce((n, c) => n + c.charCodeAt(0), 0) % 6];
     a.textContent = [...u.name][0].toLocaleUpperCase('tr-TR');
   }
   if (status) a.dataset.status = u.status;
@@ -562,9 +565,10 @@ function renderRail() {
   }), btn('＋', addGuild, '', 'Sunucu oluştur veya katıl'));
 }
 
+const collapsed = {};
 function renderSide() {
   const me = S.me;
-  $('mebar').replaceChildren(avatar(me, false, true), el('div', { className: 'grow' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn('⚙️', settings, 'ghost', 'Ayarlar'));
+  $('mebar').replaceChildren(avatar(me, false, true), el('div', { className: 'grow' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn(voice.muted ? '🔇' : '🎤', toggleMute, voice.muted ? 'ghost off' : 'ghost', 'Sustur'), btn(voice.deaf ? '🙉' : '🎧', toggleDeaf, voice.deaf ? 'ghost off' : 'ghost', 'Sağırlaştır'), btn('⚙️', settings, 'ghost', 'Ayarlar'));
   const g = guild();
   if (!g) {
     $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: 'Özel mesajlar' }), btn('✏️', newDm, 'ghost', 'Yeni mesaj'));
@@ -578,8 +582,8 @@ function renderSide() {
   const manage = may(g, 'channels');
   $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: g.name }), btn('👋', () => invite(g), 'ghost', 'Davet et'), btn('⋯', () => guildSettings(g), 'ghost', 'Sunucu ayarları'));
   const section = (type, title) => [
-    el('h3', {}, el('span', { textContent: title }), manage && btn('＋', () => addChannel(g, type), 'ghost', 'Kanal ekle')),
-    ...g.channels.filter((c) => c.type === type).flatMap((c) => {
+    el('h3', { className: collapsed[type] ? 'closed' : '', onclick: (e) => { if (e.target.closest('button')) return; collapsed[type] = !collapsed[type]; renderSide(); } }, el('span', { textContent: title }), manage && btn('＋', () => addChannel(g, type), 'ghost', 'Kanal ekle')),
+    ...g.channels.filter((c) => c.type === type && (!collapsed[type] || c.id === channelId || c.id === voice.channel)).flatMap((c) => {
       const inCall = type === 'voice' ? S.voice.filter((v) => v.channel === c.id) : [];
       const row = el('div', { className: `item${c.id === channelId || c.id === voice.channel ? ' on' : ''}${type === 'text' && unread(c.id) ? ' unread' : ''}` },
         icon(type === 'text' ? 'hash' : 'speaker'), el('span', { className: 'grow', textContent: c.name }),
@@ -673,7 +677,7 @@ function renderMembers() {
   const dm = !g && S.dms.find((d) => d.id === channelId);
   const ids = g ? g.members : dm ? dm.users : [];
   const users = ids.map(userOf).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
-  const group = (title, list) => (list.length ? [el('h3', { textContent: `${title} — ${list.length}` }), ...list.map((u) => el('div', { className: 'item', onclick: () => profileCard(u) },
+  const group = (title, list) => (list.length ? [el('h3', { textContent: `${title} — ${list.length}` }), ...list.map((u) => el('div', { className: 'item' + (u.status === 'offline' ? ' away' : ''), onclick: () => profileCard(u) },
     avatar(u, false, true), el('span', { className: 'grow', textContent: u.name, style: rolesOf(g, u.id)[0] ? 'color:' + rolesOf(g, u.id)[0].color : '' }), g?.owner === u.id && el('span', { textContent: 'sahip', style: 'font-size:11px;color:var(--muted)' })))] : []);
   $('members').replaceChildren(btn('← Geri', () => mobileMenu('people'), 'mobile'), ...group('ÇEVRİMİÇİ', users.filter((u) => u.status !== 'offline')), ...group('ÇEVRİMDIŞI', users.filter((u) => u.status === 'offline')));
 }
@@ -1061,7 +1065,7 @@ async function joinVoice(cid) {
   try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(deviceId && { deviceId }) } }); } catch {}
   if (voice.joining !== cid) return stop(mic);
   // Kanala ancak mikrofon hazır olunca girilir; erken girilirse ilk teklif kaybolur.
-  Object.assign(voice, { joining: null, channel: cid, mic, muted: !mic, deaf: false });
+  Object.assign(voice, { joining: null, channel: cid, mic, muted: voice.muted || !mic });
   if (!mic) toast('Mikrofon izni yok, sadece dinliyorsun');
   applyMic();
   sendVoice();
@@ -1084,20 +1088,26 @@ function renderVoiceBar() {
   const dm = S.dms.find((d) => d.id === voice.channel);
   const name = dm ? dmOther(dm).name : S.guilds.flatMap((g) => g.channels).find((c) => c.id === voice.channel)?.name;
   bar.replaceChildren(el('div', { textContent: 'Bağlı · ' + (name || '') }), el('div', { className: 'row' },
-    btn(voice.muted ? '🔇' : '🎤', toggleMute, voice.muted ? 'off' : '', 'Mikrofon'),
-    btn(voice.deaf ? '🙉' : '🎧', () => { voice.deaf = !voice.deaf; applyAudio(); sendVoice(); renderVoiceBar(); }, voice.deaf ? 'off' : '', 'Sesi kapat'),
     btn('📷', () => toggleVideo('cam'), voice.cam ? 'main' : '', 'Kamera'),
     navigator.mediaDevices?.getDisplayMedia && btn('🖥️', () => toggleVideo('screen'), voice.screen ? 'main' : '', 'Ekran paylaş'),
     btn('📞', () => leaveVoice(), 'bad', 'Aramadan ayrıl')),
     el('div', { className: 'row sounds', hidden: !showSounds }, ...SOUNDS.map(([id, , label]) => btn(label, () => run('sound', { sound: id }), '', 'Ses efekti: ' + id))),
     el('div', { className: 'row' }, btn('Ses efektleri', () => { showSounds = !showSounds; renderVoiceBar(); }, 'ghost')));
 }
+function toggleDeaf() {
+  voice.deaf = !voice.deaf;
+  applyAudio();
+  if (voice.channel) sendVoice();
+  renderVoiceBar();
+  renderSide();
+}
 function toggleMute() {
-  if (!voice.mic) return toast('Mikrofon izni yok');
+  if (voice.channel && !voice.mic) return toast('Mikrofon izni yok');
   voice.muted = !voice.muted;
   applyMic();
-  sendVoice();
+  if (voice.channel) sendVoice();
   renderVoiceBar();
+  renderSide();
 }
 async function toggleVideo(kind) {
   if (voice[kind]) return stopVideo(kind);
