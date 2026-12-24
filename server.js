@@ -141,7 +141,7 @@ function snapshot(user) {
     users: Object.fromEntries([...ids].filter((i) => has(db.users, i)).map((i) => [i, publicUser(i)])),
     guilds: guilds.map((g) => ({
       id: g.id, name: g.name, icon: g.icon, owner: g.owner, members: g.members, invite: g.invite,
-      channels: g.channels.filter((c) => canSee(g, user, c)),
+      channels: g.channels.filter((c) => canSee(g, user, c)), categories: g.categories || [], description: g.description || '',
       roles: g.roles, memberRoles: g.memberRoles, commands: g.commands, xp: g.xp, timeouts: g.timeouts,
       perms: PERMS.filter((p) => can(g, user, p)),
       bans: can(g, user, 'kick') ? g.bans : [],
@@ -169,7 +169,7 @@ function ownGuild(user, id) {
 function leaveVoiceWhere(test) {
   conns.forEach((c) => { if (c.voice && test(c)) { c.voice = c.cam = c.screen = null; send(c, 'voiceKick', {}); } });
 }
-const newChannel = (name, type) => ({ id: rid(), name, type, roles: [], pins: [], locked: false });
+const newChannel = (name, type, categoryId = '') => ({ id: rid(), name, type, categoryId: categoryId || '', roles: [], pins: [], locked: type === 'rules' || type === 'announcement' });
 
 // ---------- Mesaj ve bot ----------
 const BOT = 'Muhabbet Bot';
@@ -318,7 +318,8 @@ const ops = {
     if (!name) fail('Sunucu adı gerekli');
     if (Object.values(db.guilds).filter((g) => g.owner === user).length >= 20) fail('En fazla 20 sunucu kurabilirsin');
     const id = rid();
-    db.guilds[id] = { id, name, icon: null, owner: user, members: [user], bans: [], invite: rid(5), roles: [], memberRoles: {}, bots: [], commands: [], xp: {}, timeouts: {}, channels: [newChannel('genel', 'text'), newChannel('medya', 'text'), newChannel('Sohbet Odası', 'voice'), newChannel('Oyun Odası', 'voice')] };
+    const textCategory = rid(), voiceCategory = rid();
+    db.guilds[id] = { id, name, description: '', icon: null, owner: user, members: [user], bans: [], invite: rid(5), categories: [{id:textCategory,name:'METİN KANALLARI',type:'text'},{id:voiceCategory,name:'SES KANALLARI',type:'voice'}], roles: [], memberRoles: {}, bots: [], commands: [], xp: {}, timeouts: {}, channels: [newChannel('genel', 'text', textCategory), newChannel('medya', 'text', textCategory), newChannel('Sohbet Odası', 'voice', voiceCategory), newChannel('Oyun Odası', 'voice', voiceCategory)] };
     save(); sync();
     return { guild: id };
   },
@@ -339,6 +340,7 @@ const ops = {
     const g = member(user, b.guild, 'manage');
     if (b.icon) g.icon = await addMedia(b.icon, 200000);
     if (clean(b.name, 40)) g.name = clean(b.name, 40);
+    if (b.description !== undefined) g.description = clean(b.description, 180);
     if (b.newInvite) g.invite = rid(5);
     save(); sync();
   },
@@ -404,11 +406,36 @@ const ops = {
     g.memberRoles[b.user] = g.roles.map((r) => r.id).filter((r) => b.roles?.includes(r));
     checkVoice(); save(); sync();
   },
+  categoryAdd(user, b) {
+    const g = member(user, b.guild, 'channels'), name = clean(b.name, 30);
+    if (!name) fail('Kategori adı gerekli');
+    g.categories ||= [];
+    if (g.categories.length >= 20) fail('Kategori sınırı doldu');
+    const type = b.type === 'voice' ? 'voice' : 'text';
+    g.categories.push({ id: rid(), name, type });
+    save(); sync();
+  },
+  categoryEdit(user, b) {
+    const g = member(user, b.guild, 'channels');
+    const cat = (g.categories || []).find((c) => c.id === b.category);
+    if (!cat) fail('Kategori bulunamadı');
+    cat.name = clean(b.name, 30) || cat.name;
+    save(); sync();
+  },
+  categoryDelete(user, b) {
+    const g = member(user, b.guild, 'channels');
+    if (!(g.categories || []).some((c) => c.id === b.category)) fail('Kategori bulunamadı');
+    g.categories = g.categories.filter((c) => c.id !== b.category);
+    g.channels.forEach((c) => { if (c.categoryId === b.category) c.categoryId = ''; });
+    save(); sync();
+  },
   channelAdd(user, b) {
     const g = member(user, b.guild, 'channels'), name = clean(b.name, 24);
     if (!name) fail('Kanal adı gerekli');
-    if (g.channels.length >= 40) fail('Kanal sınırı doldu');
-    g.channels.push(newChannel(name, b.type === 'voice' ? 'voice' : 'text'));
+    if (g.channels.length >= 60) fail('Kanal sınırı doldu');
+    const type = ['voice','rules','announcement'].includes(b.type) ? b.type : 'text';
+    const category = (g.categories || []).find((c) => c.id === b.category && c.type === (type === 'voice' ? 'voice' : 'text'));
+    g.channels.push(newChannel(name, type, category?.id || ''));
     save(); sync();
   },
   channelEdit(user, b) {
@@ -416,8 +443,10 @@ const ops = {
     const ch = g.channels.find((c) => c.id === b.channel);
     if (!ch) fail('Kanal bulunamadı');
     ch.name = clean(b.name, 24) || ch.name;
+    const category = (g.categories || []).find((c) => c.id === b.category && c.type === (ch.type === 'voice' ? 'voice' : 'text'));
+    ch.categoryId = category?.id || '';
     ch.roles = g.roles.map((r) => r.id).filter((r) => b.roles?.includes(r));
-    ch.locked = !!b.locked;
+    ch.locked = ['rules','announcement'].includes(ch.type) ? true : !!b.locked;
     checkVoice(); save(); sync();
   },
   channelDelete(user, b) {
@@ -717,8 +746,15 @@ async function handle(req, res) {
 
 function upgrade() {
   for (const g of Object.values(db.guilds)) {
-    g.roles ||= []; g.memberRoles ||= {}; g.bots ||= []; g.commands ||= []; g.xp ||= {}; g.timeouts ||= {};
-    for (const c of g.channels) { c.roles ||= []; c.pins ||= []; }
+    g.roles ||= []; g.memberRoles ||= {}; g.bots ||= []; g.commands ||= []; g.xp ||= {}; g.timeouts ||= {}; g.categories ||= []; g.description ||= '';
+    for (const c of g.channels) { c.roles ||= []; c.pins ||= []; c.categoryId ||= ''; c.type ||= 'text'; }
+    // Eski sunucular için Discord benzeri varsayılan kanal kategorileri oluştur.
+    for (const type of ['text','voice']) {
+      const matching = g.channels.filter(c => (type === 'voice' ? c.type === 'voice' : c.type !== 'voice'));
+      let cat = g.categories.find(c => c.type === type);
+      if (matching.length && !cat) { cat = {id:rid(),name:type === 'voice' ? 'SES KANALLARI' : 'METİN KANALLARI',type}; g.categories.push(cat); }
+      if (cat) matching.forEach(c => { if (!c.categoryId) c.categoryId = cat.id; });
+    }
   }
   db.reminders ||= [];
 }

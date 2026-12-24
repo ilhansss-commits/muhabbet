@@ -8,345 +8,107 @@
 <link rel="icon" href="/icon.svg">
 <title>Muhabbet</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&display=swap');
-
-  :root { --rail:#1e1f22; --side:#2b2d31; --bg:#313338; --input:#383a40; --hover:#3f4147; --text:#dbdee1; --muted:#949ba4; --accent:#5865f2; --ok:#23a55a; --warn:#f0b232; --bad:#da373c; }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&display=swap');
+  :root { --rail:#1e1f22; --side:#2b2d31; --bg:#313338; --input:#383a40; --hover:#3b3d44; --text:#dbdee1; --muted:#949ba4; --accent:#5865f2; --ok:#23a55a; --warn:#f0b232; --bad:#da373c; --line:#ffffff0d; --shadow:0 18px 55px #0005; }
   :root[data-theme=amoled] { --rail:#000; --side:#0b0b0d; --bg:#111214; --input:#1c1d21; --hover:#26272c; }
   :root[data-theme=aydinlik] { --rail:#e3e5e8; --side:#f2f3f5; --bg:#fff; --input:#ebedef; --hover:#dfe1e5; --text:#2e3338; --muted:#5c646e; }
   :root[data-theme=okyanus] { --rail:#08141b; --side:#0f222d; --bg:#152d3a; --input:#1d3b4b; --hover:#24485b; --accent:#0e9fb5; }
   :root[data-theme=seker] { --rail:#1d101c; --side:#2b1829; --bg:#362033; --input:#442a41; --hover:#53344f; --accent:#d9468f; }
-  * { box-sizing:border-box; }
-  [hidden] { display:none !important; }
-  html,body { height:100%; }
-  body { margin:0; font:15px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--text); overflow:hidden; }
-  button,input,select,textarea { font:inherit; color:inherit; }
-  input,select,textarea { background:var(--input); border:1px solid transparent; border-radius:8px; padding:10px 12px; width:100%; min-width:0; }
-  input:focus,textarea:focus { outline:2px solid var(--accent); }
-  button { cursor:pointer; border:0; border-radius:8px; padding:8px 12px; background:var(--input); }
-  button:hover { filter:brightness(1.15); }
-  button.main { background:var(--accent); color:#fff; font-weight:600; }
-  button.bad { background:var(--bad); color:#fff; }
-  button.off { background:var(--bad); color:#fff; }
-  button.ghost { background:none; padding:4px 7px; color:var(--muted); }
-  h1,h2,h3 { margin:0; }
-  h3 { font-size:12px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; margin:14px 6px 4px; }
-  #auth { height:100%; display:grid; place-items:center; padding:16px; overflow:auto; background:linear-gradient(135deg,var(--accent),var(--rail) 70%); }
-  .card { background:var(--side); border-radius:16px; padding:26px; width:100%; max-width:400px; display:flex; flex-direction:column; gap:12px; box-shadow:0 20px 60px #0008; }
-  .err { color:#ff8a8d; }
-  #app { height:100%; display:grid; grid-template-columns:72px 240px minmax(0,1fr) 230px; grid-template-rows:100%; }
-  #rail { background:var(--rail); display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 0; overflow-y:auto; }
-  #rail button { flex:none; width:48px; height:48px; border-radius:50%; padding:0; font-weight:700; font-size:18px; background:var(--bg) center/cover; position:relative; }
-  #rail button.on,#rail button:hover { border-radius:16px; background-color:var(--accent); color:#fff; }
-  .dot { position:absolute; right:0; top:0; width:12px; height:12px; border-radius:50%; background:var(--bad); }
-  #side { background:var(--side); display:flex; flex-direction:column; min-height:0; }
-  .head { height:50px; flex:none; display:flex; align-items:center; gap:8px; padding:0 12px; border-bottom:1px solid #0003; font-weight:700; }
-  .head .grow,.grow { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #list { flex:1; overflow-y:auto; padding:6px; }
-  .item { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:6px; cursor:pointer; color:var(--muted); }
-  .item:hover,.item.on { background:var(--hover); color:var(--text); }
-  .item.unread { color:var(--text); font-weight:700; }
-  .item.unread::after { content:''; width:8px; height:8px; border-radius:50%; background:var(--text); }
-  .item .ghost { padding:0 4px; }
-  .sub { margin-left:22px; padding:3px 6px; font-size:14px; }
-  .avatar { flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-weight:700; color:#111; background:center/cover; position:relative; }
-  .avatar.small { width:24px; height:24px; font-size:12px; }
-  .avatar[data-status]::after { content:''; position:absolute; right:-2px; bottom:-2px; width:11px; height:11px; border-radius:50%; border:2px solid var(--side); background:#80848e; }
-  .avatar[data-status=online]::after { background:var(--ok); }
-  .avatar[data-status=idle]::after { background:var(--warn); }
-  .avatar[data-status=dnd]::after { background:var(--bad); }
-  .talking .avatar { box-shadow:0 0 0 2px var(--ok); }
-  #voicebar { padding:8px; border-top:1px solid #0003; }
-  #voicebar .row { display:flex; gap:4px; flex-wrap:wrap; margin-top:6px; }
-  #voicebar button { flex:1; }
-  #mebar { display:flex; gap:8px; align-items:center; padding:8px; background:var(--rail); }
-  #main { display:flex; flex-direction:column; min-width:0; min-height:0; }
-  #stage { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:8px; padding:8px; background:var(--rail); max-height:55%; overflow:auto; flex:none; }
-  #stage:empty { display:none; }
-  figure { margin:0; background:#000; border-radius:10px; overflow:hidden; position:relative; }
-  figure video { display:block; width:100%; height:100%; max-height:50vh; object-fit:contain; cursor:pointer; }
-  figcaption { position:absolute; left:8px; bottom:8px; background:#000a; color:#fff; padding:2px 8px; border-radius:6px; font-size:12px; }
-  #messages { flex:1; overflow-y:auto; padding:12px 0; min-height:0; }
-  .msg { display:flex; gap:12px; padding:5px 16px; position:relative; }
-  .msg:hover { background:#0000001a; }
-  .msg.mention { background:#f0b23222; }
-  .body { min-width:0; flex:1; overflow-wrap:anywhere; white-space:pre-wrap; }
-  .body small { color:var(--muted); margin-left:8px; font-size:12px; }
-  .body img { display:block; max-width:min(420px,100%); max-height:320px; border-radius:8px; margin-top:4px; cursor:pointer; }
-  .body a { color:#00a8fc; }
-  .quote { color:var(--muted); font-size:13px; border-left:3px solid var(--muted); padding-left:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .tools { position:absolute; right:12px; top:-10px; background:var(--side); border-radius:8px; display:none; z-index:2; box-shadow:0 2px 8px #0006; }
-  .msg:hover .tools,.msg.open .tools { display:flex; }
-  .tools button { background:none; padding:4px 7px; }
-  .react { padding:1px 8px; margin:4px 4px 0 0; font-size:13px; border:1px solid transparent; }
-  .react.mine { border-color:var(--accent); }
-  #composer { padding:0 12px 12px; }
-  #composer .bar { display:flex; gap:6px; background:var(--input); border-radius:10px; padding:4px; align-items:flex-end; }
-  #text { resize:none; max-height:120px; background:none; outline:0; }
-  #hint { font-size:12px; color:var(--muted); min-height:18px; padding:0 4px; display:flex; gap:8px; }
-  #members { background:var(--side); overflow-y:auto; padding:6px; }
-  .mobile { display:none; }
-  .check { flex-direction:row !important; align-items:center; gap:8px !important; font-size:14px !important; color:var(--text) !important; }
-  .check input { width:auto; }
-  .tag { background:var(--accent); color:#fff; border-radius:4px; font-size:10px; padding:1px 4px; margin-left:6px; }
-  .body video, .body audio { display:block; max-width:min(420px,100%); max-height:320px; margin-top:4px; border-radius:8px; }
-  .filebox { display:inline-block; margin-top:4px; padding:10px 14px; background:var(--side); border-radius:8px; }
-  .poll { background:var(--side); border-radius:10px; padding:10px; max-width:420px; margin-top:4px; white-space:normal; }
-  .poll button { display:flex; justify-content:space-between; width:100%; margin-top:6px; text-align:left; gap:8px; }
-  .poll button.mine { outline:2px solid var(--accent); }
-  .msg.pinned { border-left:3px solid var(--warn); }
-  #board { width:100%; aspect-ratio:16/10; background:#fff; border-radius:8px; touch-action:none; cursor:crosshair; }
-  dialog.wide { width:min(900px,96vw); }
-  .results { max-height:45vh; overflow:auto; display:flex; flex-direction:column; gap:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
-  dialog { background:var(--side); color:var(--text); border:0; border-radius:14px; padding:20px; width:min(420px,94vw); max-height:88vh; }
-  dialog::backdrop { background:#000a; }
-  dialog form { display:flex; flex-direction:column; gap:10px; }
-  dialog label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
-  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--rail); border:1px solid var(--accent); padding:10px 16px; border-radius:10px; z-index:9; display:flex; gap:10px; align-items:center; max-width:92vw; }
-  @media (max-width:850px) {
-    #app { grid-template-columns:64px minmax(0,1fr); }
-    #main,#members { grid-column:1 / -1; grid-row:1; }
-    #side,#rail,#members { grid-row:1; }
-    #rail,#side,#members { display:none; }
-    #app.menu #rail,#app.menu #side { display:flex; }
-    #app.menu #main { display:none; }
-    #app.people #main { display:none; }
-    #app.people #members { display:block; }
-    .mobile { display:inline-block; }
-  }
+  *{box-sizing:border-box} [hidden]{display:none!important} html,body{height:100%}
+  body{margin:0;font:14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;letter-spacing:-.012em}
+  button,input,select,textarea{font:inherit;color:inherit} button{cursor:pointer;border:0;border-radius:9px;padding:9px 12px;background:var(--input);transition:background .18s ease,transform .18s ease,box-shadow .18s ease,color .18s ease} button:hover{filter:none;background:var(--hover);transform:translateY(-1px)} button:active{transform:translateY(0) scale(.98)}
+  button.main{background:var(--accent);color:#fff;font-weight:700;box-shadow:0 5px 16px #5865f244}button.main:hover{background:#4752c4;box-shadow:0 8px 22px #5865f255}button.bad,button.off{background:var(--bad);color:#fff}button.ghost{background:transparent;padding:7px;color:var(--muted)}button.ghost:hover{color:var(--text);background:var(--hover)}
+  input,select,textarea{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:11px 13px;width:100%;min-width:0;transition:border .18s,box-shadow .18s}input:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px #5865f233}h1,h2,h3{margin:0}h3{font-size:11px;letter-spacing:.09em;color:var(--muted);display:flex;justify-content:space-between;align-items:center;margin:20px 8px 7px;font-weight:800}
+  #auth{height:100%;display:grid;place-items:center;padding:24px;overflow:auto;position:relative;isolation:isolate;background:#111218}
+  #auth:before,#auth:after{content:'';position:absolute;inset:-30%;z-index:-1;filter:blur(70px);opacity:.7;pointer-events:none}
+  #auth:before{background:radial-gradient(ellipse at 25% 35%,#5865f277,transparent 38%),radial-gradient(ellipse at 75% 65%,#8b5cf677,transparent 34%);animation:aurora 18s ease-in-out infinite alternate}
+  #auth:after{background:radial-gradient(ellipse at 60% 10%,#2877e855,transparent 34%);animation:aurora 24s ease-in-out infinite alternate-reverse}
+  @keyframes aurora{from{transform:translate3d(-3%,1%,0) rotate(-4deg) scale(1)}to{transform:translate3d(4%,-3%,0) rotate(5deg) scale(1.12)}}
+  .card{width:min(440px,100%);padding:clamp(26px,5vw,42px);display:flex;flex-direction:column;gap:14px;border:1px solid #ffffff1c;border-radius:26px;background:linear-gradient(145deg,#242631ed,#171922ed);box-shadow:0 30px 100px #0008;backdrop-filter:blur(24px);animation:welcomeIn .8s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes welcomeIn{from{opacity:0;transform:translateY(24px) scale(.97);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+  .brandmark{width:76px;height:76px;margin:0 auto 3px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#7884ff,#7955df);box-shadow:0 12px 40px #5865f255;color:white}
+  .brandmark svg{width:42px;height:42px}.welcome-title{text-align:center;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.055em;color:#fff}.welcome-sub{text-align:center;color:#aeb3c3;font-size:14px;line-height:1.7;margin:0 0 7px}.welcome-return{text-align:center;color:#c4c8ff;font-weight:650;font-size:13px;min-height:18px}.card input{background:#11141d;border-color:#ffffff14;padding:14px 15px;color:#f4f5ff}.card input::placeholder{color:#777e91}.card .main{height:50px;font-size:15px;border-radius:13px;margin-top:3px}.card #authSwitch{background:transparent;color:#c3c7d7}.card #forgot{color:#9298ab}.err{color:#ff8a8d;min-height:18px;font-size:13px}
+  #app{height:100%;display:grid;grid-template-columns:88px 240px minmax(0,1fr) 240px;grid-template-rows:100%;animation:appIn .45s ease both}@keyframes appIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}.icon svg{display:block}
+  #rail{background:var(--rail);display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 8px;overflow-y:auto;border-right:1px solid #0002}#rail button{flex:none;width:72px;height:72px;border-radius:50%;padding:0;font-weight:750;font-size:18px;background:var(--bg) center/cover;position:relative;transition:border-radius .2s,background .2s,transform .2s}#rail button:hover,#rail button.on{border-radius:22px;background-color:var(--accent);color:#fff}#rail button.on:before{content:'';position:absolute;left:-12px;top:8px;height:32px;width:4px;border-radius:0 5px 5px 0;background:#fff}#rail button:first-child{background:#353840;color:#fff}#rail button:first-child:hover,#rail button:first-child.on{background:var(--accent)}.dot{position:absolute;right:-3px;bottom:-2px;width:13px;height:13px;border-radius:50%;background:var(--bad);border:3px solid var(--rail)}
+  #side{background:var(--side);display:flex;flex-direction:column;min-height:0;box-shadow:4px 0 18px #00000008}.head{height:58px;flex:none;display:flex;align-items:center;gap:9px;padding:0 16px;border-bottom:1px solid var(--line);font-weight:750;box-shadow:0 1px 2px #0001}.head .grow,.grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#list{flex:1;overflow-y:auto;padding:7px 9px;scrollbar-width:thin;scrollbar-color:#1b1c20 transparent}.item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;color:#aeb3bc;transition:background .16s,color .16s;min-height:38px}.item:hover,.item.on{background:var(--hover);color:var(--text)}.item.on{font-weight:650}.item.unread{color:#fff;font-weight:750}.item.unread:after{content:'';width:7px;height:7px;border-radius:50%;background:var(--text)}.item .ghost{padding:2px 5px}.sub{margin-left:23px;padding:4px 7px;font-size:13px}.avatar{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:750;color:#111;background:center/cover;position:relative;box-shadow:0 1px 2px #0003}.avatar.small{width:25px;height:25px;font-size:11px}.avatar[data-status]:after{content:'';position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;border:3px solid var(--side);background:#80848e}.avatar[data-status=online]:after{background:var(--ok)}.avatar[data-status=idle]:after{background:var(--warn)}.avatar[data-status=dnd]:after{background:var(--bad)}.talking .avatar{box-shadow:0 0 0 2px var(--ok)}
+  #voicebar{padding:10px;border-top:1px solid var(--line)}#voicebar .row{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}#voicebar button{flex:1}#mebar{display:flex;gap:9px;align-items:center;padding:11px 10px;background:#232428;border-top:1px solid #ffffff08;min-height:66px}#mebar .avatar{width:36px;height:36px}#mebar small{color:var(--muted)}
+  #main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}#mainHead{height:58px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}#stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:12px;background:var(--rail);max-height:55%;overflow:auto;flex:none}#stage:empty{display:none}figure{margin:0;background:#000;border-radius:12px;overflow:hidden;position:relative}figure video{display:block;width:100%;height:100%;max-height:50vh;object-fit:contain;cursor:pointer}figcaption{position:absolute;left:10px;bottom:10px;background:#000b;color:#fff;padding:3px 9px;border-radius:7px;font-size:12px}
+  #messages{flex:1;overflow-y:auto;padding:18px 0;min-height:0;scrollbar-width:thin;scrollbar-color:#202127 transparent}.msg{display:flex;gap:14px;padding:7px 22px;position:relative;transition:background .14s}.msg:hover{background:#25262b55}.msg .avatar{width:40px;height:40px}.body{min-width:0;flex:1;overflow-wrap:anywhere;white-space:pre-wrap;padding-top:1px}.body>b{font-weight:750;font-size:14px}.body small{color:#858b95;margin-left:9px;font-size:11px;font-weight:500}.body img{display:block;max-width:min(420px,100%);max-height:320px;border-radius:10px;margin-top:7px;cursor:pointer}.body a{color:#00a8fc}.quote{color:var(--muted);font-size:13px;border-left:3px solid var(--muted);padding-left:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:5px}.tools{position:absolute;right:18px;top:-12px;background:var(--side);border:1px solid var(--line);border-radius:10px;display:none;z-index:2;box-shadow:var(--shadow);padding:3px}.msg:hover .tools,.msg.open .tools{display:flex}.tools button{background:none;padding:5px 7px}.react{padding:2px 9px;margin:5px 4px 0 0;font-size:12px;border:1px solid var(--line);background:#25262b;border-radius:20px}.react.mine{border-color:var(--accent);background:#5865f222}
+  #composer{padding:0 22px 22px}#composer .bar{display:flex;gap:7px;background:var(--input);border:1px solid #ffffff0a;border-radius:13px;padding:7px;align-items:flex-end;box-shadow:0 3px 12px #0002}#text{resize:none;max-height:120px;background:none;border:0;outline:0;box-shadow:none;padding:9px 8px}#hint{font-size:12px;color:var(--muted);min-height:20px;padding:0 5px;display:flex;gap:8px}#members{background:var(--side);overflow-y:auto;padding:12px 10px;scrollbar-width:thin;scrollbar-color:#1b1c20 transparent}#members .item{padding:8px 7px}.mobile{display:none}.check{flex-direction:row!important;align-items:center;gap:8px!important;font-size:14px!important;color:var(--text)!important}.check input{width:auto}.tag{background:var(--accent);color:#fff;border-radius:5px;font-size:10px;padding:2px 5px;margin-left:6px;font-weight:750}.body video,.body audio{display:block;max-width:min(420px,100%);max-height:320px;margin-top:6px;border-radius:9px}.filebox{display:inline-block;margin-top:6px;padding:11px 14px;background:var(--side);border-radius:9px}.poll{background:var(--side);border-radius:12px;padding:12px;max-width:420px;margin-top:6px;white-space:normal}.poll button{display:flex;justify-content:space-between;width:100%;margin-top:7px;text-align:left;gap:8px}.poll button.mine{outline:2px solid var(--accent)}.msg.pinned{border-left:3px solid var(--warn)}#board{width:100%;aspect-ratio:16/10;background:#fff;border-radius:10px;touch-action:none;cursor:crosshair}dialog.wide{width:min(900px,96vw)}.results{max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:8px;white-space:pre-wrap;overflow-wrap:anywhere}dialog{background:var(--side);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(440px,94vw);max-height:88vh;box-shadow:var(--shadow)}dialog::backdrop{background:#090a0dcc;backdrop-filter:blur(4px)}dialog form{display:flex;flex-direction:column;gap:11px}dialog label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#202127;border:1px solid #5865f277;padding:11px 16px;border-radius:12px;z-index:9;display:flex;gap:10px;align-items:center;max-width:92vw;box-shadow:var(--shadow)}
+  @media(max-width:1100px){#app{grid-template-columns:88px 220px minmax(0,1fr)}#members{display:none}}
+  @media(max-width:850px){#app{grid-template-columns:88px minmax(0,1fr)}#main,#members{grid-column:1/-1;grid-row:1}#side,#rail,#members{grid-row:1}#rail,#side,#members{display:none}#app.menu #rail,#app.menu #side{display:flex}#app.menu #main{display:none}#app.menu #rail{position:relative}#app.people #main{display:none}#app.people #members{display:block}.mobile{display:inline-flex}#composer{padding:0 12px 14px}.msg{padding:7px 13px;gap:10px}#messages{padding:12px 0}#mainHead{height:54px}}
+  @media(max-width:520px){#app.menu #rail{display:none}#app.menu #side{grid-column:1/-1}#app.people #members{grid-column:1/-1}#auth{padding:16px}.card{border-radius:22px}.welcome-title{font-size:27px}#composer .bar{gap:3px}.msg .avatar{width:34px;height:34px}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
-/* Muhabbet — Discord-inspired visual refresh */
-.empty-welcome { max-width:520px;margin:clamp(55px,15vh,150px) auto 0;padding:34px 28px;text-align:center;animation:cardIn .55s ease both; }
-.empty-mark { width:68px;height:68px;display:grid;place-items:center;margin:0 auto 18px;border-radius:22px;background:linear-gradient(145deg,#7883ff,#5865f2 60%,#7359df);color:white;font-size:30px;font-weight:800;box-shadow:0 12px 35px #5865f244; }
-.empty-kicker { color:#9ba4ff;font-size:10px;font-weight:800;letter-spacing:.18em;margin-bottom:10px; }
-.empty-welcome h2 { font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.04em;color:#f2f3f5;margin-bottom:10px; }
-.empty-welcome p { color:#a1a7b0;font-size:14px;line-height:1.7;margin:0 auto 22px;max-width:390px; }
-
-:root { --rail:#1e1f22; --side:#2b2d31; --bg:#313338; --input:#383a40; --hover:#3f4147; --text:#dbdee1; --muted:#a1a7b0; --accent:#5865f2; --ok:#23a55a; --shadow:0 18px 55px #0005; }
-* { scrollbar-width:thin; scrollbar-color:#1b1c1f transparent; }
-body { font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; letter-spacing:-.012em; background:var(--bg); }
-button { transition:background .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease; }
-button:active { transform:translateY(1px) scale(.985); }
-button:focus-visible,.item:focus-visible { outline:2px solid #8992ff; outline-offset:2px; }
-#app { grid-template-columns:72px 248px minmax(0,1fr) 232px; }
-#rail { padding:14px 0; gap:10px; box-shadow:1px 0 0 #ffffff08 inset; }
-#rail button { width:48px;height:48px;border-radius:17px;background-color:#313338;color:#c9cdd2;font-size:17px;box-shadow:0 2px 6px #0002; }
-#rail button:first-child { background:#5865f2;color:white;font-size:0; }
-#rail button:first-child:before { content:'M';font-size:20px;font-weight:800; }
-#rail button.on,#rail button:hover { border-radius:15px;background-color:var(--accent);box-shadow:0 6px 18px #5865f255; }
-#rail button.on:before { content:'M'; }
-#rail button:last-child { background:#292b2f;color:#3ba55d;font-size:25px; }
-#side { box-shadow:1px 0 0 #0002; }
-.head { height:58px;padding:0 16px;border-bottom:1px solid #1b1c1f55;font-size:14px;letter-spacing:0; }
-#sideHead { box-shadow:0 1px 0 #ffffff05; }
-#list { padding:12px 9px 16px; }
-h3 { font-size:10px;letter-spacing:.095em;font-weight:800;color:#9299a2;margin:18px 8px 7px; }
-.item { min-height:36px;gap:9px;padding:6px 9px;border-radius:7px;color:#aeb4bd;font-size:14px;transition:background .14s,color .14s; }
-.item:hover { background:#ffffff0b;color:#f2f3f5; }
-.item.on { background:#404249;color:#fff; }
-.item.unread { color:#fff; }
-.item.sub { min-height:30px;margin-left:24px;font-size:13px; }
-.avatar { width:34px;height:34px;box-shadow:0 1px 3px #0003; }
-.avatar.small { width:23px;height:23px; }
-#mebar { min-height:64px;padding:9px 10px;background:#232428;border-top:1px solid #ffffff08; }
-#mebar .avatar { width:34px;height:34px; }
-#mebar b { font-size:12px; }
-#mebar small { color:#9298a1;font-size:11px; }
-#mebar button { width:32px;height:32px;display:grid;place-items:center;border-radius:8px;font-size:16px; }
-#main { background:var(--bg); }
-#mainHead { min-height:58px;box-shadow:0 1px 0 #0002;z-index:1; }
-#mainHead .grow { font-size:15px;font-weight:750;color:#f2f3f5; }
-#messages { padding:22px 0 28px;scroll-behavior:smooth; }
-.msg { padding:7px 20px;gap:14px;transition:background .12s; }
-.msg:hover { background:#292a2f66; }
-.msg .avatar { width:40px;height:40px; }
-.body { font-size:14px;line-height:1.55;color:#dcddde; }
-.body>b { font-size:14px;font-weight:700;color:#f2f3f5; }
-.body small { color:#9298a1;font-size:11px;font-weight:500; }
-.msg:hover .tools,.msg.open .tools { box-shadow:0 5px 18px #0005;border:1px solid #ffffff0c; }
-.tools { top:-15px;right:16px;padding:3px; }
-.tools button { border-radius:6px; }
-#composer { padding:0 22px 22px; }
-#composer .bar { background:#383a40;border:1px solid #ffffff0a;border-radius:12px;padding:6px 8px;gap:8px;box-shadow:0 4px 14px #0001; }
-#composer .bar:focus-within { border-color:#5865f277;box-shadow:0 0 0 2px #5865f222; }
-#text { padding:10px 6px;line-height:1.5; }
-#text::placeholder { color:#858b94; }
-#composer button { min-height:38px; }
-#composer #sendButton { padding:0 18px;box-shadow:0 3px 10px #5865f233; }
-#hint { padding:0 8px 6px;font-size:11px; }
-#members { padding:18px 12px;background:var(--side);border-left:1px solid #0002; }
-#members .item { padding:7px 8px;min-height:42px; }
-#members h3 { margin:10px 8px 9px; }
-#stage { background:#232428;padding:12px; }
-#voicebar { padding:12px;background:#202125;border-top:1px solid #ffffff0a; }
-#voicebar .row { gap:6px; }
-#voicebar button { min-height:34px;border-radius:8px; }
-#auth { position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 18% 18%,#6556e8 0,transparent 35%),radial-gradient(ellipse at 85% 80%,#244db7 0,transparent 36%),linear-gradient(135deg,#171925,#202033 52%,#171c2d); }
-#auth:before,#auth:after { content:'';position:absolute;inset:-35%;z-index:-1;pointer-events:none;filter:blur(55px);opacity:.55; }
-#auth:before { background:conic-gradient(from 30deg,transparent,#5865f2aa,transparent,#9b5de5aa,transparent);animation:aurora 24s linear infinite; }
-#auth:after { background:radial-gradient(ellipse at 50% 50%,#5865f233,transparent 55%);animation:breathe 8s ease-in-out infinite alternate; }
-@keyframes aurora { to { transform:rotate(360deg) scale(1.08); } }
-@keyframes breathe { from { transform:scale(.9);opacity:.35; } to { transform:scale(1.15);opacity:.8; } }
-.auth-orb { position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none;opacity:.24; }
-.orb-one { width:230px;height:230px;left:9%;top:14%;background:linear-gradient(140deg,#a78bfa,#5865f2);animation:float 12s ease-in-out infinite; }
-.orb-two { width:140px;height:140px;right:12%;top:18%;background:#3c82f6;animation:float 10s ease-in-out infinite reverse; }
-.orb-three { width:290px;height:290px;right:18%;bottom:-18%;background:#8b5cf6;animation:float 16s ease-in-out infinite; }
-@keyframes float { 50% { transform:translate3d(18px,-22px,0); } }
-#auth .card { position:relative;z-index:1;max-width:440px;padding:38px 40px 25px;gap:13px;border:1px solid #ffffff18;border-radius:22px;background:linear-gradient(155deg,#292b38f5,#20222df5);box-shadow:0 28px 100px #05071399,0 1px 0 #ffffff12 inset;animation:cardIn .7s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes cardIn { from { opacity:0;transform:translateY(18px) scale(.98); } to { opacity:1;transform:none; } }
-.brand-mark { width:58px;height:58px;display:grid;place-items:center;margin:0 auto 3px;border-radius:19px;background:linear-gradient(145deg,#7883ff,#5865f2 60%,#7359df);box-shadow:0 10px 28px #5865f255; }
-.brand-mark svg { width:35px;height:35px;fill:none;stroke:white;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round; }
-.auth-eyebrow { text-align:center;color:#9ba4ff;font-size:10px;letter-spacing:.19em;font-weight:800;margin-top:3px; }
-#auth .card h1 { text-align:center;color:#fff;font-size:27px;line-height:1.2;letter-spacing:-.045em;font-weight:800;margin:0; }
-.auth-subtitle { text-align:center;color:#a6aab7;font-size:13px;line-height:1.6;margin:0 0 9px; }
-.field-label { color:#c9cbd3;font-size:11px;font-weight:700;margin:2px 0 -8px 2px; }
-#auth input { background:#171923;border:1px solid #ffffff12;border-radius:10px;padding:13px 14px;color:#f4f4f6;font-size:13px;transition:border .15s,box-shadow .15s; }
-#auth input::placeholder { color:#777e8c; }
-#auth input:focus { outline:0;border-color:#7883ff;box-shadow:0 0 0 3px #5865f233; }
-#auth .auth-submit { display:flex;align-items:center;justify-content:center;gap:12px;min-height:48px;margin-top:5px;border-radius:11px;background:linear-gradient(105deg,#6875ff,#5865f2 58%,#715be7);box-shadow:0 8px 24px #5865f244;font-size:14px;font-weight:750; }
-#auth .auth-submit:hover { filter:brightness(1.1);box-shadow:0 10px 28px #5865f266;transform:translateY(-1px); }
-#auth .auth-submit span { font-size:20px;line-height:1; }
-#auth .auth-switch { background:transparent;color:#aeb3c0;font-size:12px;padding:8px; }
-#auth .auth-switch b { color:#aab1ff;margin-left:3px; }
-#auth .forgot-link { align-self:center;font-size:11px;color:#81899a;padding:2px 8px; }
-.auth-foot { display:flex;align-items:center;gap:10px;justify-content:center;color:#727989;font-size:10px;margin-top:5px; }
-.auth-foot span { height:1px;flex:1;background:#ffffff12; }
-#auth .err { font-size:12px; }
-#toast { background:#202127;border:1px solid #5865f277;box-shadow:var(--shadow);border-radius:12px;font-size:13px; }
-dialog { box-shadow:0 24px 80px #0008;border:1px solid #ffffff12; }
-@media(max-width:1100px) { #app { grid-template-columns:68px 224px minmax(0,1fr); } #members { display:none; } }
-@media(max-width:850px) {
- #app { grid-template-columns:64px minmax(0,1fr); }
- #app.menu #rail { display:flex;position:absolute;left:0;top:0;bottom:0;width:64px;z-index:8; }
- #app.menu #side { display:flex;position:absolute;left:64px;top:0;bottom:0;width:min(280px,calc(100vw - 64px));z-index:8;box-shadow:12px 0 35px #0008; }
- #app.people #members { display:block;position:absolute;inset:0 0 0 auto;width:min(280px,85vw);z-index:9;box-shadow:-12px 0 35px #0008; }
- #app.people #main { display:flex; }
- #app.menu #main { display:flex; }
- #messages { padding-top:14px; }
- #composer { padding:0 10px 12px; }
- #auth .card { padding:30px 25px 22px; }
-}
-@media(max-width:480px) { #auth .card { max-width:390px;padding:27px 22px 20px; } #auth .card h1 { font-size:24px; } .msg { padding-left:12px;padding-right:12px; } .msg .avatar { width:36px;height:36px; } }
-@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important; } }
+/* Discord-style channel management and account popover polish */
+.profile-trigger{cursor:pointer;border-radius:8px;padding:4px 5px;margin-left:-5px;transition:background .16s}
+.profile-trigger:hover{background:#ffffff0b}
+#mebar{cursor:pointer}
+#mebar button{cursor:pointer}
+.category-heading{display:flex;align-items:center;gap:4px;margin:19px 7px 7px;padding:0 2px;min-height:22px}
+.category-heading>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.category-heading button{width:25px;height:25px;min-width:25px;min-height:25px;padding:3px;opacity:.45}
+.category-heading button:hover{opacity:1}
+.channel-item{padding-left:10px;padding-right:6px}
+.channel-glyph{width:16px;text-align:center;font-size:18px;line-height:1;color:#858d9a;font-weight:500}
+.channel-lock{font-size:14px;color:#8e96a3}
+.channel-config{opacity:0;min-width:25px!important;width:25px;height:25px;min-height:25px!important;padding:3px!important}
+.channel-item:hover .channel-config,.channel-item.on .channel-config{opacity:.85}
+.category-create{width:100%;margin:15px 0 5px;background:#ffffff06;border:1px dashed #ffffff1a;color:#969eaa;font-size:12px}
+.category-create:hover{background:#5865f218;color:#cbd0ff;border-color:#5865f277}
+.channel-type-note{padding:10px 12px;border:1px solid #ffffff10;border-radius:10px;background:#ffffff06;color:#aeb5c0;font-size:12px;line-height:1.6}
+.settings-section-title{font-size:10px;font-weight:850;letter-spacing:.14em;color:#8e98a8;padding:8px 0 2px;border-bottom:1px solid #ffffff10}
+.server-stats{display:flex;gap:8px;flex-wrap:wrap}
+.server-stats span{padding:7px 10px;border-radius:8px;background:#ffffff08;color:#c2c7d0;font-size:11px;font-weight:650}
+.quick-profile{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #ffffff10;border-radius:13px;background:linear-gradient(120deg,#5865f21c,#ffffff04)}
+.quick-profile .avatar{width:52px;height:52px}
+.quick-profile b{display:block;font-size:15px;color:#fff}
+.quick-profile small{color:#9da5b2;font-size:11px}
+.quick-profile p{margin:5px 0 0;color:#aeb5c0;font-size:12px;max-width:260px}
+.quick-voice{display:flex;gap:8px;padding:9px;background:#1e2025;border:1px solid #ffffff0b;border-radius:11px}
+.quick-voice button{flex:1;display:flex!important;align-items:center;justify-content:center;gap:8px;background:#ffffff09!important}
+.quick-menu-item{width:100%;text-align:left;background:#ffffff08;border:1px solid #ffffff09;padding:11px 13px}
+.manager-category,.manager-channel,.manager-member{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;background:#ffffff05;border:1px solid #ffffff08}
+.manager-category{background:#5865f214;color:#dce0ff;margin-top:5px}
+.manager-category b{flex:1;font-size:11px;letter-spacing:.08em}
+.manager-channel{margin-left:18px;color:#c6cbd4;font-size:13px}
+.manager-channel>span{flex:1}
+.manager-member{cursor:pointer}
+.manager-member:hover{background:#ffffff0c}
+.manager-member .grow{font-size:13px}
+.manager-member small{font-size:9px;color:#9ba3b0}
+@media(max-width:850px){.category-heading{margin-top:15px}.channel-config{opacity:.85}}
 
 
-/* ── MUHABBET / STUDIO VISUAL SYSTEM ─────────────────────────────── */
-:root{--rail:#17181b;--side:#222428;--bg:#2b2d31;--input:#383a40;--hover:#393b42;--text:#f0f1f3;--muted:#9da3ad;--accent:#6875f5;--accent2:#8b72ff;--line:#ffffff0d;--panel:#24262b;--elev:0 16px 48px #090a0e55}
-body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.018em;background:var(--bg)}
-button{font-weight:600;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #929aff;outline-offset:2px}
-.ui-icon{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-button:has(.ui-icon){display:inline-grid;place-items:center;min-width:34px;min-height:34px;padding:7px;color:#b6bbc4;background:transparent;border-radius:9px}
-button:has(.ui-icon):hover{color:#fff;background:#ffffff12;transform:translateY(-1px)}
-#app{grid-template-columns:76px 252px minmax(360px,1fr) 244px;background:var(--bg)}
-#rail{background:var(--rail);padding:18px 0;gap:12px;border-right:1px solid #ffffff06}
-#rail button{width:50px;height:50px;border-radius:18px;background:#292b30;color:#bfc3cb;font-size:0;box-shadow:0 2px 8px #0002;position:relative}
-#rail button .ui-icon{width:23px;height:23px}
-#rail button:first-child{background:linear-gradient(145deg,#7e88ff,#5865f2 65%,#7156df);color:#fff;border-radius:18px;box-shadow:0 8px 24px #5865f244}
-#rail button:first-child:before{content:'M';font-size:21px;font-weight:850;letter-spacing:-.07em}
-#rail button:first-child .ui-icon{display:none}
-#rail button.on,#rail button:hover{border-radius:16px;background:#42454d;color:white;box-shadow:0 7px 18px #0003}
-#rail button.on:first-child{background:linear-gradient(145deg,#7e88ff,#5865f2)}
-#rail button:last-child{margin-top:5px;background:#202b27;color:#55d49a}
-#rail .dot{right:-3px;top:-3px;border:3px solid var(--rail);width:14px;height:14px}
-#side{background:var(--side);border-right:1px solid #17181b;box-shadow:5px 0 20px #0000000a}
-.head{height:64px;padding:0 17px;border-bottom:1px solid var(--line);font-size:14px;letter-spacing:-.01em}
-#sideHead{font-size:15px;font-weight:800;color:#f4f5f7;box-shadow:0 3px 12px #0000000b}
-#list{padding:17px 10px 18px;scrollbar-width:thin}
-h3{font-size:10px;letter-spacing:.13em;font-weight:800;color:#858c98;margin:18px 9px 9px}
-h3 button{opacity:.55}
-h3 button:hover{opacity:1}
-.item{min-height:38px;gap:10px;padding:7px 10px;border-radius:8px;color:#aeb4bf;font-size:13px;font-weight:550;transition:background .16s,color .16s,transform .16s}
-.item:hover{background:#ffffff0a;color:#f5f6f8;transform:translateX(2px)}
-.item.on{background:linear-gradient(90deg,#5865f229,#5865f20d);color:#fff;box-shadow:inset 2px 0 #7580ff}
-.item.unread{color:#fff;font-weight:750}
-.item.sub{min-height:30px;margin-left:26px;font-size:12px;color:#8e96a3}
-.item .avatar{width:25px;height:25px}
-.avatar{width:36px;height:36px;border:2px solid #ffffff0c;box-shadow:0 2px 7px #0003}
-.avatar.small{width:24px;height:24px}
-#mebar{min-height:76px;padding:12px;background:#1c1e22;border-top:1px solid #ffffff0b;gap:10px}
-#mebar .avatar{width:38px;height:38px}
-#mebar b{font-size:12px;color:#f2f3f5;font-weight:750}
-#mebar small{font-size:10px;color:#8f96a2}
-#mebar button{width:32px;height:32px;min-width:32px;min-height:32px;padding:6px;background:#ffffff08;border:1px solid #ffffff08}
-#main{background:#2b2d31;position:relative}
-#mainHead{height:64px;min-height:64px;padding:0 22px;background:#2b2d31;border-bottom:1px solid #17181b;box-shadow:0 3px 12px #0000000b;z-index:2}
-#mainHead .grow{font-size:15px;font-weight:800;color:#f5f6f8}
-#mainHead .mobile{display:none}
-#mainHead button{color:#a8aeb8}
-#mainHead button.main{background:var(--accent);color:white;padding:8px 13px}
-#stage{background:#202227;padding:12px;gap:10px;border-bottom:1px solid #ffffff0a}
-#stage figure{border:1px solid #ffffff12;box-shadow:0 8px 28px #0004}
-#messages{padding:24px 0 30px;scroll-behavior:smooth}
-.msg{padding:9px 24px;gap:14px;border-left:2px solid transparent;transition:background .15s,border-color .15s}
-.msg:hover{background:#23252a80;border-left-color:#5865f2}
-.msg .avatar{width:42px;height:42px}
-.body{font-size:14px;line-height:1.62;color:#d9dce1}
-.body>b{font-size:14px;font-weight:750;color:#f5f6f8}
-.body small{font-size:10px;color:#858d99;font-weight:550}
-.tools{top:-17px;right:20px;padding:4px;background:#202227;border:1px solid #ffffff12;border-radius:10px;box-shadow:0 8px 25px #0006}
-.tools button{min-width:30px;min-height:30px;padding:5px}
-.tools .ui-icon{width:15px;height:15px}
-#composer{padding:0 24px 24px;background:linear-gradient(180deg,#2b2d3100,#2b2d31 25%)}
-#composer .bar{background:#383a40;border:1px solid #ffffff0b;border-radius:14px;padding:7px 9px;gap:9px;box-shadow:0 6px 22px #1113;align-items:center}
-#composer .bar:focus-within{border-color:#7883ff80;box-shadow:0 0 0 3px #5865f21c,0 8px 26px #0002}
-#text{padding:11px 7px;line-height:1.5;font-size:14px}
-#text::placeholder{color:#8d949f}
-#composer button{min-height:40px}
-#composer #sendButton{min-width:82px;padding:0 17px;border-radius:10px;background:linear-gradient(135deg,#7180ff,#5865f2);box-shadow:0 5px 15px #5865f244}
-#hint{padding:0 9px 7px;font-size:11px;color:#a1a8b3}
-#members{padding:20px 13px;background:#25272c;border-left:1px solid #17181b;scrollbar-width:thin}
-#members h3{margin:13px 8px 10px}
-#members .item{min-height:46px;padding:7px 9px;border-radius:9px}
-#members .item:hover{background:#ffffff0a;transform:none}
-#members .avatar{width:34px;height:34px}
-#voicebar{padding:12px;background:#1d2024;border-top:1px solid #ffffff0c}
-#voicebar>div:first-child{font-size:11px;color:#62d59a;font-weight:750;letter-spacing:.01em}
-#voicebar .row{gap:6px;margin-top:10px}
-#voicebar button{min-height:36px;border-radius:9px;background:#ffffff0a}
-#voicebar button.main{background:#5865f2;color:#fff}
-#voicebar button.bad{background:#d83c49;color:#fff}
-.empty-welcome{max-width:600px;margin:clamp(45px,12vh,135px) auto 0;padding:40px 34px 34px;text-align:center;border:1px solid #ffffff0a;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#5865f21b,transparent 65%),linear-gradient(145deg,#30333a,#292b30);box-shadow:0 24px 70px #090a0e22;animation:welcomeRise .7s cubic-bezier(.2,.8,.2,1) both}
-.empty-mark{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 20px;border:1px solid #ffffff22;border-radius:25px;background:linear-gradient(145deg,#8490ff,#5865f2 62%,#7957df);color:white;font-size:34px;font-weight:850;letter-spacing:-.08em;box-shadow:0 14px 35px #5865f255,0 1px 0 #ffffff55 inset}
-.empty-kicker{color:#9da7ff;font-size:10px;font-weight:850;letter-spacing:.2em;margin-bottom:12px}
-.empty-welcome h2{font-size:clamp(24px,3vw,34px);font-weight:850;letter-spacing:-.055em;color:#fff;margin-bottom:12px}
-.empty-welcome p{color:#aab0ba;font-size:14px;line-height:1.75;margin:0 auto 24px;max-width:420px}
-#messages>div>button.main{padding:12px 18px;border-radius:11px;background:linear-gradient(120deg,#7180ff,#5865f2);box-shadow:0 7px 20px #5865f244}
-#messages>div>button:not(.main){padding:11px 17px;border:1px solid #ffffff14;background:#ffffff08;border-radius:11px}
-#auth{background:radial-gradient(ellipse at 18% 22%,#6556e8 0,transparent 34%),radial-gradient(ellipse at 84% 78%,#244db7 0,transparent 38%),linear-gradient(135deg,#11131d,#1c1d30 52%,#131b2b)}
-#auth .card{max-width:460px;padding:42px 44px 27px;border-radius:25px;background:linear-gradient(155deg,#292c3af5,#1e202cf5);border:1px solid #ffffff20;box-shadow:0 35px 110px #050713aa,0 1px 0 #ffffff15 inset}
-#auth .card h1{font-size:29px;letter-spacing:-.055em}
-#auth input{min-height:47px}
-#auth .auth-submit{min-height:52px;border-radius:12px}
-#toast{background:#202227;border:1px solid #7883ff66;box-shadow:0 16px 45px #0008;border-radius:13px}
-dialog{background:#27292f;border:1px solid #ffffff18;box-shadow:0 28px 100px #000a;border-radius:18px}
-dialog::backdrop{background:#090a0dc9;backdrop-filter:blur(5px)}
-@keyframes welcomeRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
-@media(max-width:1180px){#app{grid-template-columns:72px 236px minmax(320px,1fr)}#members{display:none}}
-@media(max-width:850px){.mobile{display:inline-grid}#app{grid-template-columns:1fr}#mainHead .mobile{display:inline-grid}#app.menu #rail{display:flex;position:absolute;left:0;top:0;bottom:0;width:68px;z-index:10}#app.menu #side{display:flex;position:absolute;left:68px;top:0;bottom:0;width:min(285px,calc(100vw - 68px));z-index:10;box-shadow:16px 0 50px #0009}#app.menu #main{display:flex}#app.people #members{display:block;position:absolute;inset:0 0 0 auto;width:min(285px,86vw);z-index:11;box-shadow:-16px 0 50px #0009}#app.people #main{display:flex}#messages{padding-top:14px}#composer{padding:0 12px 13px}#mainHead{padding:0 12px}#members{border-left:1px solid #ffffff12}}
-@media(max-width:520px){#auth .card{padding:30px 24px 22px}.empty-welcome{margin:36px 12px 0;padding:30px 18px}.msg{padding:8px 12px;gap:10px}.msg .avatar{width:36px;height:36px}#composer .bar{gap:4px;padding:5px}#composer #sendButton{min-width:68px;padding:0 10px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+#side{position:relative}
+#profileMenu{position:absolute;z-index:20;left:12px;bottom:86px;width:min(270px,calc(100vw - 95px));padding:12px;display:flex;flex-direction:column;gap:9px;border:1px solid #ffffff19;border-radius:15px;background:#191b20;box-shadow:0 20px 65px #000b;animation:welcomeRise .16s ease both}
+#profileMenu[hidden]{display:none!important}
+#profileMenu .quick-profile{padding:9px;background:linear-gradient(120deg,#5865f21c,#ffffff04)}
+#profileMenu .quick-profile .avatar{width:44px;height:44px}
+#profileMenu label{display:flex;flex-direction:column;gap:5px;color:#9fa7b3;font-size:10px;font-weight:750;letter-spacing:.06em}
+#profileMenu select{padding:9px 10px;font-size:12px;background:#2c2f35}
+#profileMenu .quick-menu-item{font-size:12px;text-align:left;min-height:38px}
+#profileMenu .quick-logout{color:#ff8c92}
+@media(max-width:850px){#profileMenu{left:8px;bottom:82px;width:min(270px,calc(100vw - 85px))}}
 
 </style>
 </head>
 <body>
 
 <section id="auth" hidden>
-  <div class="auth-orb orb-one"></div><div class="auth-orb orb-two"></div><div class="auth-orb orb-three"></div>
   <form class="card" id="authForm">
-    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 11.5A6.5 6.5 0 0 1 14.5 5h19A6.5 6.5 0 0 1 40 11.5v15a6.5 6.5 0 0 1-6.5 6.5H22l-9.5 8v-8.2A6.5 6.5 0 0 1 8 26.5z"/><path d="M16 17h16M16 24h11"/></svg></div>
-    <div class="auth-eyebrow">BİRLİKTE DAHA GÜZEL</div>
-    <h1>Muhabbet'e hoş geldin</h1>
-    <div id="authText" class="auth-subtitle">Arkadaşlarınla buluş, sohbet et ve anı biriktir.</div>
-    <label class="field-label" for="username">Kullanıcı adı</label>
-    <input id="username" placeholder="Kullanıcı adın" autocomplete="username" maxlength="20" required>
+    <div class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></div>
+    <h1 class="welcome-title" id="authTitle">Muhabbet'e hoş geldin</h1>
+    <p class="welcome-sub" id="authText">Sohbetin en güzel hali burada. Arkadaşlarına katıl, yeni topluluklar keşfet.</p>
+    <div class="welcome-return" id="authGreeting"></div>
+    <input id="username" placeholder="Kullanıcı adı" autocomplete="username" maxlength="20" required>
     <input id="displayName" placeholder="Görünen ad" maxlength="32" hidden>
-    <label class="field-label" for="password">Şifre</label>
-    <input id="password" type="password" placeholder="Şifren" autocomplete="current-password" required>
+    <input id="password" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password" required>
     <div class="err" id="authError"></div>
-    <button class="main auth-submit" id="authButton">Muhabbete katıl <span aria-hidden="true">→</span></button>
-    <button type="button" id="authSwitch" class="auth-switch">Hesabın yok mu? <b>Kayıt ol</b></button>
-    <button type="button" id="forgot" class="ghost forgot-link">Şifremi unuttum</button>
-    <div class="auth-foot"><span></span> Güvenli ve sana özel bir alan <span></span></div>
+    <button class="main" id="authButton">Muhabbete katıl</button>
+    <button type="button" id="authSwitch">Hesabın yok mu? Kayıt ol</button>
+    <button type="button" id="forgot" class="ghost">Şifremi unuttum</button>
   </form>
 </section>
 
@@ -357,6 +119,7 @@ dialog::backdrop{background:#090a0dc9;backdrop-filter:blur(5px)}
     <div id="list"></div>
     <div id="voicebar" hidden></div>
     <div id="mebar"></div>
+    <div id="profileMenu" hidden></div>
   </div>
   <main id="main">
     <div class="head" id="mainHead"></div>
@@ -392,29 +155,16 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 const ICONS = {
-  '💬':'message-circle','⚙️':'settings','✏️':'pencil','👋':'hand','⋯':'more-horizontal','＋':'plus',
-  '🔊':'volume-2','🔇':'volume-x','🎤':'mic','🙉':'headphones','🎧':'headphones','📷':'camera',
-  '🖥️':'monitor-up','📞':'phone','🔍':'search','📌':'pin','🎨':'palette','👥':'users',
-  '↩️':'reply','🗑️':'trash-2','👍':'thumb-up','❤️':'heart','😂':'smile','😮':'annoyed','😢':'frown','🔥':'flame'
+  '💬':'message-circle','🎤':'mic','🎧':'headphones','＋':'plus','✏️':'pencil','⚙️':'settings','⚙':'settings','⋯':'more-horizontal','👋':'hand','🔊':'volume-2','🔒':'lock','📞':'phone','🔍':'search','📌':'pin','🎨':'palette','👥':'users','➕':'plus','😀':'smile','↩️':'reply','🗑️':'trash-2','🗑':'trash-2','📎':'paperclip','🔇':'mic-off','🙉':'headphones','📷':'camera','🖥️':'monitor','☰':'menu','👍':'thumbs-up','❤️':'heart','😂':'laugh','😮':'surprise','😢':'frown','🔥':'flame','✏':'pencil','＋':'plus'
 };
 const PATHS = {
-  'message-circle':'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
-  'settings':'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2z"/>',
-  'pencil':'<path d="m18 2 4 4L8 20l-5 1 1-5z"/><path d="m15 5 4 4"/>','hand':'<path d="M8 13V5a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v9c0 5-3 8-8 8h-1c-3 0-5-2-7-5l-2-3a2 2 0 0 1 3-2z"/>',
-  'more-horizontal':'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>','plus':'<path d="M12 5v14M5 12h14"/>',
-  'volume-2':'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>','volume-x':'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/>',
-  'mic':'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/>','headphones':'<path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="2" y="13" width="5" height="8" rx="2"/><rect x="17" y="13" width="5" height="8" rx="2"/>',
-  'camera':'<path d="M14 5h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/><circle cx="12" cy="14" r="3"/>','monitor-up':'<rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5m0-14v6m-3-3 3-3 3 3"/>',
-  'phone':'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.9L7.7 9.7a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.9-.6l2.8.5a2 2 0 0 1 1.7 2.6z"/>','search':'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>','pin':'<path d="m16 3 5 5-4 1-4 4 1 5-2 2-3-6-5-5 2-2 5 1 4-4z"/>','palette':'<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.7-3c-.5-.8 0-2 1-2H18a3 3 0 0 0 3-3 10 10 0 0 0-9-10z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.5" r="1"/><circle cx="16" cy="8" r="1"/>','users':'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
-  'reply':'<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>','trash-2':'<path d="M3 6h18m-2 0-1 14H6L5 6m4 0V4h6v2m-5 4v6m4-6v6"/>','thumb-up':'<path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm0 0 5-8a3 3 0 0 1 2 3l-1 5h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/>','heart':'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>','smile':'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>','annoyed':'<circle cx="12" cy="12" r="10"/><path d="M8 15h8M9 9l2 1m4-1-2 1"/>','frown':'<circle cx="12" cy="12" r="10"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01"/>','flame':'<path d="M8.5 14.5A4.5 4.5 0 0 0 13 19a5 5 0 0 0 5-5c0-3-2-5-4-8 0 3-2 4-2 4-1-3-3-5-3-5s-5 6-5 10a8 8 0 0 0 16 0"/>'
+  'message-circle':'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/>',
+  'plus':'<path d="M12 5v14M5 12h14"/>','settings':'<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/>',
+  'pencil':'<path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15l-.8 5Z"/>','more-horizontal':'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>','hand':'<path d="M8 12V5a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v9-6a2 2 0 0 1 4 0v9a7 7 0 0 1-7 7h-1a7 7 0 0 1-5-2l-3-3a2 2 0 0 1 3-3l2 2"/>',
+  'volume-2':'<path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>','lock':'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>','phone':'<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 2.7a2 2 0 0 1-.6 1.9L8.1 11a16 16 0 0 0 4.9 4.9l1.7-1.9a2 2 0 0 1 1.9-.6l2.7.5a2 2 0 0 1 1.7 2Z"/>','search':'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>','pin':'<path d="m16 3 5 5-4 1-4 4-1 5-2-2-4 4-1-1 4-4-2-2 5-1 4-4 1-5Z"/>','palette':'<path d="M12 22a10 10 0 1 1 10-10c0 2-1 3-3 3h-2a2 2 0 0 0-2 2c0 1 1 2 1 3 0 1-1 2-4 2Z"/><path d="M7.5 10h.01M10 6.5h.01M14 6.5h.01M17 10h.01"/>','users':'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/>','smile':'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>','reply':'<path d="m9 17-5-5 5-5M4 12h10a6 6 0 0 1 6 6v1"/>','trash-2':'<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>','paperclip':'<path d="m21 11.5-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.5-8.5"/>','mic-off':'<path d="m3 3 18 18M9 9v3a3 3 0 0 0 5.1 2.1M15 9V5a3 3 0 0 0-5.8-1M5 10v2a7 7 0 0 0 12 5M12 19v3m-4 0h8"/>','headphones':'<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v7H5a2 2 0 0 1-2-2v-5Zm18 0h-4v7h2a2 2 0 0 0 2-2v-5Z"/>' ,'mic':'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/>','camera':'<path d="M14 5h-4l-2 3H4a2 2 0 0 0-2 2v9h20v-9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3"/>','monitor':'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>','menu':'<path d="M4 6h16M4 12h16M4 18h16"/>','thumbs-up':'<path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3Zm0 0 5-8a3 3 0 0 1 2 3l-1 5h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/>','heart':'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>','laugh':'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9h.01M15 9h.01"/>','surprise':'<circle cx="12" cy="12" r="10"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><ellipse cx="12" cy="15" rx="2" ry="3"/>','frown':'<circle cx="12" cy="12" r="10"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01"/>','flame':'<path d="M8 14c0-3 3-4 3-8 4 3 6 6 5 10a4 4 0 0 1-8 0c0-1 .3-1.5 0-2Z"/><path d="M12 22a7 7 0 0 0 7-7c0-2-1-4-3-6"/>'
 };
-const btn = (text, onclick, className = '', title = '') => {
-  const b = el('button', { type: 'button', onclick, className, title, 'aria-label': title || String(text) });
-  const name = ICONS[text];
-  if (name && PATHS[name]) b.innerHTML = `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
-  else b.textContent = text;
-  return b;
-};
+function iconNode(name){const svg=el('span',{className:'icon',innerHTML:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]||''}</svg>`});return svg;}
+const btn = (text, onclick, className = '', title = '') => { const b=el('button',{type:'button',onclick,className,title}); const raw=String(text??''); const glyph=Object.keys(ICONS).sort((a,b)=>b.length-a.length).find(k=>raw.startsWith(k)); if(glyph){b.append(iconNode(ICONS[glyph]));const rest=raw.slice(glyph.length).trim();if(rest)b.append(document.createTextNode(' '+rest));}else b.textContent=raw;return b; };
 
 let token = store.get('token'), S = null, conn = null, ice = [], events = null;
 let guildId = store.get('guild') || null, channelId = store.get('channel') || null;
@@ -448,6 +198,10 @@ function toast(text, action, label) {
 // ---------- Giriş ----------
 function showAuth() {
   $('auth').hidden = false;
+  const remembered = store.get('lastName');
+  $('authGreeting').textContent = remembered ? `Tekrar hoş geldin, ${remembered}` : '';
+  $('authTitle').textContent = registering ? 'Tekrar aramıza katıl' : 'Muhabbet’e hoş geldin';
+  $('authButton').textContent = registering ? 'Hesap oluştur' : 'Muhabbete katıl';
   $('app').hidden = true;
   if (new URLSearchParams(location.search).get('davet')) $('authText').textContent = 'Bir sunucuya davet edildin. Giriş yap ya da kayıt ol.';
 }
@@ -456,6 +210,8 @@ $('authSwitch').onclick = () => {
   $('displayName').hidden = !registering;
   $('authButton').textContent = registering ? 'Kayıt ol' : 'Giriş yap';
   $('authSwitch').textContent = registering ? 'Zaten hesabın var mı? Giriş yap' : 'Hesabın yok mu? Kayıt ol';
+  $('authTitle').textContent = registering ? 'Aramıza katıl' : 'Muhabbet’e hoş geldin';
+  $('authButton').textContent = registering ? 'Hesap oluştur' : 'Muhabbete katıl';
   $('authError').textContent = '';
 };
 $('authForm').onsubmit = async (e) => {
@@ -540,9 +296,12 @@ async function start() {
 let joinedInvite = false;
 async function onSync(data) {
   const first = !S;
+  const previousUsers = S ? new Set(Object.keys(S.users || {})) : null;
   S = data;
+  store.set('lastName', S.me.name);
   $('auth').hidden = true;
   $('app').hidden = false;
+  if (previousUsers) { const newcomers = Object.keys(S.users || {}).filter((id) => !previousUsers.has(id) && id !== S.me.id); if (newcomers.length) { const newcomer = userOf(newcomers[0]); toast(`${newcomer.name} aramıza katıldı. Hoş geldin!`); } }
   if (first) for (const [cid, time] of Object.entries(S.last)) read[cid] ??= time;
   const invite = new URLSearchParams(location.search).get('davet');
   if (invite && !joinedInvite) {
@@ -642,7 +401,9 @@ function renderRail() {
 
 function renderSide() {
   const me = S.me;
-  $('mebar').replaceChildren(avatar(me, false, true), el('div', { className: 'grow' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn(voice.muted ? '🔇' : '🎤', () => voice.channel ? toggleMute() : toast('Mikrofonu kullanmak için önce bir ses kanalına katıl.'), voice.muted ? 'off' : 'ghost', 'Mikrofon'), btn(voice.deaf ? '🔇' : '🎧', () => { if (!voice.channel) return toast('Kulaklığı kullanmak için önce bir ses kanalına katıl.'); voice.deaf = !voice.deaf; applyAudio(); sendVoice(); renderSide(); renderVoiceBar(); }, voice.deaf ? 'off' : 'ghost', 'Kulaklık'), btn('⚙️', settings, 'ghost', 'Ayarlar'));
+  $('mebar').replaceChildren(avatar(me, false, true), el('div', { className: 'grow profile-trigger', title: 'Kullanıcı menüsü' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn('⚙️', settings, 'ghost', 'Kullanıcı ayarları'));
+  $('mebar').onclick = (e) => { if (!e.target.closest('button')) profileMenu(); };
+  $('mebar').title = 'Kullanıcı menüsünü aç';
   const g = guild();
   if (!g) {
     $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: 'Özel mesajlar' }), btn('✏️', newDm, 'ghost', 'Yeni mesaj'));
@@ -655,26 +416,41 @@ function renderSide() {
   }
   const manage = may(g, 'channels');
   $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: g.name }), btn('👋', () => invite(g), 'ghost', 'Davet et'), btn('⋯', () => guildSettings(g), 'ghost', 'Sunucu ayarları'));
-  const section = (type, title) => [
-    el('h3', {}, el('span', { textContent: title }), manage && btn('＋', () => addChannel(g, type), 'ghost', 'Kanal ekle')),
-    ...g.channels.filter((c) => c.type === type).flatMap((c) => {
-      const inCall = type === 'voice' ? S.voice.filter((v) => v.channel === c.id) : [];
-      const row = el('div', { className: `item${c.id === channelId || c.id === voice.channel ? ' on' : ''}${type === 'text' && unread(c.id) ? ' unread' : ''}` },
-        el('span', { textContent: type === 'text' ? '#' : '🔊' }), el('span', { className: 'grow', textContent: c.name }),
-        (c.roles.length > 0 || c.locked) && el('span', { textContent: '🔒' }),
-        manage && btn('⚙', (e) => { e.stopPropagation(); channelSettings(g, c); }, 'ghost', 'Kanal ayarları'));
-      row.onclick = () => { if (type === 'voice') joinVoice(c.id); else openChannel(g.id, c.id); mobileMenu(); };
-      return [row, ...inCall.map((v) => {
-        const u = userOf(v.user);
-        const line = el('div', { className: 'item sub' }, avatar(u, true), el('span', { className: 'grow', textContent: u.name }),
-          el('span', { textContent: (v.muted ? '🔇' : '') + (v.deaf ? '🙉' : '') + (v.cam ? '📷' : '') + (v.screen ? '🖥️' : '') }));
-        line.dataset.conn = v.conn;
-        line.onclick = () => volumeDialog(u);
-        return line;
-      })];
-    }),
-  ];
-  $('list').replaceChildren(...section('text', 'YAZI KANALLARI'), ...section('voice', 'SES KANALLARI'));
+  const channels = g.channels || [];
+  const categories = g.categories || [];
+  const renderChannel = (c) => {
+    const isVoice = c.type === 'voice';
+    const inCall = isVoice ? S.voice.filter((v) => v.channel === c.id) : [];
+    const glyph = c.type === 'rules' ? '▤' : c.type === 'announcement' ? '◉' : isVoice ? '◖' : '#';
+    const row = el('div', { className: `item channel-item${c.id === channelId || c.id === voice.channel ? ' on' : ''}${!isVoice && unread(c.id) ? ' unread' : ''}` },
+      el('span', { className: 'channel-glyph', textContent: glyph }), el('span', { className: 'grow', textContent: c.name }),
+      (c.roles?.length > 0 || c.locked) && el('span', { className: 'channel-lock', textContent: '⌑' }),
+      manage && btn('⚙', (e) => { e.stopPropagation(); channelSettings(g, c); }, 'ghost channel-config', 'Kanal ayarları'));
+    row.onclick = () => { if (isVoice) joinVoice(c.id); else openChannel(g.id, c.id); mobileMenu(); };
+    return [row, ...inCall.map((v) => {
+      const u = userOf(v.user);
+      const line = el('div', { className: 'item sub' }, avatar(u, true), el('span', { className: 'grow', textContent: u.name }),
+        el('span', { textContent: (v.muted ? '🔇' : '') + (v.deaf ? '🙉' : '') + (v.cam ? '📷' : '') + (v.screen ? '🖥️' : '') }));
+      line.dataset.conn = v.conn; line.onclick = () => volumeDialog(u); return line;
+    })];
+  };
+  const categoryBlock = (cat, type) => {
+    const list = channels.filter((c) => (c.categoryId || '') === (cat?.id || '') && (type === 'voice' ? c.type === 'voice' : c.type !== 'voice'));
+    if (!list.length && !manage) return [];
+    const heading = el('h3', { className: 'category-heading' }, el('span', { textContent: cat?.name || (type === 'voice' ? 'SES KANALLARI' : 'METİN KANALLARI') }));
+    if (manage) { heading.append(btn('＋', () => addChannel(g, type, cat?.id || ''), 'ghost', 'Bu kategoriye kanal ekle')); if (cat) heading.append(btn('⋯', () => categorySettings(g, cat), 'ghost category-more', 'Kategori ayarları')); }
+    return [heading, ...list.flatMap(renderChannel)];
+  };
+  const textCats = categories.filter((c) => c.type !== 'voice');
+  const voiceCats = categories.filter((c) => c.type === 'voice');
+  const blocks = [
+    ...(textCats.length ? textCats.flatMap((c) => categoryBlock(c, 'text')) : categoryBlock(null, 'text')),
+    ...(textCats.length && channels.some(c => c.type !== 'voice' && !c.categoryId) ? categoryBlock(null, 'text') : []),
+    ...(voiceCats.length ? voiceCats.flatMap((c) => categoryBlock(c, 'voice')) : categoryBlock(null, 'voice')),
+    ...(voiceCats.length && channels.some(c => c.type === 'voice' && !c.categoryId) ? categoryBlock(null, 'voice') : []),
+    manage && btn('＋ Kategori oluştur', () => addCategory(g), 'category-create')
+  ].filter(Boolean);
+  $('list').replaceChildren(...blocks);
 }
 
 function renderHead() {
@@ -697,7 +473,7 @@ function renderMessages() {
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   if (!channelId) {
     box.replaceChildren(el('div', { style: 'text-align:center;padding:40px 20px;color:var(--muted)' },
-      el('div', { className: 'empty-welcome' }, el('div', { className: 'empty-mark', textContent: 'M' }), el('div', { className: 'empty-kicker', textContent: 'MUHABBETE HOŞ GELDİN' }), el('h2', { textContent: `Tekrar hoş geldin, ${S.me.name}` }), el('p', { textContent: 'Sohbetine kaldığın yerden devam et veya yeni bir topluluk başlat.' })),
+      el('h2', { textContent: `Merhaba ${S.me.name} 👋` }), el('p', { textContent: 'Bir sunucu oluştur, davet linkiyle katıl ya da arkadaşının kullanıcı adıyla mesaj at.' }),
       btn('Sunucu oluştur / katıl', addGuild, 'main'), ' ', btn('Özel mesaj', newDm)));
     return;
   }
@@ -938,9 +714,31 @@ function addGuild() {
     goGuild(d.guild);
   });
 }
-function addChannel(g, type) {
-  const name = el('input', { placeholder: 'Kanal adı', maxLength: 24, required: true });
-  modal(type === 'text' ? 'Yazı kanalı ekle' : 'Ses kanalı ekle', [name], 'Ekle', () => api('channelAdd', { guild: g.id, type, name: name.value }));
+function addChannel(g, defaultType = 'text', defaultCategory = '') {
+  const name = el('input', { placeholder: 'kanal-adi', maxLength: 24, required: true });
+  const type = el('select', {}, ...[['text','Metin kanalı'],['rules','Kurallar kanalı'],['announcement','Duyuru kanalı'],['voice','Ses kanalı']].map(([v,t]) => el('option',{value:v,textContent:t})));
+  type.value = defaultType;
+  const category = el('select');
+  const fillCategories = (preferred = '') => {
+    const groupType = type.value === 'voice' ? 'voice' : 'text';
+    category.replaceChildren(...[{id:'',name:'Kategorisiz'},...(g.categories || []).filter(c => c.type === groupType).map(c => ({id:c.id,name:c.name}))].map(c => el('option',{value:c.id,textContent:c.name})));
+    category.value = preferred && [...category.options].some(o => o.value === preferred) ? preferred : '';
+  };
+  fillCategories(defaultCategory);
+  const preview = el('div',{className:'channel-type-note',textContent:'Metin kanalı: herkes yazabilir ve dosya paylaşabilir.'});
+  const notes = {text:'Metin kanalı: sohbet, bağlantı ve dosya paylaşımı.',rules:'Kurallar: salt okunur kanal; yalnız yetkililer mesaj gönderebilir.',announcement:'Duyuru: önemli haberler ve topluluk güncellemeleri.',voice:'Ses kanalı: sesli görüşme, kamera ve ekran paylaşımı.'};
+  type.onchange = () => { preview.textContent = notes[type.value]; fillCategories(); };
+  modal('Kanal oluştur', [field('Kanal adı', name), field('Kanal türü', type), field('Kategori', category), preview], 'Kanal oluştur', () => api('channelAdd', { guild:g.id, type:type.value, name:name.value, category:category.value }));
+}
+function addCategory(g) {
+  const name = el('input',{placeholder:'Örn. TOPLULUK, OYUNLAR, EKİP',maxLength:30,required:true});
+  const type = el('select',{},el('option',{value:'text',textContent:'Metin kanalları'}),el('option',{value:'voice',textContent:'Ses kanalları'}));
+  modal('Kategori oluştur',[field('Kategori adı',name),field('Kategori türü',type)],'Oluştur',()=>api('categoryAdd',{guild:g.id,name:name.value,type:type.value}));
+}
+function categorySettings(g, cat) {
+  if (!cat) return addCategory(g);
+  const name = el('input',{value:cat.name,maxLength:30,required:true});
+  modal('Kategori ayarları',[field('Kategori adı',name),el('p',{className:'channel-type-note',textContent:'Kategoriyi silersen içindeki kanallar silinmez; kategorisiz kalırlar.'}),btn('Kategoriyi sil',()=>{if(confirm(`“${cat.name}” kategorisi silinsin mi?`)){run('categoryDelete',{guild:g.id,category:cat.id});$('dialog').close();}},'bad')],'Kaydet',()=>api('categoryEdit',{guild:g.id,category:cat.id,name:name.value}));
 }
 function invite(g) {
   const link = el('input', { value: `${location.origin}/?davet=${g.invite}`, readOnly: true });
@@ -949,28 +747,51 @@ function invite(g) {
 function channelSettings(g, c) {
   const name = el('input', { value: c.name, maxLength: 24 });
   const roles = g.roles.map((r) => ({ id: r.id, ...check(r.name, c.roles.includes(r.id)) }));
-  const locked = check('Sadece yetkililer yazabilsin (duyuru kanalı)', c.locked);
-  modal('Kanal ayarları', [field('Kanal adı', name),
+  const locked = check('Yalnız yetkililer mesaj gönderebilsin', c.locked || c.type === 'rules');
+  const category = el('select', {}, ...[{id:'',name:'Kategorisiz'},...(g.categories || []).map((x) => ({id:x.id,name:x.name}))].map((x) => el('option',{value:x.id,textContent:x.name}))); category.value = c.categoryId || '';
+  modal('Kanal ayarları', [field('Kanal adı', name), field('Kategori', category),
     el('div', { textContent: roles.length ? 'Özel kanal: yalnız seçili roller görür (hiçbiri seçili değilse herkes)' : 'Özel kanal yapmak için önce rol oluştur' }),
     ...roles.map((r) => r.row), c.type === 'text' && locked.row,
     btn('Kanalı sil', () => { if (confirm(`"${c.name}" silinsin mi?`)) { run('channelDelete', { guild: g.id, channel: c.id }); $('dialog').close(); } }, 'bad')].filter(Boolean),
-  'Kaydet', () => api('channelEdit', { guild: g.id, channel: c.id, name: name.value, locked: locked.box.checked, roles: roles.filter((r) => r.box.checked).map((r) => r.id) }));
+  'Kaydet', () => api('channelEdit', { guild: g.id, channel: c.id, name: name.value, category: category.value, locked: locked.box.checked, roles: roles.filter((r) => r.box.checked).map((r) => r.id) }));
 }
+function channelsDialog(g) {
+  const rows = [];
+  for (const cat of (g.categories || [])) {
+    rows.push(el('div',{className:'manager-category'},el('b',{textContent:cat.name}),btn('Düzenle',()=>{ $('dialog').close(); categorySettings(g,cat); },'ghost')));
+    for (const c of g.channels.filter(x=>x.categoryId===cat.id)) rows.push(el('div',{className:'manager-channel'},el('span',{textContent:(c.type==='voice'?'◖':c.type==='rules'?'▤':'#')+'  '+c.name}),btn('Düzenle',()=>{ $('dialog').close(); channelSettings(g,c); },'ghost')));
+  }
+  const loose = g.channels.filter(c=>!c.categoryId);
+  if (loose.length) { rows.push(el('div',{className:'manager-category'},el('b',{textContent:'KATEGORİSİZ'}))); for(const c of loose) rows.push(el('div',{className:'manager-channel'},el('span',{textContent:c.name}),btn('Düzenle',()=>{ $('dialog').close(); channelSettings(g,c); },'ghost'))); }
+  rows.push(btn('＋ Kategori oluştur',()=>{ $('dialog').close(); addCategory(g); },'main'),btn('＋ Kanal oluştur',()=>{ $('dialog').close(); addChannel(g); },'ghost'));
+  modal('Kanallar ve kategoriler',rows);
+}
+function membersDialog(g) {
+  const rows = g.members.map(id=>{ const u=userOf(id); return el('div',{className:'manager-member',onclick:()=>{ $('dialog').close(); profileCard(u); }},avatar(u,true,true),el('span',{className:'grow',textContent:u.name+'  @'+u.username}),el('small',{textContent:id===g.owner?'SUNUCU SAHİBİ':rolesOf(g,id).map(r=>r.name).join(', ')})); });
+  modal('Sunucu üyeleri',rows);
+}
+
 function guildSettings(g) {
   const owner = g.owner === S.me.id, close = () => $('dialog').close();
   const name = el('input', { value: g.name, maxLength: 40 });
+  const description = el('textarea', { value: g.description || '', maxLength: 180, rows: 3, placeholder: 'Topluluğunu kısaca tanıt...' });
   let icon;
   const manage = may(g, 'manage');
   modal('Sunucu ayarları', [
+    manage && el('div',{className:'settings-section-title',textContent:'GENEL BAKIŞ'}),
     manage && field('Sunucu adı', name),
+    manage && field('Sunucu açıklaması', description),
+    manage && el('div',{className:'server-stats'},el('span',{textContent:`${g.members.length} üye`}),el('span',{textContent:`${g.channels.length} kanal`}),el('span',{textContent:`${g.roles.length} rol`})),
     manage && btn('Sunucu simgesi seç', async () => { icon = await pickImage(128, true); toast('Simge seçildi, Kaydet’e bas'); }),
     manage && btn('Davet linkini yenile (eskisi çalışmaz)', () => { run('guildEdit', { guild: g.id, newInvite: true }); close(); }),
-    owner && btn('🎭 Roller', () => rolesDialog(g)),
+    manage && btn('▤ Kanallar ve kategoriler', () => channelsDialog(g)),
+    manage && btn('👥 Üyeleri yönet', () => membersDialog(g)),
+    owner && btn('🎭 Roller ve izinler', () => rolesDialog(g)),
     manage && btn('🤖 Botlar ve komutlar', () => botsDialog(g)),
     ...g.bans.map((id) => btn('Yasağı kaldır: ' + userOf(id).name, () => { run('unban', { guild: g.id, user: id }); close(); })),
     owner ? btn('Sunucuyu sil', () => { if (confirm(`"${g.name}" tamamen silinsin mi?`)) { run('guildDelete', { guild: g.id }); close(); } }, 'bad')
       : btn('Sunucudan ayrıl', () => { run('guildLeave', { guild: g.id }); close(); }, 'bad'),
-  ].filter(Boolean), manage && 'Kaydet', manage ? () => api('guildEdit', { guild: g.id, name: name.value, icon }) : null);
+  ].filter(Boolean), manage && 'Kaydet', manage ? () => api('guildEdit', { guild: g.id, name: name.value, description: description.value, icon }) : null);
 }
 function rolesDialog(g) {
   modal('Roller', [...g.roles.map((r) => btn('● ' + r.name, () => roleDialog(g, r))), btn('＋ Yeni rol', () => roleDialog(g), 'main'),
@@ -1036,6 +857,23 @@ function profileCard(u) {
     mod && btn('Sunucudan at', () => act(false), 'bad'), mod && btn('Yasakla', () => act(true), 'bad')].filter(Boolean),
   roles.length ? 'Rolleri kaydet' : null, roles.length ? () => api('roleAssign', { guild: g.id, user: u.id, roles: roles.filter((r) => r.box.checked).map((r) => r.id) }) : null);
 }
+function profileMenu() {
+  const panel = $('profileMenu');
+  if (!panel.hidden) { panel.hidden = true; return; }
+  const me = S.me;
+  const status = el('select', {}, ...[['online','🟢 Çevrimiçi'],['idle','🌙 Boşta'],['dnd','⛔ Rahatsız etmeyin'],['invisible','⚫ Görünmez']].map(([v,t]) => el('option',{value:v,textContent:t})));
+  status.value = me.status;
+  const top = el('div',{className:'quick-profile'},avatar(me,false,true),el('div',{},el('b',{textContent:me.name}),el('small',{textContent:'@'+me.username}),el('p',{textContent:me.about || 'Hakkında bir şey yazmadın.'})));
+  const voiceActions = el('div',{className:'quick-voice'},btn('🎤',()=>{if(voice.channel){voice.muted=!voice.muted;sendVoice();renderVoiceBar();}else toast('Mikrofon kontrolleri ses kanalına katıldığında kullanılabilir.');},'ghost','Mikrofonu aç/kapat'),btn('🎧',()=>{if(voice.channel){voice.deaf=!voice.deaf;voice.muted=voice.deaf||voice.muted;sendVoice();renderVoiceBar();}else toast('Kulaklık kontrolleri ses kanalına katıldığında kullanılabilir.');},'ghost','Sesi aç/kapat'));
+  panel.replaceChildren(top,field('Durumunu ayarla',status),voiceActions,
+    btn('Profil ve kullanıcı ayarları',()=>{panel.hidden=true;settings();},'quick-menu-item'),
+    btn('Çıkış yap',()=>{panel.hidden=true;run('logout').then(logoutLocal);},'quick-menu-item quick-logout'));
+  panel.hidden = false;
+  status.onchange = () => api('profile',{status:status.value}).then(()=>toast('Durumun güncellendi'),e=>toast(e.message));
+}
+document.addEventListener('click',(e)=>{if(!e.target.closest('#mebar')&&!e.target.closest('#profileMenu')) $('profileMenu')?.setAttribute('hidden','');});
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&$('profileMenu')) $('profileMenu').hidden=true;});
+
 async function settings() {
   const me = S.me;
   const select = (value, options) => { const s = el('select', {}, ...options.map(([v, t]) => el('option', { value: v, textContent: t }))); s.value = value; return s; };
