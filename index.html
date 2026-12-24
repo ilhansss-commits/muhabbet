@@ -211,6 +211,19 @@ dialog h2,dialog h3{color:#f3f2ff;letter-spacing:-.03em}
 .social-wrap{width:min(760px,100%);margin:0 auto}.social-hero{padding:24px 26px 22px;border:1px solid #ffffff12;border-radius:22px;background:radial-gradient(ellipse at 88% 10%,#7968ff25,transparent 42%),linear-gradient(135deg,#151522,#0b0c12 72%);box-shadow:0 18px 55px #0005;position:relative;overflow:hidden;margin-bottom:18px}.social-hero:after{content:'✦';position:absolute;right:35px;top:12px;font-size:100px;color:#a99cff10;animation:starFloat 7s ease-in-out infinite}.social-eyebrow{font-size:10px;letter-spacing:.22em;color:#a69bff;font-weight:850}.social-hero h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.055em;margin:12px 0 6px;color:#f6f4ff}.social-hero p{margin:0;color:#9295a8;font-size:13px}.social-tabs{display:flex;align-items:center;gap:8px;margin:16px 0;padding:6px;border:1px solid #ffffff10;border-radius:14px;background:#0b0c12}.social-tabs button{padding:9px 14px;color:#9296a8;background:transparent;box-shadow:none}.social-tabs button.active{color:#fff;background:linear-gradient(110deg,#6658e9aa,#4b5fae66);border-color:#9789ff55}.social-counts{margin-left:auto;color:#777d91;font-size:11px;padding-right:9px}.social-composer,.post-card{border:1px solid #ffffff12;border-radius:18px;background:linear-gradient(145deg,#12141c,#0c0d12);box-shadow:0 14px 40px #0004}.social-composer{display:flex;gap:13px;padding:17px;margin-bottom:16px}.social-compose-main{flex:1;min-width:0}.social-compose-main textarea{width:100%;min-height:76px;resize:vertical;background:#090a0f;border-color:#ffffff0d;padding:13px;font-size:14px}.social-compose-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.social-hint{font-size:11px;color:#777d91}.social-actions{display:flex;align-items:center;gap:7px}.social-actions button{padding:8px 13px;font-size:12px}.social-image-ready{font-size:11px;color:#8cdbb8}.post-card{padding:17px;margin-bottom:15px;animation:postRise .42s ease both;transition:border-color .2s,transform .25s,box-shadow .25s}.post-card:hover{border-color:#8c7cff35;transform:translateY(-2px);box-shadow:0 20px 50px #0006,0 0 24px #7968ff0a}@keyframes postRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.post-top{display:flex;align-items:center;gap:11px}.post-author{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.post-author b{font-size:13px;color:#f0eff8}.post-author small{font-size:10px;color:#777d90}.follow-button{font-size:11px;padding:7px 10px;border:1px solid #7968ff44;background:#7968ff14;color:#c4bdff}.post-copy{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px 2px 8px;font-size:14px;line-height:1.7;color:#e1e2eb}.post-image{display:block;width:100%;max-height:520px;object-fit:contain;border-radius:13px;margin-top:12px;background:#050507;cursor:zoom-in;border:1px solid #ffffff10}.post-actions{display:flex;align-items:center;gap:15px;padding:9px 0;border-top:1px solid #ffffff0b;border-bottom:1px solid #ffffff0b;color:#777d91;font-size:11px}.post-actions button{padding:6px 9px;background:transparent;box-shadow:none;color:#a9adbd}.post-actions button.liked{color:#ff7295;background:#ff729512}.post-comments{display:flex;flex-direction:column;gap:8px;padding:10px 0}.post-comment{display:flex;gap:8px;font-size:11px;color:#aeb2c1}.post-comment b{color:#e4e3ed;white-space:nowrap}.post-comment-row{display:flex;gap:7px}.post-comment-input{flex:1;min-width:0;padding:9px 12px;font-size:11px;background:#090a0f}.post-comment-row button{font-size:11px;padding:8px 12px}.social-empty{text-align:center;padding:45px 20px;border:1px dashed #ffffff1b;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#7968ff13,transparent 65%)}.social-empty .empty-star{font-size:35px;color:#a89bff;text-shadow:0 0 25px #7968ff99}.social-empty h2{font-size:19px;margin:12px 0 6px}.social-empty p{font-size:12px;color:#888da0;margin:0 0 18px}.social-empty button{padding:10px 16px}.social-explore-note{text-align:center;color:#666d80;font-size:10px;letter-spacing:.08em;padding:12px}.notification-row{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #ffffff0b;font-size:12px}.social-loading{color:#888da0;text-align:center;padding:50px}
 @keyframes starFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(9px) rotate(8deg)}}
 @media(max-width:650px){#feedView{padding:14px 10px 40px}.social-hero{padding:20px 18px}.social-composer{padding:12px;gap:9px}.social-counts{display:none}.social-tabs button{flex:1;padding:9px 5px}.post-card{padding:13px}.social-compose-bottom{align-items:flex-start;flex-direction:column}.social-actions{width:100%;justify-content:flex-end}}
+
+  /* Discord tarzı rol başlıklı üye listesi */
+  #members .member-role-heading{display:flex;align-items:center;gap:8px;margin:18px 7px 5px;padding:0 2px;color:var(--member-role-color,#aeb3bc);min-height:18px}
+  #members .member-role-heading:first-of-type{margin-top:5px}
+  #members .member-role-name{font-size:10px;font-weight:850;letter-spacing:.11em;text-transform:uppercase;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #members .member-role-count{font-size:10px;font-weight:700;color:var(--muted);margin-left:auto}
+  #members .member-default-heading{--member-role-color:var(--muted);color:var(--muted)}
+  #members .member-row{min-height:43px;margin:1px 0;padding:5px 7px;gap:10px}
+  #members .member-row:hover{background:#ffffff0a}
+  #members .member-copy{gap:0}
+  #members .member-name{font-size:13px;font-weight:650;line-height:1.35;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #members .member-level{font-size:10px;line-height:1.25;color:var(--muted)}
+  #members .member-crown{font-size:12px;flex:none}
 </style>
 </head>
 <body>
@@ -746,14 +759,56 @@ function renderMembers() {
   const dm = !g && S.dms.find((d) => d.id === channelId);
   const ids = g ? g.members : dm ? dm.users : [];
   const users = ids.map(userOf).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
-  const group = (title, list) => (list.length ? [el('h3', { textContent: `${title} — ${list.length}` }), ...list.map((u) => {
-    const roles = roleBadges(g, u.id);
+
+  const memberRow = (u) => {
+    const level = g ? memberLevel(g, u.id) : null;
     const copy = el('span', { className: 'member-copy' },
-      el('span', { className: 'grow', textContent: u.name, style: rolesOf(g, u.id)[0] ? 'color:' + rolesOf(g, u.id)[0].color : '' }),
-      el('span', { className: 'member-meta' }, statusMark(u.status), ...roles, g && el('span', { textContent: `Seviye ${memberLevel(g,u.id)}` })));
-    return el('div', { className: 'item', onclick: () => profileCard(u) }, avatar(u, false, true), copy, g?.owner === u.id && el('span', { textContent: '👑', title:'Sunucu sahibi' }));
-  })] : []);
-  $('members').replaceChildren(btn('← Geri', () => mobileMenu('people'), 'mobile'), ...group('ÇEVRİMİÇİ', users.filter((u) => u.status !== 'offline')), ...group('ÇEVRİMDIŞI', users.filter((u) => u.status === 'offline')));
+      el('span', { className: 'member-name', textContent: u.name }),
+      g && el('span', { className: 'member-level', textContent: `Seviye ${level}` }));
+    return el('div', { className: 'item member-row', onclick: () => profileCard(u) },
+      avatar(u, false, true), copy,
+      g?.owner === u.id && el('span', { className: 'member-crown', textContent: '👑', title: 'Sunucu sahibi' }));
+  };
+
+  const roleSections = (list, offline = false) => {
+    if (!list.length) return [];
+    if (!g) return [el('h3', { textContent: `${offline ? 'ÇEVRİMDIŞI' : 'ÇEVRİMİÇİ'} — ${list.length}` }), ...list.map(memberRow)];
+
+    // Discord benzeri görünüm: her üye, atanmış rollerinden sunucu rol
+    // listesindeki ilk (en üst öncelikli) rolün başlığı altında gösterilir.
+    const buckets = new Map();
+    const noRole = [];
+    for (const u of list) {
+      const role = rolesOf(g, u.id)[0];
+      if (!role) { noRole.push(u); continue; }
+      if (!buckets.has(role.id)) buckets.set(role.id, { role, users: [] });
+      buckets.get(role.id).users.push(u);
+    }
+    const out = [];
+    for (const role of g.roles) {
+      const bucket = buckets.get(role.id);
+      if (!bucket?.users.length) continue;
+      out.push(el('div', { className: 'member-role-heading', style: `--member-role-color:${role.color || '#aeb3bc'}` },
+        el('span', { className: 'member-role-name', textContent: role.name }),
+        el('span', { className: 'member-role-count', textContent: String(bucket.users.length) })));
+      out.push(...bucket.users.map(memberRow));
+    }
+    if (noRole.length) {
+      out.push(el('div', { className: 'member-role-heading member-default-heading' },
+        el('span', { className: 'member-role-name', textContent: offline ? 'ÇEVRİMDIŞI ÜYELER' : 'ÇEVRİMİÇİ ÜYELER' }),
+        el('span', { className: 'member-role-count', textContent: String(noRole.length) })));
+      out.push(...noRole.map(memberRow));
+    }
+    return out;
+  };
+
+  const online = users.filter((u) => !['offline', 'invisible'].includes(u.status));
+  const offline = users.filter((u) => ['offline', 'invisible'].includes(u.status));
+  $('members').replaceChildren(
+    btn('← Geri', () => mobileMenu('people'), 'mobile'),
+    ...roleSections(online, false),
+    ...roleSections(offline, true)
+  );
 }
 
 // ---------- Mesaj gönderme ----------
