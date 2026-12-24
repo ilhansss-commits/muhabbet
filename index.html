@@ -35,7 +35,7 @@
   #voicebar{padding:10px;border-top:1px solid var(--line)}#voicebar .row{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}#voicebar button{flex:1}#mebar{display:flex;gap:9px;align-items:center;padding:11px 10px;background:#232428;border-top:1px solid #ffffff08;min-height:66px}#mebar .avatar{width:36px;height:36px}#mebar small{color:var(--muted)}
   #main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}#mainHead{height:58px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}#stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:12px;background:var(--rail);max-height:55%;overflow:auto;flex:none}#stage:empty{display:none}figure{margin:0;background:#000;border-radius:12px;overflow:hidden;position:relative}figure video{display:block;width:100%;height:100%;max-height:50vh;object-fit:contain;cursor:pointer}figcaption{position:absolute;left:10px;bottom:10px;background:#000b;color:#fff;padding:3px 9px;border-radius:7px;font-size:12px}
   #messages{flex:1;overflow-y:auto;padding:18px 0;min-height:0;scrollbar-width:thin;scrollbar-color:#202127 transparent}.msg{display:flex;gap:14px;padding:7px 22px;position:relative;transition:background .14s}.msg:hover{background:#25262b55}.msg .avatar{width:40px;height:40px}.body{min-width:0;flex:1;overflow-wrap:anywhere;white-space:pre-wrap;padding-top:1px}.body>b{font-weight:750;font-size:14px}.body small{color:#858b95;margin-left:9px;font-size:11px;font-weight:500}.body img{display:block;max-width:min(420px,100%);max-height:320px;border-radius:10px;margin-top:7px;cursor:pointer}.body a{color:#00a8fc}.quote{color:var(--muted);font-size:13px;border-left:3px solid var(--muted);padding-left:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:5px}.tools{position:absolute;right:18px;top:-12px;background:var(--side);border:1px solid var(--line);border-radius:10px;display:none;z-index:2;box-shadow:var(--shadow);padding:3px}.msg:hover .tools,.msg.open .tools{display:flex}.tools button{background:none;padding:5px 7px}.react{padding:2px 9px;margin:5px 4px 0 0;font-size:12px;border:1px solid var(--line);background:#25262b;border-radius:20px}.react.mine{border-color:var(--accent);background:#5865f222}
-  #composer{padding:0 22px 22px}#composer .bar{display:flex;gap:7px;background:var(--input);border:1px solid #ffffff0a;border-radius:13px;padding:7px;align-items:flex-end;box-shadow:0 3px 12px #0002}#text{resize:none;max-height:120px;background:none;border:0;outline:0;box-shadow:none;padding:9px 8px}#hint{font-size:12px;color:var(--muted);min-height:20px;padding:0 5px;display:flex;gap:8px}#members{background:var(--side);overflow-y:auto;padding:12px 10px;scrollbar-width:thin;scrollbar-color:#1b1c20 transparent}#members .item{padding:8px 7px}.mobile{display:none}.check{flex-direction:row!important;align-items:center;gap:8px!important;font-size:14px!important;color:var(--text)!important}.check input{width:auto}.tag{background:var(--accent);color:#fff;border-radius:5px;font-size:10px;padding:2px 5px;margin-left:6px;font-weight:750}.body video,.body audio{display:block;max-width:min(420px,100%);max-height:320px;margin-top:6px;border-radius:9px}.filebox{display:inline-block;margin-top:6px;padding:11px 14px;background:var(--side);border-radius:9px}.poll{background:var(--side);border-radius:12px;padding:12px;max-width:420px;margin-top:6px;white-space:normal}.poll button{display:flex;justify-content:space-between;width:100%;margin-top:7px;text-align:left;gap:8px}.poll button.mine{outline:2px solid var(--accent)}.msg.pinned{border-left:3px solid var(--warn)}#board{width:100%;aspect-ratio:16/10;background:#fff;border-radius:10px;touch-action:none;cursor:crosshair}dialog.wide{width:min(900px,96vw)}.results{max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:8px;white-space:pre-wrap;overflow-wrap:anywhere}dialog{background:var(--side);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(440px,94vw);max-height:88vh;box-shadow:var(--shadow)}dialog::backdrop{background:#090a0dcc;backdrop-filter:blur(4px)}dialog form{display:flex;flex-direction:column;gap:11px}dialog label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#202127;border:1px solid #5865f277;padding:11px 16px;border-radius:12px;z-index:9;display:flex;gap:10px;align-items:center;max-width:92vw;box-shadow:var(--shadow)}
+  #composer{padding:0 22px 22px}#composer .bar{display:flex;gap:7px;background:var(--input);border:1px solid #ffffff0a;border-radius:13px;padding:7px;align-items:flex-end;box-shadow:0 3px 12px #0002}#text{resize:none;max-height:120px;background:none;border:0;outline:0;box-shadow:none;padding:9px 8px}#hint{font-size:12px;color:var(--muted);min-height:20px;padding:0 5px;display:flex;gap:8px}#members{background:var(--side);overflow-y:auto;padding:12px 10px;scrollbar-width:thin;scrollbar-color:#1b1c20 transparent}#members .item{padding:8px 7px}.member-copy{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}.member-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10px;color:var(--muted);line-height:1.35}.role-chip{display:inline-flex;align-items:center;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:800;letter-spacing:.01em;background:color-mix(in srgb,var(--role-color) 16%,transparent);color:var(--role-color);border:1px solid color-mix(in srgb,var(--role-color) 35%,transparent)}.status-mark{font-size:11px;font-weight:900;display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;line-height:1}.status-mark.online{color:#23a55a}.status-mark.idle{color:#f0b232}.status-mark.dnd{color:#da373c}.status-mark.offline{color:#80848e}.voice-move{display:flex;gap:2px;margin-left:auto}.voice-move button{padding:2px 5px;font-size:11px}.server-head{position:relative;isolation:isolate;background-position:center;background-size:cover;transition:background .25s}.server-head:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#17181dcc,#24252acc);z-index:-1}.server-head>*{position:relative}.server-head .grow{color:#fff;text-shadow:0 1px 4px #000}.dialog form{animation:dialogIn .32s cubic-bezier(.2,.8,.2,1) both}dialog[open]{animation:dialogShell .25s ease both}dialog::backdrop{animation:backdropIn .25s ease both}@keyframes dialogIn{from{opacity:0;transform:translateY(14px) scale(.975);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}@keyframes dialogShell{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}@keyframes backdropIn{from{opacity:0}to{opacity:1}}.mobile{display:none}.check{flex-direction:row!important;align-items:center;gap:8px!important;font-size:14px!important;color:var(--text)!important}.check input{width:auto}.tag{background:var(--accent);color:#fff;border-radius:5px;font-size:10px;padding:2px 5px;margin-left:6px;font-weight:750}.body video,.body audio{display:block;max-width:min(420px,100%);max-height:320px;margin-top:6px;border-radius:9px}.filebox{display:inline-block;margin-top:6px;padding:11px 14px;background:var(--side);border-radius:9px}.poll{background:var(--side);border-radius:12px;padding:12px;max-width:420px;margin-top:6px;white-space:normal}.poll button{display:flex;justify-content:space-between;width:100%;margin-top:7px;text-align:left;gap:8px}.poll button.mine{outline:2px solid var(--accent)}.msg.pinned{border-left:3px solid var(--warn)}#board{width:100%;aspect-ratio:16/10;background:#fff;border-radius:10px;touch-action:none;cursor:crosshair}dialog.wide{width:min(900px,96vw)}.results{max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:8px;white-space:pre-wrap;overflow-wrap:anywhere}dialog{background:var(--side);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(440px,94vw);max-height:88vh;box-shadow:var(--shadow)}dialog::backdrop{background:#090a0dcc;backdrop-filter:blur(4px)}dialog form{display:flex;flex-direction:column;gap:11px}dialog label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#202127;border:1px solid #5865f277;padding:11px 16px;border-radius:12px;z-index:9;display:flex;gap:10px;align-items:center;max-width:92vw;box-shadow:var(--shadow)}
   @media(max-width:1100px){#app{grid-template-columns:88px 220px minmax(0,1fr)}#members{display:none}}
   @media(max-width:850px){#app{grid-template-columns:88px minmax(0,1fr)}#main,#members{grid-column:1/-1;grid-row:1}#side,#rail,#members{grid-row:1}#rail,#side,#members{display:none}#app.menu #rail,#app.menu #side{display:flex}#app.menu #main{display:none}#app.menu #rail{position:relative}#app.people #main{display:none}#app.people #members{display:block}.mobile{display:inline-flex}#composer{padding:0 12px 14px}.msg{padding:7px 13px;gap:10px}#messages{padding:12px 0}#mainHead{height:54px}}
   @media(max-width:520px){#app.menu #rail{display:none}#app.menu #side{grid-column:1/-1}#app.people #members{grid-column:1/-1}#auth{padding:16px}.card{border-radius:22px}.welcome-title{font-size:27px}#composer .bar{gap:3px}.msg .avatar{width:34px;height:34px}}
@@ -444,7 +444,7 @@ async function onSync(data) {
 const guild = () => S.guilds.find((g) => g.id === guildId);
 const may = (g, perm) => !!g && g.perms.includes(perm);
 const rolesOf = (g, id) => (g ? g.roles.filter((r) => g.memberRoles[id]?.includes(r.id)) : []);
-const PERM_NAMES = [['channels', 'Kanalları yönet'], ['messages', 'Mesajları sil ve sabitle'], ['kick', 'Üye at, yasakla, sustur'], ['manage', 'Sunucuyu ve botları yönet']];
+const PERM_NAMES = [['channels', 'Kanalları yönet'], ['messages', 'Mesajları sil ve sabitle'], ['kick', 'Üye at, yasakla, sustur'], ['manage', 'Sunucuyu ve botları yönet'], ['voice', 'Ses kanalındaki üyeleri yukarı/aşağı taşı']];
 const check = (text, checked) => { const box = el('input', { type: 'checkbox', checked }); return { box, row: el('label', { className: 'check' }, box, text) }; };
 const userOf = (id) => S.users[id] || { id, name: 'Silinmiş kullanıcı', username: '?', status: 'offline' };
 const dmOther = (dm) => userOf(dm.users.find((u) => u !== S.me.id));
@@ -488,6 +488,15 @@ function markRead() {
 const unread = (cid) => cid !== channelId && (S.last[cid] || 0) > (read[cid] || 0);
 
 // ---------- Çizim ----------
+function statusMark(status) {
+  const symbols = { online: '●', idle: '◷', dnd: '⊖', offline: '○', invisible: '○' };
+  const key = status === 'invisible' ? 'offline' : (status || 'offline');
+  return el('span', { className: 'status-mark ' + key, title: ({online:'Çevrimiçi',idle:'Boşta',dnd:'Rahatsız etmeyin',offline:'Çevrimdışı'})[key], textContent: symbols[key] || '○' });
+}
+function roleBadges(g, id) {
+  return rolesOf(g, id).map(r => el('span', { className: 'role-chip', textContent: r.name, style: '--role-color:' + r.color }));
+}
+function memberLevel(g, id) { const xp = g?.xp?.[id] || 0; return Math.floor(Math.sqrt(xp / 50)); }
 function avatar(u, small, status) {
   const a = el('span', { className: 'avatar' + (small ? ' small' : '') });
   if (u.avatar) a.style.backgroundImage = `url(/media/${u.avatar})`;
@@ -619,16 +628,16 @@ function renderSide() {
   $('mebar').title = 'Kullanıcı menüsünü aç';
   const g = guild();
   if (!g) {
-    $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: 'Özel mesajlar' }), btn('✏️', newDm, 'ghost', 'Yeni mesaj'));
+    $('sideHead').className = 'head'; $('sideHead').style.backgroundImage = ''; $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: 'Özel mesajlar' }), btn('✏️', newDm, 'ghost', 'Yeni mesaj'));
     $('list').replaceChildren(...S.dms.map((d) => {
       const u = dmOther(d);
       return el('div', { className: `item${d.id === channelId ? ' on' : ''}${unread(d.id) ? ' unread' : ''}`, onclick: () => { openChannel(null, d.id); mobileMenu(); } },
-        avatar(u, false, true), el('span', { className: 'grow', textContent: u.name }), S.voice.some((v) => v.channel === d.id) && el('span', { textContent: '📞' }));
+        avatar(u, false, true), el('span', { className: 'grow', textContent: u.name }), statusMark(u.status), S.voice.some((v) => v.channel === d.id) && el('span', { textContent: '📞' }));
     }), el('button', { textContent: '＋ Arkadaşına mesaj at', onclick: newDm, style: 'width:100%;margin-top:8px' }));
     return;
   }
   const manage = may(g, 'channels');
-  $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: g.name }), btn('👋', () => invite(g), 'ghost', 'Davet et'), btn('⋯', () => guildSettings(g), 'ghost', 'Sunucu ayarları'));
+  $('sideHead').className = 'head' + (g.banner ? ' server-head' : ''); $('sideHead').style.backgroundImage = g.banner ? `linear-gradient(90deg,#17181dcc,#24252acc),url(/media/${g.banner})` : ''; $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: g.name }), btn('👋', () => invite(g), 'ghost', 'Davet et'), btn('⋯', () => guildSettings(g), 'ghost', 'Sunucu ayarları'));
   const channels = g.channels || [];
   const categories = g.categories || [];
   const renderChannel = (c) => {
@@ -644,7 +653,11 @@ function renderSide() {
       const u = userOf(v.user);
       const line = el('div', { className: 'item sub' }, avatar(u, true), el('span', { className: 'grow', textContent: u.name }),
         el('span', { textContent: (v.muted ? '🔇' : '') + (v.deaf ? '🙉' : '') + (v.cam ? '📷' : '') + (v.screen ? '🖥️' : '') }));
-      line.dataset.conn = v.conn; line.onclick = () => volumeDialog(u); return line;
+      if (may(g, 'voice') && u.id !== S.me.id) {
+        const move = el('span', { className: 'voice-move' }, btn('↑', (e) => { e.stopPropagation(); api('voiceMove', { guild:g.id, channel:c.id, user:u.id, direction:'up' }).catch(err=>toast(err.message)); }, 'ghost', 'Seste yukarı taşı'), btn('↓', (e) => { e.stopPropagation(); api('voiceMove', { guild:g.id, channel:c.id, user:u.id, direction:'down' }).catch(err=>toast(err.message)); }, 'ghost', 'Seste aşağı taşı'));
+        line.append(move);
+      }
+      line.dataset.conn = v.conn; line.onclick = (e) => { if (!e.target.closest('button')) volumeDialog(u); }; return line;
     })];
   };
   const categoryBlock = (cat, type) => {
@@ -733,8 +746,13 @@ function renderMembers() {
   const dm = !g && S.dms.find((d) => d.id === channelId);
   const ids = g ? g.members : dm ? dm.users : [];
   const users = ids.map(userOf).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
-  const group = (title, list) => (list.length ? [el('h3', { textContent: `${title} — ${list.length}` }), ...list.map((u) => el('div', { className: 'item', onclick: () => profileCard(u) },
-    avatar(u, false, true), el('span', { className: 'grow', textContent: u.name, style: rolesOf(g, u.id)[0] ? 'color:' + rolesOf(g, u.id)[0].color : '' }), g?.owner === u.id && el('span', { textContent: '👑' })))] : []);
+  const group = (title, list) => (list.length ? [el('h3', { textContent: `${title} — ${list.length}` }), ...list.map((u) => {
+    const roles = roleBadges(g, u.id);
+    const copy = el('span', { className: 'member-copy' },
+      el('span', { className: 'grow', textContent: u.name, style: rolesOf(g, u.id)[0] ? 'color:' + rolesOf(g, u.id)[0].color : '' }),
+      el('span', { className: 'member-meta' }, statusMark(u.status), ...roles, g && el('span', { textContent: `Seviye ${memberLevel(g,u.id)}` })));
+    return el('div', { className: 'item', onclick: () => profileCard(u) }, avatar(u, false, true), copy, g?.owner === u.id && el('span', { textContent: '👑', title:'Sunucu sahibi' }));
+  })] : []);
   $('members').replaceChildren(btn('← Geri', () => mobileMenu('people'), 'mobile'), ...group('ÇEVRİMİÇİ', users.filter((u) => u.status !== 'offline')), ...group('ÇEVRİMDIŞI', users.filter((u) => u.status === 'offline')));
 }
 
@@ -807,6 +825,19 @@ function pickImage(max, square) {
   return new Promise((ok) => {
     $('file').value = '';
     $('file').onchange = () => shrink($('file').files[0], max, square).then(ok, (e) => toast(e.message));
+    $('file').click();
+  });
+}
+function pickAvatarImage() {
+  return new Promise((ok) => {
+    $('file').value = '';
+    $('file').onchange = async () => {
+      const file = $('file').files[0]; if (!file) return;
+      if (file.type === 'image/gif') {
+        if (file.size > 140000) return toast('GIF en fazla 140 KB olabilir.');
+        const reader = new FileReader(); reader.onload = () => ok(reader.result); reader.onerror = () => toast('GIF okunamadı'); reader.readAsDataURL(file);
+      } else shrink(file, 128, true).then(ok, e => toast(e.message));
+    };
     $('file').click();
   });
 }
@@ -988,7 +1019,7 @@ function guildSettings(g) {
   const owner = g.owner === S.me.id, close = () => $('dialog').close();
   const name = el('input', { value: g.name, maxLength: 40 });
   const description = el('textarea', { value: g.description || '', maxLength: 180, rows: 3, placeholder: 'Topluluğunu kısaca tanıt...' });
-  let icon;
+  let icon, banner;
   const manage = may(g, 'manage');
   modal('Sunucu ayarları', [
     manage && el('div',{className:'settings-section-title',textContent:'GENEL BAKIŞ'}),
@@ -996,6 +1027,7 @@ function guildSettings(g) {
     manage && field('Sunucu açıklaması', description),
     manage && el('div',{className:'server-stats'},el('span',{textContent:`${g.members.length} üye`}),el('span',{textContent:`${g.channels.length} kanal`}),el('span',{textContent:`${g.roles.length} rol`})),
     manage && btn('Sunucu simgesi seç', async () => { icon = await pickImage(128, true); toast('Simge seçildi, Kaydet’e bas'); }),
+    manage && btn('Sunucu bannerı seç', async () => { banner = await pickImage(1100, false); toast('Banner seçildi, Kaydet’e bas'); }),
     manage && btn('Davet linkini yenile (eskisi çalışmaz)', () => { run('guildEdit', { guild: g.id, newInvite: true }); close(); }),
     manage && btn('▤ Kanallar ve kategoriler', () => channelsDialog(g)),
     manage && btn('👥 Üyeleri yönet', () => membersDialog(g)),
@@ -1004,7 +1036,7 @@ function guildSettings(g) {
     ...g.bans.map((id) => btn('Yasağı kaldır: ' + userOf(id).name, () => { run('unban', { guild: g.id, user: id }); close(); })),
     owner ? btn('Sunucuyu sil', () => { if (confirm(`"${g.name}" tamamen silinsin mi?`)) { run('guildDelete', { guild: g.id }); close(); } }, 'bad')
       : btn('Sunucudan ayrıl', () => { run('guildLeave', { guild: g.id }); close(); }, 'bad'),
-  ].filter(Boolean), manage && 'Kaydet', manage ? () => api('guildEdit', { guild: g.id, name: name.value, description: description.value, icon }) : null);
+  ].filter(Boolean), manage && 'Kaydet', manage ? () => api('guildEdit', { guild: g.id, name: name.value, description: description.value, icon, banner }) : null);
 }
 function rolesDialog(g) {
   modal('Roller', [...g.roles.map((r) => btn('● ' + r.name, () => roleDialog(g, r))), btn('＋ Yeni rol', () => roleDialog(g), 'main'),
@@ -1056,11 +1088,9 @@ function profileCard(u) {
   const close = () => $('dialog').close();
   const act = (ban) => { if (confirm(`${u.name} ${ban ? 'yasaklansın' : 'atılsın'} mı?`)) { run('kick', { guild: g.id, user: u.id, ban }); close(); } };
   const roles = owner ? g.roles.map((r) => ({ id: r.id, ...check(r.name, !!g.memberRoles[u.id]?.includes(r.id)) })) : [];
-  const xp = g?.xp[u.id] || 0;
   modal(u.name, [el('div', { style: 'display:flex;gap:10px;align-items:center' }, avatar(u, false, true), el('span', { textContent: '@' + u.username })),
     el('div', { textContent: u.about || '' }),
-    g && el('div', { textContent: `⭐ Seviye ${Math.floor(Math.sqrt(xp / 50))} · ${xp} puan` }),
-    g && !owner && el('div', { textContent: rolesOf(g, u.id).map((r) => r.name).join(', ') }),
+    g && !owner && el('div', { className:'member-meta' }, ...roleBadges(g, u.id)),
     ...roles.map((r) => r.row),
     other && volumeSlider(u),
     other && btn('Mesaj gönder', async () => { close(); const d = await api('dm', { username: u.username }); goDm(d.channel); }, 'main'),
@@ -1104,7 +1134,8 @@ async function settings() {
   const ptt = check('Bas-konuş: yalnız boşluk tuşuna basılıyken konuş (bilgisayar)', store.get('ptt') === '1');
   ptt.box.onchange = () => { store.set('ptt', ptt.box.checked ? '1' : null); applyMic(); };
   modal('Ayarlar', [field('Görünen ad', name), field('Hakkımda', about), field('Durum', status), field('Tema', theme), field('Mikrofon', micSelect), ptt.row,
-    btn('Profil fotoğrafı seç', async () => { picture = await pickImage(128, true); toast('Fotoğraf seçildi, Kaydet’e bas'); }),
+    btn('Profil fotoğrafı / animasyonlu GIF seç', async () => { picture = await pickAvatarImage(); toast('Profil görseli seçildi, Kaydet’e bas'); }),
+    el('small', { textContent:'Animasyonlu GIF kullanabilirsin. Dosya boyutu en fazla 140 KB olmalı.' }),
     btn('Bildirimleri aç', () => window.Notification ? Notification.requestPermission().then((p) => toast(p === 'granted' ? 'Bildirimler açık' : 'Bildirim izni verilmedi')) : toast('Bu tarayıcı desteklemiyor')),
     field('Eski şifre (değiştirmek için)', oldPw), field('Yeni şifre', newPw),
     btn('Yeni kurtarma kodu al (önce eski şifreni yaz)', () => api('newRecovery', { password: oldPw.value }).then((d) => showRecovery(d.recovery), (e) => toast(e.message))),

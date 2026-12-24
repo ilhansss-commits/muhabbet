@@ -99,7 +99,7 @@ const publicUser = (id) => {
   return { id, username: u.username, name: u.name, avatar: u.avatar, about: u.about, status: online && u.status !== 'invisible' ? u.status : 'offline' };
 };
 
-const PERMS = ['channels', 'messages', 'kick', 'manage'];
+const PERMS = ['channels', 'messages', 'kick', 'manage', 'voice'];
 const can = (g, user, perm) => g.owner === user || (g.memberRoles[user] || []).some((id) => g.roles.find((r) => r.id === id)?.perms.includes(perm));
 const canSee = (g, user, ch) => !ch.roles.length || can(g, user, 'channels') || ch.roles.some((r) => (g.memberRoles[user] || []).includes(r));
 function member(user, id, perm) {
@@ -140,7 +140,7 @@ function snapshot(user) {
     me: { ...publicUser(user), status: me.status },
     users: Object.fromEntries([...ids].filter((i) => has(db.users, i)).map((i) => [i, publicUser(i)])),
     guilds: guilds.map((g) => ({
-      id: g.id, name: g.name, icon: g.icon, owner: g.owner, members: g.members, invite: g.invite,
+      id: g.id, name: g.name, icon: g.icon, banner: g.banner || null, owner: g.owner, members: g.members, invite: g.invite,
       channels: g.channels.filter((c) => canSee(g, user, c)), categories: g.categories || [], description: g.description || '',
       roles: g.roles, memberRoles: g.memberRoles, commands: g.commands, xp: g.xp, timeouts: g.timeouts,
       perms: PERMS.filter((p) => can(g, user, p)),
@@ -149,7 +149,7 @@ function snapshot(user) {
     })),
     dms,
     last,
-    voice: [...conns.values()].filter((c) => c.voice && visible.has(c.voice)).map((c) => ({ conn: c.id, user: c.user, channel: c.voice, muted: c.muted, deaf: c.deaf, cam: c.cam, screen: c.screen })),
+    voice: [...conns.values()].filter((c) => c.voice && visible.has(c.voice)).sort((a, b) => { if (a.voice !== b.voice) return 0; const g = guilds.find(x => x.channels.some(ch => ch.id === a.voice)); const order = g?.voiceOrder?.[a.voice] || []; return (order.indexOf(a.user) < 0 ? 9999 : order.indexOf(a.user)) - (order.indexOf(b.user) < 0 ? 9999 : order.indexOf(b.user)); }).map((c) => ({ conn: c.id, user: c.user, channel: c.voice, muted: c.muted, deaf: c.deaf, cam: c.cam, screen: c.screen })),
   };
 }
 // Art arda değişiklikler tek güncellemede birleştirilir.
@@ -380,7 +380,7 @@ const ops = {
     if (Object.values(db.guilds).filter((g) => g.owner === user).length >= 20) fail('En fazla 20 sunucu kurabilirsin');
     const id = rid();
     const textCategory = rid(), voiceCategory = rid();
-    db.guilds[id] = { id, name, description: '', icon: null, owner: user, members: [user], bans: [], invite: rid(5), categories: [{id:textCategory,name:'METİN KANALLARI',type:'text'},{id:voiceCategory,name:'SES KANALLARI',type:'voice'}], roles: [], memberRoles: {}, bots: [], commands: [], xp: {}, timeouts: {}, channels: [newChannel('genel', 'text', textCategory), newChannel('medya', 'text', textCategory), newChannel('Sohbet Odası', 'voice', voiceCategory), newChannel('Oyun Odası', 'voice', voiceCategory)] };
+    db.guilds[id] = { id, name, description: '', icon: null, owner: user, members: [user], bans: [], invite: rid(5), categories: [{id:textCategory,name:'METİN KANALLARI',type:'text'},{id:voiceCategory,name:'SES KANALLARI',type:'voice'}], roles: [], memberRoles: {}, voiceOrder: {}, bots: [], commands: [], xp: {}, timeouts: {}, channels: [newChannel('genel', 'text', textCategory), newChannel('medya', 'text', textCategory), newChannel('Sohbet Odası', 'voice', voiceCategory), newChannel('Oyun Odası', 'voice', voiceCategory)] };
     save(); sync();
     return { guild: id };
   },
@@ -400,6 +400,7 @@ const ops = {
   async guildEdit(user, b) {
     const g = member(user, b.guild, 'manage');
     if (b.icon) g.icon = await addMedia(b.icon, 200000);
+    if (b.banner) g.banner = await addMedia(b.banner, 900000);
     if (clean(b.name, 40)) g.name = clean(b.name, 40);
     if (b.description !== undefined) g.description = clean(b.description, 180);
     if (b.newInvite) g.invite = rid(5);
@@ -423,7 +424,7 @@ const ops = {
   kick(user, b) {
     const g = member(user, b.guild, 'kick');
     if (b.user === user || b.user === g.owner || !g.members.includes(b.user)) fail('Bu üye atılamaz');
-    if (g.owner !== user && PERMS.some((p) => can(g, b.user, p))) fail('Yetkili birini sadece sahip atabilir');
+    if (g.owner !== user && ['channels', 'messages', 'kick', 'manage'].some((p) => can(g, b.user, p))) fail('Yetkili birini sadece sahip atabilir');
     g.members = g.members.filter((m) => m !== b.user);
     delete g.memberRoles[b.user];
     if (b.ban) g.bans.push(b.user);
@@ -437,7 +438,7 @@ const ops = {
   },
   timeout(user, b) {
     const g = member(user, b.guild, 'kick');
-    if (b.user === g.owner || !g.members.includes(b.user) || (g.owner !== user && PERMS.some((p) => can(g, b.user, p)))) fail('Bu üye susturulamaz');
+    if (b.user === g.owner || !g.members.includes(b.user) || (g.owner !== user && ['channels', 'messages', 'kick', 'manage'].some((p) => can(g, b.user, p)))) fail('Bu üye susturulamaz');
     const minutes = Math.min(Math.max(Number(b.minutes) || 0, 0), 10080);
     if (minutes) g.timeouts[b.user] = Date.now() + minutes * 60000; else delete g.timeouts[b.user];
     save(); sync();
@@ -466,6 +467,19 @@ const ops = {
     if (!g.members.includes(b.user)) fail('Üye bulunamadı');
     g.memberRoles[b.user] = g.roles.map((r) => r.id).filter((r) => b.roles?.includes(r));
     checkVoice(); save(); sync();
+  },
+  voiceMove(user, b) {
+    const g = member(user, b.guild, 'voice');
+    const channel = g.channels.find(ch => ch.id === b.channel && ch.type === 'voice');
+    if (!channel) fail('Ses kanalı bulunamadı');
+    const live = [...conns.values()].filter(c => c.voice === b.channel).map(c => c.user);
+    if (!live.includes(b.user) || b.user === user) fail('Taşınacak üye bu ses kanalında değil');
+    const order = [...new Set([...(g.voiceOrder?.[b.channel] || []), ...live])].filter(id => live.includes(id));
+    const from = order.indexOf(b.user);
+    const to = Math.max(0, Math.min(order.length - 1, from + (b.direction === 'up' ? -1 : 1)));
+    if (from !== to) { order.splice(from, 1); order.splice(to, 0, b.user); }
+    g.voiceOrder ||= {}; g.voiceOrder[b.channel] = order; save(); sync();
+    return { order };
   },
   categoryAdd(user, b) {
     const g = member(user, b.guild, 'channels'), name = clean(b.name, 30);
@@ -808,7 +822,7 @@ async function handle(req, res) {
 function upgrade() {
   db.posts ||= []; db.follows ||= {}; db.notifications ||= {}; db.mediaIndex ||= [];
   for (const g of Object.values(db.guilds)) {
-    g.roles ||= []; g.memberRoles ||= {}; g.bots ||= []; g.commands ||= []; g.xp ||= {}; g.timeouts ||= {}; g.categories ||= []; g.description ||= '';
+    g.roles ||= []; g.memberRoles ||= {}; g.voiceOrder ||= {}; g.bots ||= []; g.commands ||= []; g.xp ||= {}; g.timeouts ||= {}; g.categories ||= []; g.description ||= '';
     for (const c of g.channels) { c.roles ||= []; c.pins ||= []; c.categoryId ||= ''; c.type ||= 'text'; }
     // Eski sunucular için Discord benzeri varsayılan kanal kategorileri oluştur.
     for (const type of ['text','voice']) {
