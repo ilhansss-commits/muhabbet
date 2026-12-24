@@ -484,9 +484,12 @@ async function onSync(data) {
     dmHubGraph = null;
     dmHubLoading = false;
   }
+  // Sosyal akış/keşfet açıkken sunucu senkronizasyonu bu görünümü
+  // varsayılan DM ekranına geri çevirmesin. Sosyal gezinme durumunu koru.
+  if (socialMode) { render(); syncPeers(); return; }
   // Açık sunucu/kanal artık yoksa ana sayfaya dön.
   if (guildId && !S.guilds.some((g) => g.id === guildId)) guildId = null;
-  const valid = channelId && (guildId ? guild().channels.some((c) => c.id === channelId && c.type === 'text') : S.dms.some((d) => d.id === channelId));
+  const valid = channelId && (guildId ? guild()?.channels.some((c) => c.id === channelId && c.type === 'text') : S.dms.some((d) => d.id === channelId));
   if (!valid) return openGuild(guildId);
   if (first) return openChannel(guildId, channelId);
   render();
@@ -696,18 +699,25 @@ function renderRail() {
   if (S.dms.some((d) => unread(d.id))) home.append(el('span', { className: 'dot' }));
   const social = btn('✦', () => openSocial('following'), socialMode === 'following' ? 'on' : '', 'Akış');
   const discover = btn('⌕', () => openSocial('explore'), socialMode === 'explore' ? 'on' : '', 'Keşfet');
+  // Profil düğmesi DM ana ekranında rail içine taşınır. replaceChildren
+  // eski düğümü DOM'dan koparıp renderSide() içindeki seçiciyi null bırakmasın.
+  const mebar = $('mebar');
   $('rail').replaceChildren(home, social, discover, ...S.guilds.map((g) => {
     const b = btn(g.icon ? '' : [...g.name][0].toLocaleUpperCase('tr-TR'), () => openGuild(g.id), g.id === guildId ? 'on' : '', g.name);
     if (g.icon) b.style.backgroundImage = `url(/media/${g.icon})`;
     if (g.channels.some((c) => unread(c.id))) b.append(el('span', { className: 'dot' }));
     return b;
-  }), btn('＋', addGuild, '', 'Sunucu oluştur veya katıl'));
+  }), btn('＋', addGuild, '', 'Sunucu oluştur veya katıl'), ...(mebar ? [mebar] : []));
 }
 
 function renderSide() {
   const me = S.me;
-  $('mebar').replaceChildren(avatar(me, false, true), el('div', { className: 'grow profile-trigger', title: 'Kullanıcı menüsü' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn('⚙️', settings, 'ghost', 'Kullanıcı ayarları'));
-  $('mebar').title = 'Kullanıcı menüsünü aç';
+  const mebar = $('mebar');
+  // Ana yerleşim değişirken profil alanı geçici olarak DOM'da olmayabilir.
+  // Eksik bir düğüm yüzünden tüm gezinmenin çökmesini önle.
+  if (!mebar) return;
+  mebar.replaceChildren(avatar(me, false, true), el('div', { className: 'grow profile-trigger', title: 'Kullanıcı menüsü' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn('⚙️', settings, 'ghost', 'Kullanıcı ayarları'));
+  mebar.title = 'Kullanıcı menüsünü aç';
   const g = guild();
   const dmHome = !g && !channelId && !socialMode;
   if (dmHome) {
