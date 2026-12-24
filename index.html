@@ -774,7 +774,18 @@ function renderMembers() {
     if (!list.length) return [];
     if (!g) return [el('h3', { textContent: `${offline ? 'ÇEVRİMDIŞI' : 'ÇEVRİMİÇİ'} — ${list.length}` }), ...list.map(memberRow)];
 
-    // Discord benzeri görünüm: her üye, atanmış rollerinden sunucu rol
+    // Çevrimdışı üyeler rol gruplarına ASLA alınmaz. Rolleri olsa bile
+    // yalnızca çevrimiçi/aktif üyeler rol başlıkları altında gösterilir.
+    if (offline) {
+      return [
+        el('div', { className: 'member-role-heading member-default-heading' },
+          el('span', { className: 'member-role-name', textContent: 'ÇEVRİMDIŞI ÜYELER' }),
+          el('span', { className: 'member-role-count', textContent: String(list.length) })),
+        ...list.map(memberRow)
+      ];
+    }
+
+    // Discord benzeri görünüm: her çevrimiçi üye, atanmış rollerinden sunucu rol
     // listesindeki ilk (en üst öncelikli) rolün başlığı altında gösterilir.
     const buckets = new Map();
     const noRole = [];
