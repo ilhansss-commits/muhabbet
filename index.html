@@ -228,6 +228,104 @@ dialog { box-shadow:0 24px 80px #0008;border:1px solid #ffffff12; }
 @media(max-width:480px) { #auth .card { max-width:390px;padding:27px 22px 20px; } #auth .card h1 { font-size:24px; } .msg { padding-left:12px;padding-right:12px; } .msg .avatar { width:36px;height:36px; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important; } }
 
+
+/* ── MUHABBET / STUDIO VISUAL SYSTEM ─────────────────────────────── */
+:root{--rail:#17181b;--side:#222428;--bg:#2b2d31;--input:#383a40;--hover:#393b42;--text:#f0f1f3;--muted:#9da3ad;--accent:#6875f5;--accent2:#8b72ff;--line:#ffffff0d;--panel:#24262b;--elev:0 16px 48px #090a0e55}
+body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.018em;background:var(--bg)}
+button{font-weight:600;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #929aff;outline-offset:2px}
+.ui-icon{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:has(.ui-icon){display:inline-grid;place-items:center;min-width:34px;min-height:34px;padding:7px;color:#b6bbc4;background:transparent;border-radius:9px}
+button:has(.ui-icon):hover{color:#fff;background:#ffffff12;transform:translateY(-1px)}
+#app{grid-template-columns:76px 252px minmax(360px,1fr) 244px;background:var(--bg)}
+#rail{background:var(--rail);padding:18px 0;gap:12px;border-right:1px solid #ffffff06}
+#rail button{width:50px;height:50px;border-radius:18px;background:#292b30;color:#bfc3cb;font-size:0;box-shadow:0 2px 8px #0002;position:relative}
+#rail button .ui-icon{width:23px;height:23px}
+#rail button:first-child{background:linear-gradient(145deg,#7e88ff,#5865f2 65%,#7156df);color:#fff;border-radius:18px;box-shadow:0 8px 24px #5865f244}
+#rail button:first-child:before{content:'M';font-size:21px;font-weight:850;letter-spacing:-.07em}
+#rail button:first-child .ui-icon{display:none}
+#rail button.on,#rail button:hover{border-radius:16px;background:#42454d;color:white;box-shadow:0 7px 18px #0003}
+#rail button.on:first-child{background:linear-gradient(145deg,#7e88ff,#5865f2)}
+#rail button:last-child{margin-top:5px;background:#202b27;color:#55d49a}
+#rail .dot{right:-3px;top:-3px;border:3px solid var(--rail);width:14px;height:14px}
+#side{background:var(--side);border-right:1px solid #17181b;box-shadow:5px 0 20px #0000000a}
+.head{height:64px;padding:0 17px;border-bottom:1px solid var(--line);font-size:14px;letter-spacing:-.01em}
+#sideHead{font-size:15px;font-weight:800;color:#f4f5f7;box-shadow:0 3px 12px #0000000b}
+#list{padding:17px 10px 18px;scrollbar-width:thin}
+h3{font-size:10px;letter-spacing:.13em;font-weight:800;color:#858c98;margin:18px 9px 9px}
+h3 button{opacity:.55}
+h3 button:hover{opacity:1}
+.item{min-height:38px;gap:10px;padding:7px 10px;border-radius:8px;color:#aeb4bf;font-size:13px;font-weight:550;transition:background .16s,color .16s,transform .16s}
+.item:hover{background:#ffffff0a;color:#f5f6f8;transform:translateX(2px)}
+.item.on{background:linear-gradient(90deg,#5865f229,#5865f20d);color:#fff;box-shadow:inset 2px 0 #7580ff}
+.item.unread{color:#fff;font-weight:750}
+.item.sub{min-height:30px;margin-left:26px;font-size:12px;color:#8e96a3}
+.item .avatar{width:25px;height:25px}
+.avatar{width:36px;height:36px;border:2px solid #ffffff0c;box-shadow:0 2px 7px #0003}
+.avatar.small{width:24px;height:24px}
+#mebar{min-height:76px;padding:12px;background:#1c1e22;border-top:1px solid #ffffff0b;gap:10px}
+#mebar .avatar{width:38px;height:38px}
+#mebar b{font-size:12px;color:#f2f3f5;font-weight:750}
+#mebar small{font-size:10px;color:#8f96a2}
+#mebar button{width:32px;height:32px;min-width:32px;min-height:32px;padding:6px;background:#ffffff08;border:1px solid #ffffff08}
+#main{background:#2b2d31;position:relative}
+#mainHead{height:64px;min-height:64px;padding:0 22px;background:#2b2d31;border-bottom:1px solid #17181b;box-shadow:0 3px 12px #0000000b;z-index:2}
+#mainHead .grow{font-size:15px;font-weight:800;color:#f5f6f8}
+#mainHead .mobile{display:none}
+#mainHead button{color:#a8aeb8}
+#mainHead button.main{background:var(--accent);color:white;padding:8px 13px}
+#stage{background:#202227;padding:12px;gap:10px;border-bottom:1px solid #ffffff0a}
+#stage figure{border:1px solid #ffffff12;box-shadow:0 8px 28px #0004}
+#messages{padding:24px 0 30px;scroll-behavior:smooth}
+.msg{padding:9px 24px;gap:14px;border-left:2px solid transparent;transition:background .15s,border-color .15s}
+.msg:hover{background:#23252a80;border-left-color:#5865f2}
+.msg .avatar{width:42px;height:42px}
+.body{font-size:14px;line-height:1.62;color:#d9dce1}
+.body>b{font-size:14px;font-weight:750;color:#f5f6f8}
+.body small{font-size:10px;color:#858d99;font-weight:550}
+.tools{top:-17px;right:20px;padding:4px;background:#202227;border:1px solid #ffffff12;border-radius:10px;box-shadow:0 8px 25px #0006}
+.tools button{min-width:30px;min-height:30px;padding:5px}
+.tools .ui-icon{width:15px;height:15px}
+#composer{padding:0 24px 24px;background:linear-gradient(180deg,#2b2d3100,#2b2d31 25%)}
+#composer .bar{background:#383a40;border:1px solid #ffffff0b;border-radius:14px;padding:7px 9px;gap:9px;box-shadow:0 6px 22px #1113;align-items:center}
+#composer .bar:focus-within{border-color:#7883ff80;box-shadow:0 0 0 3px #5865f21c,0 8px 26px #0002}
+#text{padding:11px 7px;line-height:1.5;font-size:14px}
+#text::placeholder{color:#8d949f}
+#composer button{min-height:40px}
+#composer #sendButton{min-width:82px;padding:0 17px;border-radius:10px;background:linear-gradient(135deg,#7180ff,#5865f2);box-shadow:0 5px 15px #5865f244}
+#hint{padding:0 9px 7px;font-size:11px;color:#a1a8b3}
+#members{padding:20px 13px;background:#25272c;border-left:1px solid #17181b;scrollbar-width:thin}
+#members h3{margin:13px 8px 10px}
+#members .item{min-height:46px;padding:7px 9px;border-radius:9px}
+#members .item:hover{background:#ffffff0a;transform:none}
+#members .avatar{width:34px;height:34px}
+#voicebar{padding:12px;background:#1d2024;border-top:1px solid #ffffff0c}
+#voicebar>div:first-child{font-size:11px;color:#62d59a;font-weight:750;letter-spacing:.01em}
+#voicebar .row{gap:6px;margin-top:10px}
+#voicebar button{min-height:36px;border-radius:9px;background:#ffffff0a}
+#voicebar button.main{background:#5865f2;color:#fff}
+#voicebar button.bad{background:#d83c49;color:#fff}
+.empty-welcome{max-width:600px;margin:clamp(45px,12vh,135px) auto 0;padding:40px 34px 34px;text-align:center;border:1px solid #ffffff0a;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#5865f21b,transparent 65%),linear-gradient(145deg,#30333a,#292b30);box-shadow:0 24px 70px #090a0e22;animation:welcomeRise .7s cubic-bezier(.2,.8,.2,1) both}
+.empty-mark{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 20px;border:1px solid #ffffff22;border-radius:25px;background:linear-gradient(145deg,#8490ff,#5865f2 62%,#7957df);color:white;font-size:34px;font-weight:850;letter-spacing:-.08em;box-shadow:0 14px 35px #5865f255,0 1px 0 #ffffff55 inset}
+.empty-kicker{color:#9da7ff;font-size:10px;font-weight:850;letter-spacing:.2em;margin-bottom:12px}
+.empty-welcome h2{font-size:clamp(24px,3vw,34px);font-weight:850;letter-spacing:-.055em;color:#fff;margin-bottom:12px}
+.empty-welcome p{color:#aab0ba;font-size:14px;line-height:1.75;margin:0 auto 24px;max-width:420px}
+#messages>div>button.main{padding:12px 18px;border-radius:11px;background:linear-gradient(120deg,#7180ff,#5865f2);box-shadow:0 7px 20px #5865f244}
+#messages>div>button:not(.main){padding:11px 17px;border:1px solid #ffffff14;background:#ffffff08;border-radius:11px}
+#auth{background:radial-gradient(ellipse at 18% 22%,#6556e8 0,transparent 34%),radial-gradient(ellipse at 84% 78%,#244db7 0,transparent 38%),linear-gradient(135deg,#11131d,#1c1d30 52%,#131b2b)}
+#auth .card{max-width:460px;padding:42px 44px 27px;border-radius:25px;background:linear-gradient(155deg,#292c3af5,#1e202cf5);border:1px solid #ffffff20;box-shadow:0 35px 110px #050713aa,0 1px 0 #ffffff15 inset}
+#auth .card h1{font-size:29px;letter-spacing:-.055em}
+#auth input{min-height:47px}
+#auth .auth-submit{min-height:52px;border-radius:12px}
+#toast{background:#202227;border:1px solid #7883ff66;box-shadow:0 16px 45px #0008;border-radius:13px}
+dialog{background:#27292f;border:1px solid #ffffff18;box-shadow:0 28px 100px #000a;border-radius:18px}
+dialog::backdrop{background:#090a0dc9;backdrop-filter:blur(5px)}
+@keyframes welcomeRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:1180px){#app{grid-template-columns:72px 236px minmax(320px,1fr)}#members{display:none}}
+@media(max-width:850px){.mobile{display:inline-grid}#app{grid-template-columns:1fr}#mainHead .mobile{display:inline-grid}#app.menu #rail{display:flex;position:absolute;left:0;top:0;bottom:0;width:68px;z-index:10}#app.menu #side{display:flex;position:absolute;left:68px;top:0;bottom:0;width:min(285px,calc(100vw - 68px));z-index:10;box-shadow:16px 0 50px #0009}#app.menu #main{display:flex}#app.people #members{display:block;position:absolute;inset:0 0 0 auto;width:min(285px,86vw);z-index:11;box-shadow:-16px 0 50px #0009}#app.people #main{display:flex}#messages{padding-top:14px}#composer{padding:0 12px 13px}#mainHead{padding:0 12px}#members{border-left:1px solid #ffffff12}}
+@media(max-width:520px){#auth .card{padding:30px 24px 22px}.empty-welcome{margin:36px 12px 0;padding:30px 18px}.msg{padding:8px 12px;gap:10px}.msg .avatar{width:36px;height:36px}#composer .bar{gap:4px;padding:5px}#composer #sendButton{min-width:68px;padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -293,7 +391,30 @@ function el(tag, props = {}, ...kids) {
   e.append(...kids.filter((k) => k != null && k !== false));
   return e;
 }
-const btn = (text, onclick, className = '', title = '') => el('button', { type: 'button', textContent: text, onclick, className, title });
+const ICONS = {
+  '💬':'message-circle','⚙️':'settings','✏️':'pencil','👋':'hand','⋯':'more-horizontal','＋':'plus',
+  '🔊':'volume-2','🔇':'volume-x','🎤':'mic','🙉':'headphones','🎧':'headphones','📷':'camera',
+  '🖥️':'monitor-up','📞':'phone','🔍':'search','📌':'pin','🎨':'palette','👥':'users',
+  '↩️':'reply','🗑️':'trash-2','👍':'thumb-up','❤️':'heart','😂':'smile','😮':'annoyed','😢':'frown','🔥':'flame'
+};
+const PATHS = {
+  'message-circle':'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+  'settings':'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2z"/>',
+  'pencil':'<path d="m18 2 4 4L8 20l-5 1 1-5z"/><path d="m15 5 4 4"/>','hand':'<path d="M8 13V5a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v9c0 5-3 8-8 8h-1c-3 0-5-2-7-5l-2-3a2 2 0 0 1 3-2z"/>',
+  'more-horizontal':'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>','plus':'<path d="M12 5v14M5 12h14"/>',
+  'volume-2':'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>','volume-x':'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/>',
+  'mic':'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/>','headphones':'<path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="2" y="13" width="5" height="8" rx="2"/><rect x="17" y="13" width="5" height="8" rx="2"/>',
+  'camera':'<path d="M14 5h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/><circle cx="12" cy="14" r="3"/>','monitor-up':'<rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5m0-14v6m-3-3 3-3 3 3"/>',
+  'phone':'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.9L7.7 9.7a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.9-.6l2.8.5a2 2 0 0 1 1.7 2.6z"/>','search':'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>','pin':'<path d="m16 3 5 5-4 1-4 4 1 5-2 2-3-6-5-5 2-2 5 1 4-4z"/>','palette':'<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.7-3c-.5-.8 0-2 1-2H18a3 3 0 0 0 3-3 10 10 0 0 0-9-10z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.5" r="1"/><circle cx="16" cy="8" r="1"/>','users':'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  'reply':'<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>','trash-2':'<path d="M3 6h18m-2 0-1 14H6L5 6m4 0V4h6v2m-5 4v6m4-6v6"/>','thumb-up':'<path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm0 0 5-8a3 3 0 0 1 2 3l-1 5h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/>','heart':'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>','smile':'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>','annoyed':'<circle cx="12" cy="12" r="10"/><path d="M8 15h8M9 9l2 1m4-1-2 1"/>','frown':'<circle cx="12" cy="12" r="10"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01"/>','flame':'<path d="M8.5 14.5A4.5 4.5 0 0 0 13 19a5 5 0 0 0 5-5c0-3-2-5-4-8 0 3-2 4-2 4-1-3-3-5-3-5s-5 6-5 10a8 8 0 0 0 16 0"/>'
+};
+const btn = (text, onclick, className = '', title = '') => {
+  const b = el('button', { type: 'button', onclick, className, title, 'aria-label': title || String(text) });
+  const name = ICONS[text];
+  if (name && PATHS[name]) b.innerHTML = `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
+  else b.textContent = text;
+  return b;
+};
 
 let token = store.get('token'), S = null, conn = null, ice = [], events = null;
 let guildId = store.get('guild') || null, channelId = store.get('channel') || null;
@@ -521,7 +642,7 @@ function renderRail() {
 
 function renderSide() {
   const me = S.me;
-  $('mebar').replaceChildren(avatar(me, false, true), el('div', { className: 'grow' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn('⚙️', settings, 'ghost', 'Ayarlar'));
+  $('mebar').replaceChildren(avatar(me, false, true), el('div', { className: 'grow' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn(voice.muted ? '🔇' : '🎤', () => voice.channel ? toggleMute() : toast('Mikrofonu kullanmak için önce bir ses kanalına katıl.'), voice.muted ? 'off' : 'ghost', 'Mikrofon'), btn(voice.deaf ? '🔇' : '🎧', () => { if (!voice.channel) return toast('Kulaklığı kullanmak için önce bir ses kanalına katıl.'); voice.deaf = !voice.deaf; applyAudio(); sendVoice(); renderSide(); renderVoiceBar(); }, voice.deaf ? 'off' : 'ghost', 'Kulaklık'), btn('⚙️', settings, 'ghost', 'Ayarlar'));
   const g = guild();
   if (!g) {
     $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: 'Özel mesajlar' }), btn('✏️', newDm, 'ghost', 'Yeni mesaj'));
