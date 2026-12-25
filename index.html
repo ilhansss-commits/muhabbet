@@ -388,7 +388,7 @@ input:focus,textarea:focus{border-color:#8b5cff;box-shadow:0 0 0 3px #783dff25,0
 .modal-x:hover{background:#7b3cff25;color:#fff;box-shadow:0 0 16px #713cff35}
 .founder-badge{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:2px 7px;border:1px solid #8d78ff70;border-radius:999px;background:linear-gradient(100deg,#8c3cff20,#267fff16);color:#c7b6ff;font-size:8px;font-weight:900;letter-spacing:.1em;box-shadow:0 0 12px #723cff22}
 .member-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
-.member-crown{display:grid;place-items:center;width:22px;height:22px;flex:none;border:0;border-radius:0;background:transparent;color:#e5d7ff;font-size:19px;line-height:1;filter:drop-shadow(0 0 4px #9b70ff99) drop-shadow(0 0 9px #397fff66)}
+.member-crown{display:grid;place-items:center;width:25px;height:25px;border:1px solid #9b83ff50;border-radius:9px;color:#c8b8ff;background:#9b70ff12;font-size:17px;filter:drop-shadow(0 0 5px #8055ff66)}
 .status-mark{font-size:12px;vertical-align:middle;margin-left:2px}
 .invite-friends{border:1px solid #8b7cff30!important;border-radius:10px!important;color:#cfc5ff!important;background:#8b68ff12!important}
 .invite-friend-list{display:flex;flex-direction:column;gap:7px;max-height:40vh;overflow:auto;grid-column:1/-1}
@@ -407,7 +407,7 @@ input:focus,textarea:focus{border-color:#8b5cff;box-shadow:0 0 0 3px #783dff25,0
 .modal-x:hover{background:#7b3cff25;color:#fff;box-shadow:0 0 16px #713cff35}
 .founder-badge{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:2px 7px;border:1px solid #8d78ff70;border-radius:999px;background:linear-gradient(100deg,#8c3cff20,#267fff16);color:#c7b6ff;font-size:8px;font-weight:900;letter-spacing:.1em;box-shadow:0 0 12px #723cff22}
 .member-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
-.member-crown{display:grid;place-items:center;width:22px;height:22px;flex:none;border:0;border-radius:0;background:transparent;color:#e5d7ff;font-size:19px;line-height:1;filter:drop-shadow(0 0 4px #9b70ff99) drop-shadow(0 0 9px #397fff66)}
+.member-crown{display:grid;place-items:center;width:25px;height:25px;border:1px solid #9b83ff50;border-radius:9px;color:#c8b8ff;background:#9b70ff12;font-size:17px;filter:drop-shadow(0 0 5px #8055ff66)}
 .status-mark{font-size:12px;vertical-align:middle;margin-left:2px}
 .invite-friends{border:1px solid #8b7cff30!important;border-radius:10px!important;color:#cfc5ff!important;background:#8b68ff12!important}
 .invite-friend-list{display:flex;flex-direction:column;gap:7px;max-height:40vh;overflow:auto;grid-column:1/-1}
@@ -1119,10 +1119,10 @@ function renderMembers() {
 
   const memberRow = (u) => {
     const level = g ? memberLevel(g, u.id) : null;
-    // Roller zaten yukarıda kendi grup başlıkları altında gösteriliyor.
-    // Üye adının altında tekrar rol etiketi üretme.
+    const visibleRoles = rolesOf(g, u.id).filter(r => !/^(founder|kurucu)$/i.test(r.name));
     const copy = el('span', { className: 'member-copy' },
       el('span', { className: 'member-name-line' }, el('span', { className: 'member-name', textContent: u.name })),
+      visibleRoles.length ? el('span', { className: 'member-meta member-role-badges' }, ...visibleRoles.map(r=>el('span',{className:'role-chip',textContent:r.name,style:'--role-color:'+r.color}))) : null,
       g && el('span', { className: 'member-level', textContent: `Seviye ${level}` }));
     return el('div', { className: 'item member-row', onclick: () => profileCard(u) },
       avatar(u, false, true), copy,
@@ -1220,7 +1220,7 @@ async function submit() {
 }
 $('sendButton').onclick = submit;
 const mentionRoleButton = btn('@Rol',()=>{const g=guild();if(!g)return;const roles=g.roles||[];if(!roles.length){toast('Sunucuda henüz rol yok');return;}modal('Rol etiketle',roles.map(r=>btn(r.name,()=>{const t=$('text');t.value+=(t.value?' ':'')+`<@&${r.id}> `;t.focus();$('dialog').close();},'ghost')));},'ghost','Rol etiketle');
-$('composer').querySelector('.bar').insertBefore(mentionRoleButton,$('sendButton'));
+$('composer .bar').insertBefore(mentionRoleButton,$('sendButton'));
 function updateMentionButton(){const g=guild();mentionRoleButton.hidden=!(g&&may(g,'mention'));}
 const originalRenderHead=renderHead;
 
@@ -1782,28 +1782,28 @@ async function toggleVideo(kind) {
   let stream;
   try {
     stream = kind === 'cam'
-      ? await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } })
+      ? await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } } })
       : await navigator.mediaDevices.getDisplayMedia({
-          video: { frameRate: { ideal: 30, max: 60 } },
+          video: { frameRate: { ideal: 30, max: 30 } },
           audio: { suppressLocalAudioPlayback: false },
-          // Chromium ekran/tab sistem sesi yakalama seçenekleri.
-          systemAudio: 'include',
+          preferCurrentTab: false,
           selfBrowserSurface: 'exclude',
-          surfaceSwitching: 'include',
-          monitorTypeSurfaces: 'include'
+          surfaceSwitching: 'include'
         });
   } catch (e) {
-    console.warn('Ekran paylaşımı başlatılamadı:', e);
-    toast(e?.name === 'NotAllowedError' ? 'Ekran paylaşımı iptal edildi veya izin verilmedi' : 'Ekran paylaşımı başlatılamadı');
+    if (kind === 'screen' && e?.name !== 'NotAllowedError') toast('Ekran paylaşımı başlatılamadı: ' + (e?.message || 'tarayıcı hatası'));
     return;
   }
   if (voice.channel !== cid || voice[kind]) return stop(stream);
-  if (kind === 'screen' && !stream.getAudioTracks().length) {
-    toast('Görüntü paylaşılıyor; sistem sesi alınmadı. Paylaşım penceresinde “Sesi paylaş” seçeneğini açıp yeniden dene.');
-  }
+  const videoTrack = stream.getVideoTracks()[0];
+  if (!videoTrack) { stop(stream); return toast('Paylaşım kaynağından görüntü alınamadı'); }
   voice[kind] = stream;
-  stream.getVideoTracks()[0].onended = () => stopVideo(kind);
+  videoTrack.onended = () => stopVideo(kind);
   peers.forEach((p) => { p.senders[kind] = stream.getTracks().map((t) => p.pc.addTrack(t, stream)); });
+  if (kind === 'screen') {
+    if (stream.getAudioTracks().length) toast('Ekran paylaşılıyor; kaynak sistem sesini destekliyorsa sesi de aktarılıyor.');
+    else toast('Ekran paylaşılıyor. Seçtiğin pencere/tarayıcı sistem sesi vermedi; paylaşım penceresinde ses paylaşımını etkinleştir.');
+  }
   sendVoice();
   renderVoiceBar();
   renderStage();
@@ -1918,8 +1918,10 @@ function renderStage() {
   for (const [id, [label, stream]] of wanted) {
     let f = [...stage.children].find((x) => x.dataset.id === id);
     if (!f) {
-      const video = el('video', { autoplay: true, playsInline: true, muted: true, title: 'Tam ekran için tıkla' });
-      video.onclick = () => video.requestFullscreen?.();
+      const video = el('video', { autoplay: true, playsInline: true, muted: true, title: 'Tam ekran için çift tıkla' });
+      // Tek tıklama bazı tarayıcılarda fullscreen geçişi sırasında görüntüyü dondurabiliyor;
+      // tam ekranı çift tıklamaya alıp video elementini gereksiz yere yeniden oluşturmuyoruz.
+      video.addEventListener('dblclick', () => video.requestFullscreen?.().catch?.(() => {}));
       f = el('figure', {}, video, el('figcaption', { textContent: label }));
       f.dataset.id = id;
       stage.append(f);
