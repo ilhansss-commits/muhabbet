@@ -1782,15 +1782,26 @@ async function toggleVideo(kind) {
   const cid = voice.channel;
   let stream;
   try {
-    stream = kind === 'cam'
-      ? await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } } })
-      : await navigator.mediaDevices.getDisplayMedia({
-          video: { frameRate: { ideal: 30, max: 30 } },
-          audio: true,
-          preferCurrentTab: false,
-          selfBrowserSurface: 'exclude',
-          surfaceSwitching: 'include'
-        });
+    if (kind === 'cam') {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } } });
+    } else {
+      const displayOptions = {
+        video: { frameRate: { ideal: 30, max: 30 } },
+        preferCurrentTab: false,
+        selfBrowserSurface: 'exclude',
+        surfaceSwitching: 'include'
+      };
+      // Ses yakalama bazı Windows/Chrome kaynaklarında hata verip tüm paylaşımı
+      // engelleyebiliyor. Önce sesli dene, audio source hatasında görüntü-only dene.
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({ ...displayOptions, audio: true });
+      } catch (audioError) {
+        const msg = String(audioError?.message || '').toLowerCase();
+        if (!msg.includes('audio source') && !msg.includes('audio')) throw audioError;
+        stream = await navigator.mediaDevices.getDisplayMedia({ ...displayOptions, audio: false });
+        toast('Ekran paylaşılıyor ama sistem sesi yakalanamadı. Ses için Chrome sekmesini seçip “Sekme sesini paylaş” seçeneğini açmayı dene.');
+      }
+    }
   } catch (e) {
     if (kind === 'screen' && e?.name !== 'NotAllowedError') toast('Ekran paylaşımı başlatılamadı: ' + (e?.message || 'tarayıcı hatası'));
     return;
