@@ -425,6 +425,40 @@ input:focus,textarea:focus{border-color:#8b5cff;box-shadow:0 0 0 3px #783dff25,0
 .avatar[data-status=dnd]::after{content:'⊖';background:#38202a;color:#ff657a}
 .avatar[data-status=offline]::after,.avatar[data-status=invisible]::after{content:'○';background:#25283a;color:#aeb4c7}
 .channel-emoji{flex:none;font-size:14px;line-height:1;filter:drop-shadow(0 0 4px #8c6cff55)}
+
+/* Reference-inspired social home: wide left navigation, center feed, right widgets */
+#app.social-home{grid-template-columns:76px 194px minmax(520px,1fr)!important;background:#07091b}
+#app.social-home #side{display:flex!important;background:linear-gradient(180deg,#0b0c25,#090a1b);border-right:1px solid #25224d}
+#app.social-home #members{display:none!important}
+#app.social-home #main{grid-column:3;grid-row:1;background:#07091b;overflow:auto}
+#app.social-home #mainHead{height:76px;padding:0 26px;display:flex;gap:14px;align-items:center;background:#090a20;border-bottom:1px solid #24214c}
+#app.social-home #mainHead .social-global-search{max-width:720px;border-radius:30px;background:#10122d;border:1px solid #30265f;padding:14px 22px;color:#eee;box-shadow:inset 0 0 16px #09091c}
+#app.social-home #mainHead .social-user-chip{font-weight:700;color:#ddd;white-space:nowrap}
+#app.social-home #feedView{padding:24px 22px 50px;overflow:visible}
+#app.social-home .social-layout{width:100%;max-width:none;margin:0;display:grid;grid-template-columns:minmax(400px,1fr) 300px;gap:22px;align-items:start}
+#app.social-home .social-center{min-width:0;max-width:980px}
+#app.social-home .social-hero{display:none}
+#app.social-home .social-composer{border-color:#332b70;background:linear-gradient(140deg,#11143b,#0d1029);border-radius:20px;box-shadow:0 0 24px #4127a51b}
+#app.social-home .social-stories button{width:88px;height:88px;min-width:88px;border:3px solid #823cff;box-shadow:0 0 0 3px #20154b,0 0 20px #7d32ff55}
+#app.social-home .post-card{border:1px solid #2c2862;border-radius:20px;background:linear-gradient(145deg,#111431,#0b0e25);box-shadow:0 15px 40px #0005}
+#app.social-home .social-right{display:flex;flex-direction:column;gap:18px;position:sticky;top:12px}
+#app.social-home .social-side-card{padding:17px;border:1px solid #30275e;border-radius:20px;background:linear-gradient(145deg,#11132f,#0c0e24);box-shadow:0 12px 30px #0004}
+#app.social-home .social-side-card h3{margin:0 0 14px;color:#f1edff;font-size:14px;letter-spacing:0}
+#app.social-home .right-friend{display:flex;align-items:center;gap:10px;padding:8px 0}
+#app.social-home .right-friend .avatar{width:38px;height:38px;box-shadow:0 0 0 2px #7541ff}
+#app.social-home .right-friend-copy{display:flex;flex-direction:column;flex:1;min-width:0}
+#app.social-home .right-friend-copy b{font-size:12px;color:#f4f1ff}
+#app.social-home .right-friend-copy small{font-size:10px;color:#8b91b1}
+#app.social-home .popular-server{display:flex;align-items:center;gap:10px;margin:10px 0;padding:8px;border-radius:12px;background:#15163a}
+#app.social-home .popular-server b{flex:1;font-size:12px;color:#e9e5ff}
+#app.social-home .popular-server button{font-size:10px;padding:7px 9px}
+#app.social-home .server-emoji{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,#5635db,#1267ba);font-size:20px}
+#app.social-home .social-side-empty{color:#999bb9;font-size:12px}
+@media(max-width:1250px){#app.social-home{grid-template-columns:66px 175px minmax(0,1fr)!important}#app.social-home .social-layout{grid-template-columns:minmax(0,1fr) 260px}}
+@media(max-width:1000px){#app.social-home .social-layout{grid-template-columns:minmax(0,1fr)}#app.social-home .social-right{position:static;display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:850px){#app.social-home{grid-template-columns:64px minmax(0,1fr)!important}#app.social-home #side{display:none!important}#app.social-home #main{grid-column:2}#app.social-home .social-layout{grid-template-columns:1fr}#app.social-home .social-right{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:560px){#app.social-home #feedView{padding:12px}#app.social-home .social-right{grid-template-columns:1fr}#app.social-home #mainHead{padding:0 12px;height:60px}}
+
 </style>
 </head>
 <body>
@@ -770,7 +804,7 @@ const mobileMenu = (cls) => { const c = $('app').classList; const had = c.contai
 function render() {
   const dmHome = !guildId && !channelId && !socialMode;
   $('app').classList.toggle('dm-home', dmHome);
-  $('app').classList.toggle('social-home', !guildId && !channelId && !!socialMode);
+  $('app').classList.toggle('social-home', !!socialMode);
   renderRail();
   renderSide();
   if (socialMode) { renderSocial(); $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true; $('feedView').hidden = false; return; }
@@ -787,11 +821,12 @@ async function openSocial(mode) {
   // Social pages use the normal two-column shell: keep the account panel
   // anchored in the secondary sidebar instead of leaving it inside the icon rail.
   $('app').classList.remove('dm-home');
+  $('app').classList.add('social-home');
   renderRail();
   renderSide();
   $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true;
   $('feedView').hidden = false;
-  $('mainHead').replaceChildren(el('span',{className:'grow',textContent:socialMode==='explore'?'Keşfet':'Akış'}),btn('♧',showSocialNotifications,'ghost notification-trigger','Bildirimler'));
+  $('mainHead').replaceChildren(el('input',{className:'social-global-search',placeholder:'Kullanıcı, sunucu veya içerik ara…',ariaLabel:'Genel arama'}),btn('♧',showSocialNotifications,'ghost notification-trigger','Bildirimler'),btn('♙',()=>openSocial('following'),'ghost','Arkadaşlar'),el('span',{className:'social-user-chip',textContent:S.me.name+'  ✦'}));
   $('mainHead').lastElementChild.replaceChildren(el('span',{className:'bell-icon',textContent:'🔔'}));
   $('feedView').innerHTML = '<div class="social-loading">Muhabbet dünyası yükleniyor…</div>';
   try {
@@ -891,10 +926,11 @@ async function renderSocial() {
     el('p', { textContent: socialMode === 'explore' ? 'İlk paylaşımı sen yap ve Muhabbet’i canlandır.' : 'Keşfet’e göz atıp yeni insanları takip edebilirsin.' }),
     socialMode === 'following' && btn('Keşfet’e git', () => openSocial('explore'), 'main')
   );
-  root.replaceChildren(el('div', { className: 'social-wrap' },
-    ...(socialMode === 'following' ? [composer, storyStrip, tabs] : []), ...(cards.length ? cards : [empty]),
-    ...(socialMode === 'explore' ? [el('div', { className: 'social-explore-note', textContent: 'Herkese açık paylaşımlar · Muhabbet topluluğu' })] : [])
-  ));
+  const center = el('div',{className:'social-center'}, el('div',{className:'social-compose-card'},socialAvatar(S.me),el('div',{className:'social-compose-placeholder',textContent:'Ne düşünüyorsun?'}),btn('▧ Fotoğraf',()=>document.getElementById('socialText')?.focus(),'ghost')), ...(socialMode === 'following' ? [composer, storyStrip, tabs] : []), ...(cards.length ? cards : [empty]), ...(socialMode === 'explore' ? [el('div', { className: 'social-explore-note', textContent: 'Herkese açık paylaşımlar · Muhabbet topluluğu' })] : []));
+  const friendIds=[...new Set([...(socialFollowing||[]),...(socialFollowers||[])])].slice(0,8);
+  const friends=friendIds.map(id=>{const u=userOf(id);return el('div',{className:'right-friend'},socialAvatar(u),el('div',{className:'right-friend-copy'},el('b',{textContent:u.name}),el('small',{textContent:'Şu an aktif'})),btn('•••',()=>modal(u.name,[el('p',{textContent:'Arkadaş profili'}),btn('Mesaj gönder',()=>{toast('Mesajlar bölümünden kullanıcıya yazabilirsin');},'main')]),'ghost'));});
+  const right=el('aside',{className:'social-right'},el('section',{className:'social-side-card'},el('h3',{textContent:'Çevrimiçi Arkadaşların'}),...(friends.length?friends:[el('p',{className:'social-side-empty',textContent:'Arkadaşların burada görünecek.'})]),btn('Tüm arkadaşlarını gör',()=>openSocial('following'),'ghost')),el('section',{className:'social-side-card'},el('h3',{textContent:'Popüler Sunucular'}),...['Oyun Dünyası','Sohbet Odası','Anime Evreni'].map((name,i)=>el('div',{className:'popular-server'},el('span',{className:'server-emoji',textContent:['🎮','💬','🌸'][i]}),el('b',{textContent:name}),btn('Katıl',()=>{toast('Sunucular bölümünden toplulukları keşfedebilirsin');},'main')))));
+  root.replaceChildren(el('div', { className: 'social-wrap social-layout' },center,right));
 }
 async function refreshSocial(){const d=await api('feedList',{mode:socialMode});socialPosts=d.posts;socialFollowing=d.following;socialFollowers=d.followers;renderSocial();}
 async function showSocialNotifications(){try{const d=await api('feedNotifications');modal('Bildirimler',d.notifications.length?d.notifications.map(n=>el('div',{className:'notification-row'},socialAvatar(n.author),el('span',{textContent:(n.author?.name||'Bir kullanıcı')+({like:' gönderini beğendi',comment:' gönderine yorum yaptı',follow:' seni takip etmeye başladı',follow_request:' sana takip isteği gönderdi',follow_accepted:' takip isteğini kabul etti',story_view:' hikâyeni görüntüledi'}[n.type]||' etkileşimde bulundu')}))):[el('p',{textContent:'Henüz bildirimin yok.'})]);}catch(e){toast(e.message);}}
@@ -1990,36 +2026,3 @@ start();
 </script>
 </body>
 </html>
-
-<!-- Reference-inspired social home visual pass (styles only; preserves app behavior) -->
-<style>
-/* Neon Muhabbet social dashboard */
-#app.social-home{grid-template-columns:268px minmax(0,1fr) 332px!important;background:#07091a}
-#app.social-home #rail{grid-column:1;grid-row:1;width:268px;align-items:stretch;padding:22px 18px;gap:9px;background:linear-gradient(180deg,#08091b,#0b0d22);border-right:1px solid #5745b733}
-#app.social-home #rail button{width:100%;height:53px;border-radius:15px;display:flex;align-items:center;justify-content:flex-start;gap:15px;padding:0 17px;font-size:15px;background:transparent;color:#bcb9e5;border:1px solid transparent;box-shadow:none}
-#app.social-home #rail button:after{content:attr(title);font-size:14px;font-weight:600;white-space:nowrap}
-#app.social-home #rail button:hover,#app.social-home #rail button.on{background:linear-gradient(100deg,#7d2cff35,#245dff25);border-color:#956bff38;color:#fff;box-shadow:0 4px 18px #28135b35}
-#app.social-home #rail button.on:before{left:-18px;top:10px;height:32px;width:4px}
-#app.social-home #rail button[title="Sunucu oluştur veya katıl"]{margin-top:auto;justify-content:center;background:linear-gradient(105deg,#812cff,#5548ff 52%,#168bff);color:#fff}
-#app.social-home #rail button[title="Sunucu oluştur veya katıl"]:after{content:"Sunucu oluştur / katıl"}
-#app.social-home #rail button .dot{right:12px;top:12px;bottom:auto}
-#app.social-home #main{grid-column:2;grid-row:1;min-width:0;background:radial-gradient(ellipse at 45% -10%,#25206b44,transparent 50%),#080a1c}
-#app.social-home #side{display:none!important}#app.social-home #members{display:flex!important;grid-column:3;grid-row:1;flex-direction:column;padding:18px 15px;background:linear-gradient(180deg,#0b0d21,#090b1d);border-left:1px solid #594ba42d}
-#app.social-home #mainHead{height:76px;padding:0 26px;background:#090b1dcc;border-bottom:1px solid #7064c52a;display:flex;align-items:center}
-#app.social-home #mainHead:before{content:"⌕  Kullanıcı, sunucu veya içerik ara…";display:flex;align-items:center;flex:1;max-width:850px;height:51px;padding:0 23px;border:1px solid #7667d84c;border-radius:30px;background:linear-gradient(120deg,#11142e,#10152d);color:#aaa9ce;font-size:15px;box-shadow:0 8px 25px #02031345,inset 0 1px #ffffff08}
-#app.social-home #mainHead>*{margin-left:14px}
-#app.social-home #feedView{padding:28px clamp(18px,2.4vw,36px) 55px}
-#app.social-home .social-wrap{width:min(100%,980px)}
-#app.social-home .social-composer{border-radius:20px;padding:21px;background:linear-gradient(145deg,#11142eeb,#0c1025f5);box-shadow:0 14px 38px #02031375,inset 0 1px #ffffff08}
-#app.social-home .social-composer textarea{min-height:50px;background:transparent;border:0;font-size:16px}
-#app.social-home .social-stories{gap:17px!important;padding:10px 4px 22px!important;justify-content:flex-start}
-#app.social-home .social-stories button{width:94px;height:94px;min-width:94px;border-width:3px;box-shadow:0 0 0 3px #1d1646,0 0 20px #7138ff5c}
-#app.social-home .post-card{border-radius:20px;padding:20px;margin-bottom:20px}
-#app.social-home .post-image{width:100%;max-height:420px;object-fit:cover}
-#app.social-home #members:before{content:"♧  Çevrimiçi Arkadaşların";font-size:16px;font-weight:750;color:#f0efff;padding:8px 5px 15px;border-bottom:1px solid #8173d526;margin-bottom:10px}
-#app.social-home #members .member-row{min-height:56px}
-#app.social-home #members .member-role-heading{margin-top:12px}
-@media(max-width:1150px){#app.social-home{grid-template-columns:230px minmax(0,1fr) 280px!important}#app.social-home #rail{width:230px;padding:18px 13px}}
-@media(max-width:900px){#app.social-home{grid-template-columns:230px minmax(0,1fr)!important}#app.social-home #members{display:none!important}}
-@media(max-width:650px){#app.social-home{grid-template-columns:62px minmax(0,1fr)!important}#app.social-home #rail{width:62px;padding:12px 5px}#app.social-home #rail button{width:50px;height:50px;padding:0;justify-content:center;font-size:17px}#app.social-home #rail button:after{display:none}#app.social-home #mainHead{padding:0 10px;height:58px}#app.social-home #mainHead:before{font-size:12px;padding:0 12px;height:42px}#app.social-home #feedView{padding:14px 10px 35px}}
-</style>
