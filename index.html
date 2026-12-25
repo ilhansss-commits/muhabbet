@@ -380,43 +380,13 @@ input:focus,textarea:focus{border-color:#8b5cff;box-shadow:0 0 0 3px #783dff25,0
 @media(max-width:620px){.settings-dialog form{grid-template-columns:1fr}.settings-dialog form>h2,.settings-dialog form>.settings-section-title,.settings-dialog form>div[style*="justify-content:flex-end"]{grid-column:1}}
 
 
-/* Additional violet-electric account, invite and channel details */
-.modal-heading{display:flex;align-items:center;gap:12px;justify-content:space-between;grid-column:1/-1;margin-bottom:4px}
-.role-mention{display:inline-flex;padding:1px 5px;border-radius:5px;background:#713cff2a;color:#c7b5ff;font-weight:750}
-.modal-heading h2{min-width:0;flex:1}
-.modal-x{width:36px;height:36px;min-width:36px;padding:0;border-radius:11px;background:#ffffff08;border:1px solid #8c7cff35;color:#c9c3ff;font-size:25px;line-height:1}
-.modal-x:hover{background:#7b3cff25;color:#fff;box-shadow:0 0 16px #713cff35}
-.founder-badge{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:2px 7px;border:1px solid #8d78ff70;border-radius:999px;background:linear-gradient(100deg,#8c3cff20,#267fff16);color:#c7b6ff;font-size:8px;font-weight:900;letter-spacing:.1em;box-shadow:0 0 12px #723cff22}
-.member-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
-.member-crown{display:grid;place-items:center;width:25px;height:25px;border:1px solid #9b83ff50;border-radius:9px;color:#c8b8ff;background:#9b70ff12;font-size:17px;filter:drop-shadow(0 0 5px #8055ff66)}
-.status-mark{font-size:12px;vertical-align:middle;margin-left:2px}
-.invite-friends{border:1px solid #8b7cff30!important;border-radius:10px!important;color:#cfc5ff!important;background:#8b68ff12!important}
-.invite-friend-list{display:flex;flex-direction:column;gap:7px;max-height:40vh;overflow:auto;grid-column:1/-1}
-.invite-friend-list .manager-member{min-width:0}
-.channel-glyph{width:19px;min-width:19px;text-align:center;font-size:17px;color:#a99aff}
-.channel-item[data-type=voice] .channel-glyph{color:#52bfff}
-.notification-trigger{background:#ffffff08!important;backdrop-filter:blur(18px);border:1px solid #9284ff55!important;box-shadow:inset 0 1px #ffffff12,0 0 16px #714cff16}
-.notification-trigger .bell-icon{font-size:19px;color:#d8d0ff;filter:grayscale(1) brightness(1.7) drop-shadow(0 0 6px #8d6aff88)}
-
-
-/* Additional violet-electric account, invite and channel details */
-.modal-heading{display:flex;align-items:center;gap:12px;justify-content:space-between;grid-column:1/-1;margin-bottom:4px}
-.role-mention{display:inline-flex;padding:1px 5px;border-radius:5px;background:#713cff2a;color:#c7b5ff;font-weight:750}
-.modal-heading h2{min-width:0;flex:1}
-.modal-x{width:36px;height:36px;min-width:36px;padding:0;border-radius:11px;background:#ffffff08;border:1px solid #8c7cff35;color:#c9c3ff;font-size:25px;line-height:1}
-.modal-x:hover{background:#7b3cff25;color:#fff;box-shadow:0 0 16px #713cff35}
-.founder-badge{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:2px 7px;border:1px solid #8d78ff70;border-radius:999px;background:linear-gradient(100deg,#8c3cff20,#267fff16);color:#c7b6ff;font-size:8px;font-weight:900;letter-spacing:.1em;box-shadow:0 0 12px #723cff22}
-.member-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
-.member-crown{display:grid;place-items:center;width:25px;height:25px;border:1px solid #9b83ff50;border-radius:9px;color:#c8b8ff;background:#9b70ff12;font-size:17px;filter:drop-shadow(0 0 5px #8055ff66)}
-.status-mark{font-size:12px;vertical-align:middle;margin-left:2px}
-.invite-friends{border:1px solid #8b7cff30!important;border-radius:10px!important;color:#cfc5ff!important;background:#8b68ff12!important}
-.invite-friend-list{display:flex;flex-direction:column;gap:7px;max-height:40vh;overflow:auto;grid-column:1/-1}
-.invite-friend-list .manager-member{min-width:0}
-.channel-glyph{width:19px;min-width:19px;text-align:center;font-size:17px;color:#a99aff}
-.channel-item[data-type=voice] .channel-glyph{color:#52bfff}
-.notification-trigger{background:#ffffff08!important;backdrop-filter:blur(18px);border:1px solid #9284ff55!important;box-shadow:inset 0 1px #ffffff12,0 0 16px #714cff16}
-.notification-trigger .bell-icon{font-size:19px;color:#d8d0ff;filter:grayscale(1) brightness(1.7) drop-shadow(0 0 6px #8d6aff88)}
-
+/* Member status is shown only inside the avatar's existing lower-right dot. */
+.member-row .avatar[data-status]::after{display:grid;place-items:center;box-sizing:border-box;font-size:9px;font-weight:800;line-height:1}
+.member-row .avatar[data-status=online]::after{content:'';background:#20d997}
+.member-row .avatar[data-status=idle]::after{content:'☾';background:#302844;color:#ffd36b}
+.member-row .avatar[data-status=dnd]::after{content:'⊖';background:#3b202b;color:#ff7187}
+.member-row .avatar[data-status=offline]::after,.member-row .avatar[data-status=invisible]::after{content:'○';background:#25283a;color:#aeb4c7}
+.channel-emoji{flex:none;font-size:14px;line-height:1;filter:drop-shadow(0 0 4px #8c6cff55)}
 </style>
 </head>
 <body>
@@ -511,7 +481,8 @@ document.documentElement.dataset.theme = store.get('theme') || 'koyu';
 async function api(op, data = {}) {
   const r = await fetch('/api/rpc', { method: 'POST', body: JSON.stringify({ ...data, op, token, conn }) });
   const d = await r.json().catch(() => ({ error: 'Sunucuya ulaşılamadı' }));
-  if (!r.ok) { const error = new Error(d.error || 'İstek başarısız'); error.status = r.status; throw error; }
+  if (r.status === 401 && S) logoutLocal();
+  if (!r.ok) throw new Error(d.error);
   return d;
 }
 const run = (op, data) => api(op, data).catch((e) => toast(e.message));
@@ -591,21 +562,7 @@ async function start() {
   if (!token) return showAuth();
   let ticket;
   try { ({ ticket } = await api('ticket')); }
-  catch (error) {
-    // Geçersiz/eski oturumda hem auth hem app gizli kalmasın: giriş ekranına dön.
-    if (error?.status === 401) {
-      token = null; S = null; conn = null;
-      store.set('token', null);
-      showAuth();
-      $('authError').textContent = 'Oturum süren dolmuş. Lütfen tekrar giriş yap.';
-      return;
-    }
-    // Geçici ağ/servis hatalarında boş koyu ekran yerine bağlantı bilgisi göster.
-    showAuth();
-    $('authError').textContent = 'Sunucuya bağlanılamadı. Bağlantı yeniden deneniyor…';
-    if (token) retry = setTimeout(start, 3000);
-    return;
-  }
+  catch { if (token) retry = setTimeout(start, 3000); return; }
   events?.close();
   events = new EventSource('/api/events?ticket=' + ticket);
   const on = (name, fn) => events.addEventListener(name, (e) => fn(JSON.parse(e.data)));
@@ -637,14 +594,7 @@ async function start() {
   on('sound', ({ sound, user }) => { if (!voice.deaf) playSound(sound, volumes[user] ?? 1); });
   on('draw', (d) => { if (d.channel === boardChannel) { if (d.clear) boardClear(); else drawLine(d.line); } });
   on('voiceKick', () => leaveVoice(false));
-  events.onerror = () => {
-    events.close();
-    if (!S) {
-      showAuth();
-      $('authError').textContent = 'Canlı bağlantı kurulamadı. Yeniden deneniyor…';
-    }
-    retry = setTimeout(start, 3000);
-  };
+  events.onerror = () => { events.close(); retry = setTimeout(start, 3000); };
 }
 
 let joinedInvite = false;
@@ -691,7 +641,7 @@ async function onSync(data) {
 const guild = () => S.guilds.find((g) => g.id === guildId);
 const may = (g, perm) => !!g && g.perms.includes(perm);
 const rolesOf = (g, id) => (g ? g.roles.filter((r) => g.memberRoles[id]?.includes(r.id)) : []);
-const PERM_NAMES = [['channels', 'Kanalları yönet'], ['messages', 'Mesajları sil ve sabitle'], ['kick', 'Üye at, yasakla, sustur'], ['manage', 'Sunucuyu ve botları yönet'], ['voice', 'Ses kanalındaki üyeleri yukarı/aşağı taşı'], ['mention', 'Rol etiketleme']];
+const PERM_NAMES = [['channels', 'Kanalları yönet'], ['messages', 'Mesajları sil ve sabitle'], ['kick', 'Üye at, yasakla, sustur'], ['manage', 'Sunucuyu ve botları yönet'], ['voice', 'Ses kanalındaki üyeleri yukarı/aşağı taşı']];
 const check = (text, checked) => { const box = el('input', { type: 'checkbox', checked }); return { box, row: el('label', { className: 'check' }, box, text) }; };
 const userOf = (id) => S.users[id] || { id, name: 'Silinmiş kullanıcı', username: '?', status: 'offline' };
 const dmOther = (dm) => userOf(dm.users.find((u) => u !== S.me.id));
@@ -739,7 +689,7 @@ const unread = (cid) => cid !== channelId && (S.last[cid] || 0) > (read[cid] || 
 
 // ---------- Çizim ----------
 function statusMark(status) {
-  const symbols = { online: '●', idle: '☾', dnd: '⊖', offline: '○', invisible: '○' };
+  const symbols = { online: '●', idle: '◷', dnd: '⊖', offline: '○', invisible: '○' };
   const key = status === 'invisible' ? 'offline' : (status || 'offline');
   return el('span', { className: 'status-mark ' + key, title: ({online:'Çevrimiçi',idle:'Boşta',dnd:'Rahatsız etmeyin',offline:'Çevrimdışı'})[key], textContent: symbols[key] || '○' });
 }
@@ -767,7 +717,7 @@ function render() {
   if (socialMode) { renderSocial(); $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true; $('feedView').hidden = false; return; }
   $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = false;
   $('feedView').hidden = true;
-  renderHead(); updateMentionButton(); renderMessages(); renderMembers(); renderVoiceBar(); renderStage();
+  renderHead(); renderMessages(); renderMembers(); renderVoiceBar(); renderStage();
 }
 
 async function openSocial(mode) {
@@ -783,7 +733,7 @@ async function openSocial(mode) {
   $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true;
   $('feedView').hidden = false;
   $('mainHead').replaceChildren(el('span',{className:'grow',textContent:socialMode==='explore'?'Keşfet':'Akış'}),btn('♧',showSocialNotifications,'ghost notification-trigger','Bildirimler'));
-  $('mainHead').lastElementChild.replaceChildren(el('span',{className:'bell-icon',textContent:'🔔'}));
+  $('mainHead').lastElementChild.textContent='🔔';
   $('feedView').innerHTML = '<div class="social-loading">Muhabbet dünyası yükleniyor…</div>';
   try {
     const modeAtRequest = socialMode;
@@ -934,18 +884,17 @@ function renderSide() {
     return;
   }
   const manage = may(g, 'channels');
-  $('sideHead').className = 'head' + (g.banner ? ' server-head' : ''); $('sideHead').style.backgroundImage = g.banner ? `linear-gradient(90deg,#17181dcc,#24252acc),url(/media/${g.banner})` : ''; $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: g.name }), btn('＋', () => invite(g), 'ghost invite-friends', 'Arkadaşlarını davet et'), btn('⋯', () => guildSettings(g), 'ghost', 'Sunucu ayarları'));
+  $('sideHead').className = 'head' + (g.banner ? ' server-head' : ''); $('sideHead').style.backgroundImage = g.banner ? `linear-gradient(90deg,#17181dcc,#24252acc),url(/media/${g.banner})` : ''; $('sideHead').replaceChildren(el('span', { className: 'grow', textContent: g.name }), btn('👋', () => invite(g), 'ghost', 'Davet et'), btn('⋯', () => guildSettings(g), 'ghost', 'Sunucu ayarları'));
   const channels = g.channels || [];
   const categories = g.categories || [];
   const renderChannel = (c) => {
     const isVoice = c.type === 'voice';
     const inCall = isVoice ? S.voice.filter((v) => v.channel === c.id) : [];
-    const glyph = c.type === 'rules' ? '▤' : c.type === 'announcement' ? '◉' : c.type === 'poll' ? '▦' : c.type === 'event' ? '◇' : isVoice ? '◖' : '#';
+    const glyph = c.type === 'rules' ? '▤' : c.type === 'announcement' ? '◉' : isVoice ? '◖' : '#';
     const row = el('div', { className: `item channel-item${c.id === channelId || c.id === voice.channel ? ' on' : ''}${!isVoice && unread(c.id) ? ' unread' : ''}` },
-      el('span', { className: 'channel-glyph', textContent: glyph }), el('span', { className: 'grow', textContent: c.name }),
+      el('span', { className: 'channel-glyph', textContent: glyph }), c.emoji && el('span', { className: 'channel-emoji', textContent: c.emoji }), el('span', { className: 'grow', textContent: c.name }),
       (c.roles?.length > 0 || c.locked) && el('span', { className: 'channel-lock', textContent: '⌑' }),
       manage && btn('⚙', (e) => { e.stopPropagation(); channelSettings(g, c); }, 'ghost channel-config', 'Kanal ayarları'));
-    row.dataset.type = c.type;
     row.onclick = () => { if (isVoice) joinVoice(c.id); else openChannel(g.id, c.id); mobileMenu(); };
     return [row, ...inCall.map((v) => {
       const u = userOf(v.user);
@@ -982,10 +931,8 @@ function renderHead() {
   let title = !g && !channelId ? 'Mesajlar' : 'Hoş geldin';
   if (channelId) title = g ? '# ' + (g.channels.find((c) => c.id === channelId)?.name || '') : '@ ' + dmOther(S.dms.find((d) => d.id === channelId) || { users: [] }).name;
   const dmCall = channelId && !g && voice.channel !== channelId;
-  const activeChannel = g?.channels.find(c=>c.id===channelId);
-  const channelActions = activeChannel?.type==='poll' ? btn('▦ Anket oluştur',()=>createChannelPoll(channelId),'main') : activeChannel?.type==='event' ? btn('◇ Etkinlik oluştur',()=>createChannelEvent(channelId),'main') : null;
   $('mainHead').replaceChildren(...[btn('☰', () => mobileMenu('menu'), 'ghost mobile', 'Menü'), el('span', { className: 'grow', textContent: title }),
-    channelActions, dmCall && btn('📞 Ara', () => joinVoice(channelId), 'main'),
+    dmCall && btn('📞 Ara', () => joinVoice(channelId), 'main'),
     channelId && btn('🔍', searchDialog, 'ghost', 'Ara'), channelId && btn('📌', pinsDialog, 'ghost', 'Sabitlenenler'), channelId && btn('🎨', openBoard, 'ghost', 'Çizim tahtası'), g && btn('👥', () => mobileMenu('people'), 'ghost mobile', 'Üyeler')].filter(Boolean));
   $('composer').hidden = !channelId;
   $('text').placeholder = 'Mesaj yaz';
@@ -993,31 +940,12 @@ function renderHead() {
 
 function linkify(text) {
   const g=guild(), custom=g?.emojis||[];
-  return text.split(/(https?:\/\/[^\s]+|:[a-z0-9_]{2,24}:|<@&[a-f0-9]+>)/gi).map((part) => {
-    if(/^https?:\/\//i.test(part)) return el('a',{href:part,textContent:part,target:'_blank',rel:'noopener noreferrer'});
-    const roleTag=part.match(/^<@&([a-f0-9]+)>$/i);
-    if(roleTag){const role=g?.roles.find(r=>r.id===roleTag[1]);return el('span',{className:'role-mention',textContent:'@'+(role?.name||'rol')});}
-    const match=part.match(/^:([a-z0-9_]{2,24}):$/i); const item=match&&custom.find(x=>x.name===match[1]);
-    return item?el('img',{src:'/media/'+item.image,alt:':'+item.name+':',title:item.name,style:'width:26px;height:26px;vertical-align:middle;display:inline-block'}):part;
-  });
+  return text.split(/(https?:\/\/[^\s]+|:[a-z0-9_]{2,24}:)/gi).map((part, i) => { if(/^https?:\/\//i.test(part)) return el('a',{href:part,textContent:part,target:'_blank',rel:'noopener noreferrer'}); const match=part.match(/^:([a-z0-9_]{2,24}):$/i); const item=match&&custom.find(x=>x.name===match[1]); return item?el('img',{src:'/media/'+item.image,alt:':'+item.name+':',title:item.name,style:'width:26px;height:26px;vertical-align:middle;display:inline-block'}):part; });
 }
 function openReactionPicker(message) {
   const emojis=Object.values(EMOJI_GROUPS).join(' ').split(' ').filter(Boolean);
   modal('Tepki seç', [el('div',{className:'emoji-picker-grid'},...emojis.map(emoji=>btn(emoji,async()=>{try{await api('react',{channel:channelId,id:message.id,emoji});$('dialog').close();}catch(e){toast(e.message);}},'',emoji)))]);
 }
-function createChannelPoll(cid) {
-  const question=el('input',{placeholder:'Anket sorusu',maxLength:200,required:true});
-  const opts=[el('input',{placeholder:'1. seçenek',maxLength:80,required:true}),el('input',{placeholder:'2. seçenek',maxLength:80,required:true})];
-  const more=btn('＋ Seçenek ekle',()=>{if(opts.length>=6)return toast('En fazla 6 seçenek ekleyebilirsin');const f=el('input',{placeholder:(opts.length+1)+'. seçenek',maxLength:80,required:true});opts.push(f);more.before(f);},'ghost');
-  modal('Yeni anket',[field('Soru',question),...opts,more],'Anketi paylaş',async()=>{const values=opts.map(x=>x.value.trim()).filter(Boolean);if(values.length<2)throw new Error('En az iki seçenek gerekli');await api('message',{channel:cid,text:'/anket '+[question.value,...values].join(' | ')});toast('Anket paylaşıldı');});
-}
-function createChannelEvent(cid) {
-  const title=el('input',{placeholder:'Etkinlik adı',maxLength:100,required:true});
-  const when=el('input',{type:'datetime-local',required:true});
-  const details=el('textarea',{placeholder:'Etkinlik açıklaması ve katılım bilgileri',maxLength:1000,rows:4});
-  modal('Etkinlik oluştur',[field('Etkinlik adı',title),field('Tarih ve saat',when),field('Açıklama',details)],'Etkinliği paylaş',async()=>{if(!when.value)throw new Error('Etkinlik tarihi gerekli');const date=new Date(when.value);if(Number.isNaN(date.getTime()))throw new Error('Tarih geçersiz');await api('message',{channel:cid,text:`◇ ${title.value.trim()}\n📅 ${date.toLocaleString('tr-TR')}\n${details.value.trim()}`});toast('Etkinlik paylaşıldı');});
-}
-
 function renderMessages() {
   const box = $('messages');
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
@@ -1109,15 +1037,13 @@ function renderMembers() {
 
   const memberRow = (u) => {
     const level = g ? memberLevel(g, u.id) : null;
-    const isFounder = g?.owner === u.id || rolesOf(g, u.id).some(r => /^(founder|kurucu)$/i.test(r.name));
-    const visibleRoles = rolesOf(g, u.id).filter(r => !/^(founder|kurucu)$/i.test(r.name));
     const copy = el('span', { className: 'member-copy' },
-      el('span', { className: 'member-name-line' }, el('span', { className: 'member-name', textContent: u.name }), isFounder && el('span', { className: 'founder-badge', title: 'Kurucu', textContent: '✧ KURUCU' })),
-      visibleRoles.length ? el('span', { className: 'member-meta member-role-badges' }, ...visibleRoles.map(r=>el('span',{className:'role-chip',textContent:r.name,style:'--role-color:'+r.color}))) : null,
-      g && el('span', { className: 'member-level', textContent: `Seviye ${level} · ` }, statusMark(u.status)));
+      el('span', { className: 'member-name', textContent: u.name }),
+      g && rolesOf(g, u.id).length ? el('span', { className: 'member-meta member-role-badges' }, ...roleBadges(g, u.id)) : null,
+      g && el('span', { className: 'member-level', textContent: `Seviye ${level}` }));
     return el('div', { className: 'item member-row', onclick: () => profileCard(u) },
       avatar(u, false, true), copy,
-      g?.owner === u.id && el('span', { className: 'member-crown', textContent: '♛', title: 'Sunucu sahibi' }));
+      g?.owner === u.id && el('span', { className: 'member-crown', textContent: '👑', title: 'Sunucu sahibi' }));
   };
 
   const roleSections = (list, offline = false) => {
@@ -1185,10 +1111,7 @@ function onMessage({ channel, message }) {
     if (mine || atBottom) box.scrollTop = box.scrollHeight;
   }
   const isDm = S.dms.some((d) => d.id === channel);
-  const mentionedRoles = [...String(message.text||'').matchAll(/<@&([a-f0-9]+)>/gi)].map(m=>m[1]);
-  const myGuild = S.guilds.find(g=>g.channels.some(c=>c.id===channel));
-  const roleMentioned = !!myGuild && mentionedRoles.some(id=>(myGuild.memberRoles[S.me.id]||[]).includes(id));
-  if (!mine && (isDm || message.text.includes('@' + S.me.username) || roleMentioned) && S.me.status !== 'dnd' && (document.hidden || channel !== channelId)) {
+  if (!mine && (isDm || message.text.includes('@' + S.me.username)) && S.me.status !== 'dnd' && (document.hidden || channel !== channelId)) {
     beep(520);
     notify(message.bot || S.users[message.user]?.name || 'Yeni mesaj', message.text || 'Dosya gönderdi');
   }
@@ -1210,12 +1133,6 @@ async function submit() {
   catch (e) { $('text').value = text; toast(e.message); }
 }
 $('sendButton').onclick = submit;
-const mentionRoleButton = btn('@Rol',()=>{const g=guild();if(!g)return;const roles=g.roles||[];if(!roles.length){toast('Sunucuda henüz rol yok');return;}modal('Rol etiketle',roles.map(r=>btn(r.name,()=>{const t=$('text');t.value+=(t.value?' ':'')+`<@&${r.id}> `;t.focus();$('dialog').close();},'ghost')));},'ghost','Rol etiketle');
-$('composer .bar').insertBefore(mentionRoleButton,$('sendButton'));
-function updateMentionButton(){const g=guild();mentionRoleButton.hidden=!(g&&may(g,'mention'));}
-const originalRenderHead=renderHead;
-
-
 let typed = 0;
 $('text').onkeydown = (e) => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
@@ -1421,8 +1338,7 @@ $('dialog').addEventListener('close', () => { if ($('dialog').open) return; $('d
 
 // ---------- Pencereler ----------
 function modal(title, content, okLabel, onOk) {
-  const modalHead = el('div', { className: 'modal-heading' }, el('h2', { textContent: title }), btn('×', () => $('dialog').close(), 'modal-x', 'Pencereyi kapat'));
-  const form = el('form', {}, modalHead, ...content, el('div', { style: 'display:flex;gap:8px;justify-content:flex-end' },
+  const form = el('form', {}, el('h2', { textContent: title }), ...content, el('div', { style: 'display:flex;gap:8px;justify-content:flex-end' },
     btn('Kapat', () => $('dialog').close()), onOk && el('button', { className: 'main', textContent: okLabel })));
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -1445,8 +1361,8 @@ function addGuild() {
 }
 function addChannel(g, defaultType = 'text', defaultCategory = '') {
   const name = el('input', { placeholder: 'kanal-adi', maxLength: 24, required: true });
-  const emoji = el('input',{placeholder:'Emoji (isteğe bağlı) · örn. 🎮',maxLength:8});
-  const type = el('select', {}, ...[['text','Metin kanalı'],['poll','Anket kanalı'],['event','Etkinlik kanalı'],['rules','Kurallar kanalı'],['announcement','Duyuru kanalı'],['voice','Ses kanalı']].map(([v,t]) => el('option',{value:v,textContent:t})));
+  const emoji = el('input', { placeholder: 'Örn. 🎮 (isteğe bağlı)', maxLength: 8 });
+  const type = el('select', {}, ...[['text','Metin kanalı'],['rules','Kurallar kanalı'],['announcement','Duyuru kanalı'],['voice','Ses kanalı']].map(([v,t]) => el('option',{value:v,textContent:t})));
   type.value = defaultType;
   const category = el('select');
   const fillCategories = (preferred = '') => {
@@ -1456,9 +1372,9 @@ function addChannel(g, defaultType = 'text', defaultCategory = '') {
   };
   fillCategories(defaultCategory);
   const preview = el('div',{className:'channel-type-note',textContent:'Metin kanalı: herkes yazabilir ve dosya paylaşabilir.'});
-  const notes = {text:'Metin kanalı: sohbet, bağlantı ve dosya paylaşımı.',poll:'Anket kanalı: /anket Soru | Seçenek 1 | Seçenek 2 komutuyla anket paylaş.',event:'Etkinlik kanalı: etkinlik duyurularını, tarih ve ayrıntıları burada paylaş.',rules:'Kurallar: salt okunur kanal; yalnız yetkililer mesaj gönderebilir.',announcement:'Duyuru: önemli haberler ve topluluk güncellemeleri.',voice:'Ses kanalı: sesli görüşme, kamera ve ekran paylaşımı.'};
+  const notes = {text:'Metin kanalı: sohbet, bağlantı ve dosya paylaşımı.',rules:'Kurallar: salt okunur kanal; yalnız yetkililer mesaj gönderebilir.',announcement:'Duyuru: önemli haberler ve topluluk güncellemeleri.',voice:'Ses kanalı: sesli görüşme, kamera ve ekran paylaşımı.'};
   type.onchange = () => { preview.textContent = notes[type.value]; fillCategories(); };
-  modal('Kanal oluştur', [el('div',{className:'settings-section-title',textContent:'YENİ KANAL'}), field('Kanal adı', name), field('Kanal emojisi', emoji), field('Kanal türü', type), field('Kategori', category), preview], 'Kanal oluştur', () => api('channelAdd', { guild:g.id, type:type.value, name:(emoji.value.trim()?emoji.value.trim()+' ':'')+name.value, category:category.value }));
+  modal('Kanal oluştur', [el('div',{className:'settings-section-title',textContent:'YENİ KANAL'}), field('Kanal adı', name), field('Kanal emojisi', emoji), field('Kanal türü', type), field('Kategori', category), preview], 'Kanal oluştur', () => api('channelAdd', { guild:g.id, type:type.value, name:name.value, emoji:emoji.value.trim(), category:category.value }));
   $('dialog').classList.add('wide','settings-dialog');
 }
 function addCategory(g) {
@@ -1472,30 +1388,27 @@ function categorySettings(g, cat) {
   const name = el('input',{value:cat.name,maxLength:30,required:true});
   modal('Kategori ayarları',[field('Kategori adı',name),el('p',{className:'channel-type-note',textContent:'Kategoriyi silersen içindeki kanallar silinmez; kategorisiz kalırlar.'}),btn('Kategoriyi sil',()=>{if(confirm(`“${cat.name}” kategorisi silinsin mi?`)){run('categoryDelete',{guild:g.id,category:cat.id});$('dialog').close();}},'bad')],'Kaydet',()=>api('categoryEdit',{guild:g.id,category:cat.id,name:name.value}));
 }
-async function invite(g) {
+function invite(g) {
   const link = el('input', { value: `${location.origin}/?davet=${g.invite}`, readOnly: true });
-  const list = el('div',{className:'invite-friend-list'},el('p',{className:'channel-type-note',textContent:'Arkadaş listesi yükleniyor…'}));
-  modal('Arkadaşlarını sunucuya davet et',[field('Davet bağlantısı',link),btn('Bağlantıyı kopyala',()=>navigator.clipboard.writeText(link.value).then(()=>toast('Davet bağlantısı kopyalandı'),()=>{link.select();toast('Bağlantıyı seçip kopyalayabilirsin');}),'main'),list]);
-  try { const graph=await api('socialGraph'); const friends=graph.friends||[]; list.replaceChildren(...(friends.length?friends.map(u=>el('div',{className:'manager-member'},avatar(u,true,true),el('span',{className:'grow',textContent:u.name+' · @'+u.username}),btn('Gönder',async()=>{try{const d=await api('dm',{username:u.username});await api('message',{channel:d.channel,text:`${g.name} sunucusuna katıl: ${link.value}`});toast(u.name+' kişisine davet gönderildi');}catch(e){toast(e.message);}},'main'))):[el('p',{className:'channel-type-note',textContent:'Henüz karşılıklı arkadaşın yok. Davet bağlantısını kopyalayıp paylaşabilirsin.'})])); }
-  catch(e){list.replaceChildren(el('p',{textContent:e.message}));}
-  $('dialog').classList.add('wide','settings-dialog');
+  modal('Arkadaşlarını davet et', [field('Davet linki', link), btn('Linki kopyala', () => navigator.clipboard.writeText(link.value).then(() => toast('Kopyalandı'), () => link.select()), 'main')]);
 }
 function channelSettings(g, c) {
   const name = el('input', { value: c.name, maxLength: 24 });
+  const emoji = el('input', { value: c.emoji || '', placeholder: 'Örn. 🎮 (isteğe bağlı)', maxLength: 8 });
   const roles = g.roles.map((r) => ({ id: r.id, ...check(r.name, c.roles.includes(r.id)) }));
   const locked = check('Yalnız yetkililer mesaj gönderebilsin', c.locked || c.type === 'rules');
   const category = el('select', {}, ...[{id:'',name:'Kategorisiz'},...(g.categories || []).map((x) => ({id:x.id,name:x.name}))].map((x) => el('option',{value:x.id,textContent:x.name}))); category.value = c.categoryId || '';
-  modal('Kanal ayarları', [field('Kanal adı (emoji ekleyebilirsin)', name), field('Kategori', category),
+  modal('Kanal ayarları', [field('Kanal adı', name), field('Kanal emojisi', emoji), field('Kategori', category),
     el('div', { textContent: roles.length ? 'Özel kanal: yalnız seçili roller görür (hiçbiri seçili değilse herkes)' : 'Özel kanal yapmak için önce rol oluştur' }),
     ...roles.map((r) => r.row), c.type === 'text' && locked.row,
     btn('Kanalı sil', () => { if (confirm(`"${c.name}" silinsin mi?`)) { run('channelDelete', { guild: g.id, channel: c.id }); $('dialog').close(); } }, 'bad')].filter(Boolean),
-  'Kaydet', () => api('channelEdit', { guild: g.id, channel: c.id, name: name.value, category: category.value, locked: locked.box.checked, roles: roles.filter((r) => r.box.checked).map((r) => r.id) }));
+  'Kaydet', () => api('channelEdit', { guild: g.id, channel: c.id, name: name.value, emoji: emoji.value.trim(), category: category.value, locked: locked.box.checked, roles: roles.filter((r) => r.box.checked).map((r) => r.id) }));
 }
 function channelsDialog(g) {
   const rows = [];
   for (const cat of (g.categories || [])) {
     rows.push(el('div',{className:'manager-category'},el('b',{textContent:cat.name}),btn('Düzenle',()=>{ $('dialog').close(); categorySettings(g,cat); },'ghost')));
-    for (const c of g.channels.filter(x=>x.categoryId===cat.id)) rows.push(el('div',{className:'manager-channel'},el('span',{textContent:(c.type==='voice'?'◖':c.type==='rules'?'▤':c.type==='announcement'?'◉':c.type==='poll'?'▦':c.type==='event'?'◇':'#')+'  '+c.name}),btn('Düzenle',()=>{ $('dialog').close(); channelSettings(g,c); },'ghost')));
+    for (const c of g.channels.filter(x=>x.categoryId===cat.id)) rows.push(el('div',{className:'manager-channel'},el('span',{textContent:(c.type==='voice'?'◖':c.type==='rules'?'▤':'#')+'  '+c.name}),btn('Düzenle',()=>{ $('dialog').close(); channelSettings(g,c); },'ghost')));
   }
   const loose = g.channels.filter(c=>!c.categoryId);
   if (loose.length) { rows.push(el('div',{className:'manager-category'},el('b',{textContent:'KATEGORİSİZ'}))); for(const c of loose) rows.push(el('div',{className:'manager-channel'},el('span',{textContent:c.name}),btn('Düzenle',()=>{ $('dialog').close(); channelSettings(g,c); },'ghost'))); }
@@ -1583,8 +1496,7 @@ function profileCard(u) {
   const close = () => $('dialog').close();
   const act = (ban) => { if (confirm(`${u.name} ${ban ? 'yasaklansın' : 'atılsın'} mı?`)) { run('kick', { guild: g.id, user: u.id, ban }); close(); } };
   const roles = owner ? g.roles.map((r) => ({ id: r.id, ...check(r.name, !!g.memberRoles[u.id]?.includes(r.id)) })) : [];
-  const profileStats = el('div',{className:'member-meta',textContent:'Takipçi ve takip edilen bilgileri yükleniyor…'});
-  modal(u.name, [u.cover && el('img',{src:'/media/'+u.cover,style:'width:100%;max-height:150px;object-fit:cover;border-radius:10px'}),el('div', { style: 'display:flex;gap:10px;align-items:center' }, avatar(u, false, true), el('span', { textContent: '@' + u.username })),profileStats,
+  modal(u.name, [u.cover && el('img',{src:'/media/'+u.cover,style:'width:100%;max-height:150px;object-fit:cover;border-radius:10px'}),el('div', { style: 'display:flex;gap:10px;align-items:center' }, avatar(u, false, true), el('span', { textContent: '@' + u.username })),
     el('div', { textContent: u.about || '' }),
     u.pronouns && el('small',{textContent:u.pronouns}),
     u.website && el('a',{href:u.website,textContent:u.website,target:'_blank',rel:'noopener noreferrer'}),
@@ -1601,8 +1513,6 @@ function profileCard(u) {
       : btn('10 dakika sustur', () => { run('timeout', { guild: g.id, user: u.id, minutes: 10 }); close(); })),
     mod && btn('Sunucudan at', () => act(false), 'bad'), mod && btn('Yasakla', () => act(true), 'bad')].filter(Boolean),
   roles.length ? 'Rolleri kaydet' : null, roles.length ? () => api('roleAssign', { guild: g.id, user: u.id, roles: roles.filter((r) => r.box.checked).map((r) => r.id) }) : null);
-  api('profileView',{user:u.id}).then(d=>{profileStats.textContent=`${d.postsCount} gönderi · ${d.followers} takipçi · ${d.following} takip edilen`;}).catch(()=>{profileStats.textContent='Profil istatistikleri yüklenemedi';});
-  api('profileView',{user:u.id}).then(d=>{profileStats.textContent=`${d.postsCount} gönderi · ${d.followers} takipçi · ${d.following} takip edilen`;}).catch(()=>{profileStats.textContent='Profil istatistikleri yüklenemedi';});
 }
 function profileMenu() {
   const panel = $('profileMenu');
