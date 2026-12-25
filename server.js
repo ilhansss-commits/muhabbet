@@ -105,7 +105,7 @@ const publicUser = (id) => {
   return { id, username: u.username, name: u.name, avatar: u.avatar, about: u.about, cover: u.cover || null, pronouns: u.pronouns || '', website: u.website || '', theme: u.profileTheme || 'default', badges: u.badges || [], privateAccount: !!u.privateAccount, twoFactorEnabled: !!u.totpSecret, admin: !!(process.env.ADMIN_USERNAME && u.username === process.env.ADMIN_USERNAME.toLowerCase()), status: online && u.status !== 'invisible' ? u.status : 'offline' };
 };
 
-const PERMS = ['channels', 'messages', 'kick', 'manage', 'voice'];
+const PERMS = ['channels', 'messages', 'kick', 'manage', 'voice', 'mention'];
 const can = (g, user, perm) => g.owner === user || (g.memberRoles[user] || []).some((id) => g.roles.find((r) => r.id === id)?.perms.includes(perm));
 const canSee = (g, user, ch) => !ch.roles.length || can(g, user, 'channels') || ch.roles.some((r) => (g.memberRoles[user] || []).includes(r));
 function member(user, id, perm) {
@@ -502,6 +502,7 @@ const ops = {
     if (Object.values(db.guilds).filter((g) => g.owner === user).length >= 20) fail('En fazla 20 sunucu kurabilirsin');
     const id = rid();
     const textCategory = rid(), voiceCategory = rid();
+    db.users[user].badges ||= []; if (!db.users[user].badges.includes('Topluluk kurucusu')) db.users[user].badges.push('Topluluk kurucusu');
     db.guilds[id] = { id, name, description: '', icon: null, owner: user, members: [user], bans: [], invite: rid(5), categories: [{id:textCategory,name:'METİN KANALLARI',type:'text'},{id:voiceCategory,name:'SES KANALLARI',type:'voice'}], roles: [], memberRoles: {}, voiceOrder: {}, bots: [], commands: [], xp: {}, timeouts: {}, channels: [newChannel('genel', 'text', textCategory), newChannel('medya', 'text', textCategory), newChannel('Sohbet Odası', 'voice', voiceCategory), newChannel('Oyun Odası', 'voice', voiceCategory)] };
     save(); sync();
     return { guild: id };
@@ -630,7 +631,7 @@ const ops = {
     const g = member(user, b.guild, 'channels'), name = clean(b.name, 24);
     if (!name) fail('Kanal adı gerekli');
     if (g.channels.length >= 60) fail('Kanal sınırı doldu');
-    const type = ['voice','rules','announcement'].includes(b.type) ? b.type : 'text';
+    const type = ['voice','rules','announcement','poll','event'].includes(b.type) ? b.type : 'text';
     const category = (g.categories || []).find((c) => c.id === b.category && c.type === (type === 'voice' ? 'voice' : 'text'));
     g.channels.push({ ...newChannel(name, type, category?.id || ''), emoji: clean(b.emoji, 8) });
     save(); sync();
@@ -701,6 +702,7 @@ const ops = {
     if (info.channel?.locked && !can(g, user, 'messages')) fail('Bu kanala sadece yetkililer yazabilir');
     limit('msg' + user, 8, 5000);
     const text = clean(b.text, 2000);
+    if (g) { const taggedRoles=[...text.matchAll(/<@&([a-f0-9]+)>/gi)].map(m=>m[1]); if(taggedRoles.length && !can(g,user,'mention')) fail('Rol etiketlemek için rolünde Etiketleme izni olmalı'); if(taggedRoles.some(id=>!g.roles.some(r=>r.id===id))) fail('Etiketlenen rol bulunamadı'); }
     const up = b.file && uploads.get(b.file);
     const file = up && up.user === user ? { id: b.file, name: up.name, type: up.type, size: up.size } : null;
     if (!text && !file) return;
