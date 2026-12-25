@@ -417,14 +417,6 @@ input:focus,textarea:focus{border-color:#8b5cff;box-shadow:0 0 0 3px #783dff25,0
 .notification-trigger{background:#ffffff08!important;backdrop-filter:blur(18px);border:1px solid #9284ff55!important;box-shadow:inset 0 1px #ffffff12,0 0 16px #714cff16}
 .notification-trigger .bell-icon{font-size:19px;color:#d8d0ff;filter:grayscale(1) brightness(1.7) drop-shadow(0 0 6px #8d6aff88)}
 
-
-/* Targeted member-list polish: status symbol stays inside avatar indicator. */
-.avatar[data-status]::after{right:1px;bottom:1px;width:15px;height:15px;border:2px solid var(--side);display:grid;place-items:center;font-size:9px;font-weight:900;line-height:1;background:#20243a;color:#aab0c5;box-sizing:border-box}
-.avatar[data-status=online]::after{content:'';background:#23d18b}
-.avatar[data-status=idle]::after{content:'☾';background:#29233b;color:#ffc45c}
-.avatar[data-status=dnd]::after{content:'⊖';background:#38202a;color:#ff657a}
-.avatar[data-status=offline]::after,.avatar[data-status=invisible]::after{content:'○';background:#25283a;color:#aeb4c7}
-.channel-emoji{flex:none;font-size:14px;line-height:1;filter:drop-shadow(0 0 4px #8c6cff55)}
 </style>
 </head>
 <body>
@@ -950,9 +942,7 @@ function renderSide() {
     const inCall = isVoice ? S.voice.filter((v) => v.channel === c.id) : [];
     const glyph = c.type === 'rules' ? '▤' : c.type === 'announcement' ? '◉' : c.type === 'poll' ? '▦' : c.type === 'event' ? '◇' : isVoice ? '◖' : '#';
     const row = el('div', { className: `item channel-item${c.id === channelId || c.id === voice.channel ? ' on' : ''}${!isVoice && unread(c.id) ? ' unread' : ''}` },
-      el('span', { className: 'channel-glyph', textContent: glyph }),
-      c.emoji && el('span', { className: 'channel-emoji', textContent: c.emoji }),
-      el('span', { className: 'grow', textContent: c.name }),
+      el('span', { className: 'channel-glyph', textContent: glyph }), el('span', { className: 'grow', textContent: c.name }),
       (c.roles?.length > 0 || c.locked) && el('span', { className: 'channel-lock', textContent: '⌑' }),
       manage && btn('⚙', (e) => { e.stopPropagation(); channelSettings(g, c); }, 'ghost channel-config', 'Kanal ayarları'));
     row.dataset.type = c.type;
@@ -1119,11 +1109,12 @@ function renderMembers() {
 
   const memberRow = (u) => {
     const level = g ? memberLevel(g, u.id) : null;
+    const isFounder = g?.owner === u.id || rolesOf(g, u.id).some(r => /^(founder|kurucu)$/i.test(r.name));
     const visibleRoles = rolesOf(g, u.id).filter(r => !/^(founder|kurucu)$/i.test(r.name));
     const copy = el('span', { className: 'member-copy' },
-      el('span', { className: 'member-name-line' }, el('span', { className: 'member-name', textContent: u.name })),
+      el('span', { className: 'member-name-line' }, el('span', { className: 'member-name', textContent: u.name }), isFounder && el('span', { className: 'founder-badge', title: 'Kurucu', textContent: '✧ KURUCU' })),
       visibleRoles.length ? el('span', { className: 'member-meta member-role-badges' }, ...visibleRoles.map(r=>el('span',{className:'role-chip',textContent:r.name,style:'--role-color:'+r.color}))) : null,
-      g && el('span', { className: 'member-level', textContent: `Seviye ${level}` }));
+      g && el('span', { className: 'member-level', textContent: `Seviye ${level} · ` }, statusMark(u.status)));
     return el('div', { className: 'item member-row', onclick: () => profileCard(u) },
       avatar(u, false, true), copy,
       g?.owner === u.id && el('span', { className: 'member-crown', textContent: '♛', title: 'Sunucu sahibi' }));
@@ -1467,7 +1458,7 @@ function addChannel(g, defaultType = 'text', defaultCategory = '') {
   const preview = el('div',{className:'channel-type-note',textContent:'Metin kanalı: herkes yazabilir ve dosya paylaşabilir.'});
   const notes = {text:'Metin kanalı: sohbet, bağlantı ve dosya paylaşımı.',poll:'Anket kanalı: /anket Soru | Seçenek 1 | Seçenek 2 komutuyla anket paylaş.',event:'Etkinlik kanalı: etkinlik duyurularını, tarih ve ayrıntıları burada paylaş.',rules:'Kurallar: salt okunur kanal; yalnız yetkililer mesaj gönderebilir.',announcement:'Duyuru: önemli haberler ve topluluk güncellemeleri.',voice:'Ses kanalı: sesli görüşme, kamera ve ekran paylaşımı.'};
   type.onchange = () => { preview.textContent = notes[type.value]; fillCategories(); };
-  modal('Kanal oluştur', [el('div',{className:'settings-section-title',textContent:'YENİ KANAL'}), field('Kanal adı', name), field('Kanal emojisi', emoji), field('Kanal türü', type), field('Kategori', category), preview], 'Kanal oluştur', () => api('channelAdd', { guild:g.id, type:type.value, name:name.value, emoji:emoji.value.trim(), category:category.value }));
+  modal('Kanal oluştur', [el('div',{className:'settings-section-title',textContent:'YENİ KANAL'}), field('Kanal adı', name), field('Kanal emojisi', emoji), field('Kanal türü', type), field('Kategori', category), preview], 'Kanal oluştur', () => api('channelAdd', { guild:g.id, type:type.value, name:(emoji.value.trim()?emoji.value.trim()+' ':'')+name.value, category:category.value }));
   $('dialog').classList.add('wide','settings-dialog');
 }
 function addCategory(g) {
@@ -1491,21 +1482,20 @@ async function invite(g) {
 }
 function channelSettings(g, c) {
   const name = el('input', { value: c.name, maxLength: 24 });
-  const emoji = el('input', { value: c.emoji || '', placeholder: 'Örn. 🎮 (isteğe bağlı)', maxLength: 8 });
   const roles = g.roles.map((r) => ({ id: r.id, ...check(r.name, c.roles.includes(r.id)) }));
   const locked = check('Yalnız yetkililer mesaj gönderebilsin', c.locked || c.type === 'rules');
   const category = el('select', {}, ...[{id:'',name:'Kategorisiz'},...(g.categories || []).map((x) => ({id:x.id,name:x.name}))].map((x) => el('option',{value:x.id,textContent:x.name}))); category.value = c.categoryId || '';
-  modal('Kanal ayarları', [field('Kanal adı', name), field('Kanal emojisi', emoji), field('Kategori', category),
+  modal('Kanal ayarları', [field('Kanal adı (emoji ekleyebilirsin)', name), field('Kategori', category),
     el('div', { textContent: roles.length ? 'Özel kanal: yalnız seçili roller görür (hiçbiri seçili değilse herkes)' : 'Özel kanal yapmak için önce rol oluştur' }),
     ...roles.map((r) => r.row), c.type === 'text' && locked.row,
     btn('Kanalı sil', () => { if (confirm(`"${c.name}" silinsin mi?`)) { run('channelDelete', { guild: g.id, channel: c.id }); $('dialog').close(); } }, 'bad')].filter(Boolean),
-  'Kaydet', () => api('channelEdit', { guild: g.id, channel: c.id, name: name.value, emoji: emoji.value.trim(), category: category.value, locked: locked.box.checked, roles: roles.filter((r) => r.box.checked).map((r) => r.id) }));
+  'Kaydet', () => api('channelEdit', { guild: g.id, channel: c.id, name: name.value, category: category.value, locked: locked.box.checked, roles: roles.filter((r) => r.box.checked).map((r) => r.id) }));
 }
 function channelsDialog(g) {
   const rows = [];
   for (const cat of (g.categories || [])) {
     rows.push(el('div',{className:'manager-category'},el('b',{textContent:cat.name}),btn('Düzenle',()=>{ $('dialog').close(); categorySettings(g,cat); },'ghost')));
-    for (const c of g.channels.filter(x=>x.categoryId===cat.id)) rows.push(el('div',{className:'manager-channel'},el('span',{textContent:(c.type==='voice'?'◖':c.type==='rules'?'▤':c.type==='announcement'?'◉':c.type==='poll'?'▦':c.type==='event'?'◇':'#')+'  '+(c.emoji ? c.emoji+' ' : '')+c.name}),btn('Düzenle',()=>{ $('dialog').close(); channelSettings(g,c); },'ghost')));
+    for (const c of g.channels.filter(x=>x.categoryId===cat.id)) rows.push(el('div',{className:'manager-channel'},el('span',{textContent:(c.type==='voice'?'◖':c.type==='rules'?'▤':c.type==='announcement'?'◉':c.type==='poll'?'▦':c.type==='event'?'◇':'#')+'  '+c.name}),btn('Düzenle',()=>{ $('dialog').close(); channelSettings(g,c); },'ghost')));
   }
   const loose = g.channels.filter(c=>!c.categoryId);
   if (loose.length) { rows.push(el('div',{className:'manager-category'},el('b',{textContent:'KATEGORİSİZ'}))); for(const c of loose) rows.push(el('div',{className:'manager-channel'},el('span',{textContent:c.name}),btn('Düzenle',()=>{ $('dialog').close(); channelSettings(g,c); },'ghost'))); }

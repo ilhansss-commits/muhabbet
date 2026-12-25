@@ -633,7 +633,7 @@ const ops = {
     if (g.channels.length >= 60) fail('Kanal sınırı doldu');
     const type = ['voice','rules','announcement','poll','event'].includes(b.type) ? b.type : 'text';
     const category = (g.categories || []).find((c) => c.id === b.category && c.type === (type === 'voice' ? 'voice' : 'text'));
-    g.channels.push({ ...newChannel(name, type, category?.id || ''), emoji: clean(b.emoji, 8) });
+    g.channels.push(newChannel(name, type, category?.id || ''));
     save(); sync();
   },
   channelEdit(user, b) {
@@ -641,7 +641,6 @@ const ops = {
     const ch = g.channels.find((c) => c.id === b.channel);
     if (!ch) fail('Kanal bulunamadı');
     ch.name = clean(b.name, 24) || ch.name;
-    ch.emoji = clean(b.emoji, 8);
     const category = (g.categories || []).find((c) => c.id === b.category && c.type === (ch.type === 'voice' ? 'voice' : 'text'));
     ch.categoryId = category?.id || '';
     ch.roles = g.roles.map((r) => r.id).filter((r) => b.roles?.includes(r));
