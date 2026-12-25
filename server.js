@@ -12,7 +12,8 @@ const MEDIA_LIMIT = 60 * 1024 * 1024; // toplam fotoğraf alanı
 let ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
 try { if (process.env.ICE_SERVERS) ICE = JSON.parse(process.env.ICE_SERVERS); } catch { console.log('ICE_SERVERS geçersiz.'); }
 
-let db = { users: {}, sessions: {}, guilds: {}, dms: {}, messages: {}, mediaIndex: [], posts: [], follows: {}, notifications: {} };
+let db = { users: {}, sessions: {}, guilds: {}, dms: {}, messages: {}, mediaIndex: [], posts: [], follows: {}, notifications: {}, savedMessages: {}, auditLogs: {} };
+const audit = (g, actor, action, target = '', detail = '') => { if (!g) return; const list = (db.auditLogs[g.id] ||= []); list.push({ id: rid(8), actor, action: clean(action, 80), target: clean(target, 100), detail: clean(detail, 240), time: Date.now() }); if (list.length > 500) list.splice(0, list.length - 500); };
 const media = new Map(); // id -> data URL
 
 // ---------- Kayıt ----------
@@ -564,6 +565,7 @@ const ops = {
     g.members = g.members.filter((m) => m !== b.user);
     delete g.memberRoles[b.user];
     if (b.ban) g.bans.push(b.user);
+    audit(g,user,b.ban?'Üyeyi yasakladı':'Üyeyi attı',b.user);
     checkVoice();
     save(); sync();
   },
@@ -577,6 +579,7 @@ const ops = {
     if (b.user === g.owner || !g.members.includes(b.user) || (g.owner !== user && ['channels', 'messages', 'kick', 'manage'].some((p) => can(g, b.user, p)))) fail('Bu üye susturulamaz');
     const minutes = Math.min(Math.max(Number(b.minutes) || 0, 0), 10080);
     if (minutes) g.timeouts[b.user] = Date.now() + minutes * 60000; else delete g.timeouts[b.user];
+    audit(g,user,minutes?'Zaman aşımı verdi':'Zaman aşımını kaldırdı',b.user,minutes+' dakika');
     save(); sync();
   },
   // Rolleri yalnız sahip yönetir; böylece kimse kendine yetki ekleyemez.
@@ -702,6 +705,25 @@ const ops = {
     return { channel: id };
   },
 
+  saveMessage(user, b) {
+    const info = access(user, b.channel);
+    const msg = (db.messages[b.channel] || []).find(m => m.id === b.id);
+    if (!msg) fail('Mesaj bulunamadı');
+    const list = (db.savedMessages[user] ||= []);
+    const old = list.find(x => x.messageId === msg.id && x.channel === b.channel);
+    if (old) { db.savedMessages[user] = list.filter(x => x !== old); save(); return { saved:false }; }
+    list.unshift({ id:rid(10), messageId:msg.id, channel:b.channel, channelName:info.channel?.name || 'Özel mesaj', guildName:info.guild?.name || '', text:clean(msg.text || msg.poll?.question || msg.file?.name || 'Ek',2000), author:msg.bot || db.users[msg.user]?.name || 'Kullanıcı', time:msg.time, savedAt:Date.now() });
+    if (list.length > 500) list.length = 500; save(); return { saved:true };
+  },
+  savedMessageList(user) { return { items:(db.savedMessages[user] || []).slice(0,500) }; },
+  savedMessageDelete(user,b) { const list=db.savedMessages[user]||[]; db.savedMessages[user]=list.filter(x=>x.id!==b.id); save(); return {ok:true}; },
+  userDataExport(user) {
+    const u=db.users[user]; if(!u) fail('Kullanıcı bulunamadı');
+    const messages=[]; for(const [channel,list] of Object.entries(db.messages)) { try { const info=access(user,channel); if(info.users.includes(user)) messages.push({channel:info.channel?.name||'DM',guild:info.guild?.name||'',messages:list.filter(m=>m.user===user || !m.user).map(m=>({...m}))}); } catch {} }
+    return { export:{ exportedAt:new Date().toISOString(), profile:{username:u.username,name:u.name,about:u.about,status:u.status}, posts:(db.posts||[]).filter(p=>p.user===user), savedMessages:db.savedMessages[user]||[], messages } };
+  },
+  guildAuditList(user,b) { const g=member(user,b.guild,'manage'); if(g.owner!==user && !can(g,user,'manage')) fail('Denetim kayıtları için yönetim yetkisi gerekli'); return { logs:(db.auditLogs[g.id]||[]).slice(-200).reverse() }; },
+  guildBackup(user,b) { const g=member(user,b.guild); if(g.owner!==user && !can(g,user,'manage')) fail('Sunucu yedeği için yönetim yetkisi gerekli'); return { backup:{ format:'muhabbet-guild-backup-v1', exportedAt:new Date().toISOString(), guild:{...g}, channels:Object.fromEntries(g.channels.map(c=>[c.id,{channel:{...c},messages:(db.messages[c.id]||[]).map(m=>({...m}))}])) } }; },
   history(user, b) {
     access(user, b.channel);
     return { messages: db.messages[b.channel] || [] };
@@ -972,7 +994,7 @@ function upgrade() {
       if (cat) matching.forEach(c => { if (!c.categoryId) c.categoryId = cat.id; });
     }
   }
-  db.reminders ||= [];
+  db.reminders ||= []; db.savedMessages ||= {}; db.auditLogs ||= {};
 }
 
 load().then(() => {
