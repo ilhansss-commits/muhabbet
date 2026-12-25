@@ -1627,7 +1627,8 @@ function profileMenu() {
   const status = el('select', {}, ...[['online','🟢 Çevrimiçi'],['idle','🌙 Boşta'],['dnd','⛔ Rahatsız etmeyin'],['invisible','⚫ Görünmez']].map(([v,t]) => el('option',{value:v,textContent:t})));
   status.value = me.status;
   const top = el('div',{className:'quick-profile'},avatar(me,false,true),el('div',{},el('b',{textContent:me.name}),el('small',{textContent:'@'+me.username}),el('p',{textContent:me.about || 'Hakkında bir şey yazmadın.'})));
-  const voiceActions = el('div',{className:'quick-voice'},btn('🎤',()=>{if(voice.channel){voice.muted=!voice.muted;sendVoice();renderVoiceBar();}else toast('Mikrofon kontrolleri ses kanalına katıldığında kullanılabilir.');},'ghost','Mikrofonu aç/kapat'),btn('🎧',()=>{if(voice.channel){voice.deaf=!voice.deaf;voice.muted=voice.deaf||voice.muted;sendVoice();renderVoiceBar();}else toast('Kulaklık kontrolleri ses kanalına katıldığında kullanılabilir.');},'ghost','Sesi aç/kapat'));
+  // Ses kontrol düğmelerini yalnızca gerçekten bir ses kanalına bağlıyken göster.
+  const voiceActions = voice.channel ? el('div',{className:'quick-voice'},btn(voice.muted ? '🔇' : '🎤',()=>{voice.muted=!voice.muted;applyMic();sendVoice();renderVoiceBar();profileMenu();},'ghost','Mikrofonu aç/kapat'),btn(voice.deaf ? '🙉' : '🎧',()=>{voice.deaf=!voice.deaf;voice.muted=voice.deaf||voice.muted;applyMic();applyAudio();sendVoice();renderVoiceBar();profileMenu();},'ghost','Sesi aç/kapat')) : null;
   panel.replaceChildren(top,field('Durumunu ayarla',status),voiceActions,
     btn('Profil ve kullanıcı ayarları',()=>{panel.hidden=true;settings();},'quick-menu-item'),
     btn('Çıkış yap',()=>{panel.hidden=true;run('logout').then(logoutLocal);},'quick-menu-item quick-logout'));
@@ -1767,7 +1768,7 @@ function leaveVoice(tell = true) {
 function renderVoiceBar() {
   const bar = $('voicebar');
   bar.hidden = !voice.channel;
-  if (!voice.channel) return;
+  if (!voice.channel) { bar.replaceChildren(); return; }
   const dm = S.dms.find((d) => d.id === voice.channel);
   const name = dm ? dmOther(dm).name : S.guilds.flatMap((g) => g.channels).find((c) => c.id === voice.channel)?.name;
   bar.replaceChildren(el('div', { textContent: '🟢 Bağlı: ' + (name || '') }), el('div', { className: 'row' },
