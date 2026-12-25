@@ -1994,32 +1994,32 @@ start();
 <!-- Reference-inspired social home visual pass (styles only; preserves app behavior) -->
 <style>
 /* Neon Muhabbet social dashboard */
-#app.dm-home,#app.social-home{grid-template-columns:268px minmax(0,1fr) 332px!important;background:#07091a}
-#app.dm-home,#app.social-home #rail{grid-column:1;grid-row:1;width:268px;align-items:stretch;padding:22px 18px;gap:9px;background:linear-gradient(180deg,#08091b,#0b0d22);border-right:1px solid #5745b733}
-#app.dm-home,#app.social-home #rail button{width:100%;height:53px;border-radius:15px;display:flex;align-items:center;justify-content:flex-start;gap:15px;padding:0 17px;font-size:15px;background:transparent;color:#bcb9e5;border:1px solid transparent;box-shadow:none}
-#app.dm-home,#app.social-home #rail button:after{content:attr(title);font-size:14px;font-weight:600;white-space:nowrap}
-#app.dm-home,#app.social-home #rail button:hover,#app.dm-home,#app.social-home #rail button.on{background:linear-gradient(100deg,#7d2cff35,#245dff25);border-color:#956bff38;color:#fff;box-shadow:0 4px 18px #28135b35}
-#app.dm-home,#app.social-home #rail button.on:before{left:-18px;top:10px;height:32px;width:4px}
-#app.dm-home,#app.social-home #rail button[title="Sunucu oluştur veya katıl"]{margin-top:auto;justify-content:center;background:linear-gradient(105deg,#812cff,#5548ff 52%,#168bff);color:#fff}
-#app.dm-home,#app.social-home #rail button[title="Sunucu oluştur veya katıl"]:after{content:"Sunucu oluştur / katıl"}
-#app.dm-home,#app.social-home #rail button .dot{right:12px;top:12px;bottom:auto}
-#app.dm-home,#app.social-home #main{grid-column:2;grid-row:1;min-width:0;background:radial-gradient(ellipse at 45% -10%,#25206b44,transparent 50%),#080a1c}
-#app.dm-home,#app.social-home #side{display:none!important}#app.dm-home,#app.social-home #members{display:flex!important;grid-column:3;grid-row:1;flex-direction:column;padding:18px 15px;background:linear-gradient(180deg,#0b0d21,#090b1d);border-left:1px solid #594ba42d}
-#app.dm-home,#app.social-home #mainHead{height:76px;padding:0 26px;background:#090b1dcc;border-bottom:1px solid #7064c52a;display:flex;align-items:center}
-#app.dm-home,#app.social-home #mainHead:before{content:"⌕  Kullanıcı, sunucu veya içerik ara…";display:flex;align-items:center;flex:1;max-width:850px;height:51px;padding:0 23px;border:1px solid #7667d84c;border-radius:30px;background:linear-gradient(120deg,#11142e,#10152d);color:#aaa9ce;font-size:15px;box-shadow:0 8px 25px #02031345,inset 0 1px #ffffff08}
-#app.dm-home,#app.social-home #mainHead>*{margin-left:14px}
-#app.dm-home,#app.social-home #feedView{padding:28px clamp(18px,2.4vw,36px) 55px}
-#app.dm-home,#app.social-home .social-wrap{width:min(100%,980px)}
-#app.dm-home,#app.social-home .social-composer{border-radius:20px;padding:21px;background:linear-gradient(145deg,#11142eeb,#0c1025f5);box-shadow:0 14px 38px #02031375,inset 0 1px #ffffff08}
-#app.dm-home,#app.social-home .social-composer textarea{min-height:50px;background:transparent;border:0;font-size:16px}
-#app.dm-home,#app.social-home .social-stories{gap:17px!important;padding:10px 4px 22px!important;justify-content:flex-start}
-#app.dm-home,#app.social-home .social-stories button{width:94px;height:94px;min-width:94px;border-width:3px;box-shadow:0 0 0 3px #1d1646,0 0 20px #7138ff5c}
-#app.dm-home,#app.social-home .post-card{border-radius:20px;padding:20px;margin-bottom:20px}
-#app.dm-home,#app.social-home .post-image{width:100%;max-height:420px;object-fit:cover}
-#app.dm-home,#app.social-home #members:before{content:"♧  Çevrimiçi Arkadaşların";font-size:16px;font-weight:750;color:#f0efff;padding:8px 5px 15px;border-bottom:1px solid #8173d526;margin-bottom:10px}
-#app.dm-home,#app.social-home #members .member-row{min-height:56px}
-#app.dm-home,#app.social-home #members .member-role-heading{margin-top:12px}
-@media(max-width:1150px){#app.dm-home,#app.social-home{grid-template-columns:230px minmax(0,1fr) 280px!important}#app.dm-home,#app.social-home #rail{width:230px;padding:18px 13px}}
-@media(max-width:900px){#app.dm-home,#app.social-home{grid-template-columns:230px minmax(0,1fr)!important}#app.dm-home,#app.social-home #members{display:none!important}}
-@media(max-width:650px){#app.dm-home,#app.social-home{grid-template-columns:62px minmax(0,1fr)!important}#app.dm-home,#app.social-home #rail{width:62px;padding:12px 5px}#app.dm-home,#app.social-home #rail button{width:50px;height:50px;padding:0;justify-content:center;font-size:17px}#app.dm-home,#app.social-home #rail button:after{display:none}#app.dm-home,#app.social-home #mainHead{padding:0 10px;height:58px}#app.dm-home,#app.social-home #mainHead:before{font-size:12px;padding:0 12px;height:42px}#app.dm-home,#app.social-home #feedView{padding:14px 10px 35px}}
+#app.social-home{grid-template-columns:268px minmax(0,1fr) 332px!important;background:#07091a}
+#app.social-home #rail{grid-column:1;grid-row:1;width:268px;align-items:stretch;padding:22px 18px;gap:9px;background:linear-gradient(180deg,#08091b,#0b0d22);border-right:1px solid #5745b733}
+#app.social-home #rail button{width:100%;height:53px;border-radius:15px;display:flex;align-items:center;justify-content:flex-start;gap:15px;padding:0 17px;font-size:15px;background:transparent;color:#bcb9e5;border:1px solid transparent;box-shadow:none}
+#app.social-home #rail button:after{content:attr(title);font-size:14px;font-weight:600;white-space:nowrap}
+#app.social-home #rail button:hover,#app.social-home #rail button.on{background:linear-gradient(100deg,#7d2cff35,#245dff25);border-color:#956bff38;color:#fff;box-shadow:0 4px 18px #28135b35}
+#app.social-home #rail button.on:before{left:-18px;top:10px;height:32px;width:4px}
+#app.social-home #rail button[title="Sunucu oluştur veya katıl"]{margin-top:auto;justify-content:center;background:linear-gradient(105deg,#812cff,#5548ff 52%,#168bff);color:#fff}
+#app.social-home #rail button[title="Sunucu oluştur veya katıl"]:after{content:"Sunucu oluştur / katıl"}
+#app.social-home #rail button .dot{right:12px;top:12px;bottom:auto}
+#app.social-home #main{grid-column:2;grid-row:1;min-width:0;background:radial-gradient(ellipse at 45% -10%,#25206b44,transparent 50%),#080a1c}
+#app.social-home #side{display:none!important}#app.social-home #members{display:flex!important;grid-column:3;grid-row:1;flex-direction:column;padding:18px 15px;background:linear-gradient(180deg,#0b0d21,#090b1d);border-left:1px solid #594ba42d}
+#app.social-home #mainHead{height:76px;padding:0 26px;background:#090b1dcc;border-bottom:1px solid #7064c52a;display:flex;align-items:center}
+#app.social-home #mainHead:before{content:"⌕  Kullanıcı, sunucu veya içerik ara…";display:flex;align-items:center;flex:1;max-width:850px;height:51px;padding:0 23px;border:1px solid #7667d84c;border-radius:30px;background:linear-gradient(120deg,#11142e,#10152d);color:#aaa9ce;font-size:15px;box-shadow:0 8px 25px #02031345,inset 0 1px #ffffff08}
+#app.social-home #mainHead>*{margin-left:14px}
+#app.social-home #feedView{padding:28px clamp(18px,2.4vw,36px) 55px}
+#app.social-home .social-wrap{width:min(100%,980px)}
+#app.social-home .social-composer{border-radius:20px;padding:21px;background:linear-gradient(145deg,#11142eeb,#0c1025f5);box-shadow:0 14px 38px #02031375,inset 0 1px #ffffff08}
+#app.social-home .social-composer textarea{min-height:50px;background:transparent;border:0;font-size:16px}
+#app.social-home .social-stories{gap:17px!important;padding:10px 4px 22px!important;justify-content:flex-start}
+#app.social-home .social-stories button{width:94px;height:94px;min-width:94px;border-width:3px;box-shadow:0 0 0 3px #1d1646,0 0 20px #7138ff5c}
+#app.social-home .post-card{border-radius:20px;padding:20px;margin-bottom:20px}
+#app.social-home .post-image{width:100%;max-height:420px;object-fit:cover}
+#app.social-home #members:before{content:"♧  Çevrimiçi Arkadaşların";font-size:16px;font-weight:750;color:#f0efff;padding:8px 5px 15px;border-bottom:1px solid #8173d526;margin-bottom:10px}
+#app.social-home #members .member-row{min-height:56px}
+#app.social-home #members .member-role-heading{margin-top:12px}
+@media(max-width:1150px){#app.social-home{grid-template-columns:230px minmax(0,1fr) 280px!important}#app.social-home #rail{width:230px;padding:18px 13px}}
+@media(max-width:900px){#app.social-home{grid-template-columns:230px minmax(0,1fr)!important}#app.social-home #members{display:none!important}}
+@media(max-width:650px){#app.social-home{grid-template-columns:62px minmax(0,1fr)!important}#app.social-home #rail{width:62px;padding:12px 5px}#app.social-home #rail button{width:50px;height:50px;padding:0;justify-content:center;font-size:17px}#app.social-home #rail button:after{display:none}#app.social-home #mainHead{padding:0 10px;height:58px}#app.social-home #mainHead:before{font-size:12px;padding:0 12px;height:42px}#app.social-home #feedView{padding:14px 10px 35px}}
 </style>
