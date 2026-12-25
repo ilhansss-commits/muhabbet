@@ -246,6 +246,68 @@ dialog h2,dialog h3{color:#f3f2ff;letter-spacing:-.03em}
   #members .member-name{font-size:13px;font-weight:650;line-height:1.35;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #members .member-level{font-size:10px;line-height:1.25;color:var(--muted)}
   #members .member-crown{font-size:12px;flex:none}
+
+
+/* VIOLET ELECTRIC LUXURY — ücretsiz Muhabbet deneyimi */
+:root{
+  --rail:#080812;--side:#101020;--bg:#141426;--input:#1b1b32;--hover:#252544;
+  --text:#eeedff;--muted:#9898b8;--accent:#9565ff;--ok:#35d6a0;--warn:#f3bd62;--bad:#ff647f;
+  --line:#a99aff20;--shadow:0 22px 70px #03030b99;
+}
+:root[data-theme=amoled]{--rail:#030309;--side:#090914;--bg:#0d0d19;--input:#17172a;--hover:#22223c;--accent:#9b6bff}
+:root[data-theme=aydinlik]{--rail:#e8e7f4;--side:#f3f1fc;--bg:#fff;--input:#eeecf8;--hover:#e3e0f3;--text:#24213a;--muted:#6e6a88;--accent:#7650db}
+:root[data-theme=okyanus]{--rail:#07121d;--side:#0c1c2c;--bg:#10283a;--input:#17364c;--hover:#21445e;--accent:#29a9f5}
+:root[data-theme=seker]{--rail:#1b1027;--side:#291938;--bg:#352044;--input:#442a55;--hover:#56366a;--accent:#bb72ff}
+body{background:var(--bg);color:var(--text)}
+button{transition:background .24s ease,border-color .24s ease,transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,color .2s ease}
+button.main{background:linear-gradient(110deg,#8d55f5,#426fe9);box-shadow:0 7px 24px #7652f044,0 0 0 1px #b7a2ff22 inset}
+button.main:hover{background:linear-gradient(110deg,#a16cff,#528bff);box-shadow:0 10px 30px #7652f066,0 0 22px #568bff2a}
+input:focus,textarea:focus,select:focus{border-color:#8f70ff;box-shadow:0 0 0 3px #805dff25,0 0 18px #4d8bff12}
+#rail{background:linear-gradient(180deg,#090914,#0d0d1b);border-right:1px solid #9b82ff18}
+#rail button:hover,#rail button.on{background-color:#704ce0;box-shadow:0 8px 26px #714de044,0 0 0 1px #b8a4ff55}
+#rail button:first-child{background:linear-gradient(145deg,#29244b,#182a4b)}
+#side{background:linear-gradient(180deg,#121225,#101020);border-right:1px solid #9b82ff12}
+#main,#mainHead{background:var(--bg)}
+#stage{background:#0b0b17}
+#mebar{background:linear-gradient(110deg,#211a3c,#151c34);border-top:1px solid #9d83ff2b}
+.item:hover,.item.on{background:linear-gradient(100deg,#7956e51c,#3f83ef16);box-shadow:inset 2px 0 #8d70ff}
+#composer .bar{background:linear-gradient(110deg,#1b1b32,#171d32);border-color:#8e7aff25;box-shadow:0 8px 28px #05051066}
+.msg:hover{background:#8d76ff0a}
+.react.mine{border-color:#8c6aff;background:#8c6aff20}
+#members{background:linear-gradient(180deg,#101020,#0a0a14);border-left:1px solid #8d79ff1c}
+.dialog,dialog{background:linear-gradient(145deg,#1a1930,#0c1020);border-color:#a28cff38;box-shadow:0 35px 110px #000d,0 0 35px #7454ff12}
+#profileMenu{background:linear-gradient(145deg,#201b39,#10182a);border-color:#a28cff40}
+#toast{background:linear-gradient(120deg,#211a3c,#101a2d);border-color:#8e76ff66;box-shadow:0 15px 50px #000b,0 0 25px #6f5aff24}
+.social-hero{background:radial-gradient(ellipse at 90% 8%,#477fff28,transparent 42%),radial-gradient(ellipse at 4% 100%,#965bff20,transparent 40%),linear-gradient(135deg,#19172d,#0d1221 75%);border-color:#9d8aff2b}
+.social-eyebrow{color:#b49cff}.social-tabs button.active{background:linear-gradient(110deg,#8755e9bb,#3479d4a8);border-color:#a991ff66}
+.social-composer,.post-card{background:linear-gradient(145deg,#19192c,#101321);border-color:#9c8aff20}
+.post-card:hover{border-color:#8e79ff66;box-shadow:0 20px 50px #0007,0 0 26px #7654ff16}
+.follow-button{border-color:#8f73ff66;background:#8f73ff19;color:#c9baff}
+#auth{background:radial-gradient(ellipse at 50% 45%,#161532 0%,#090a14 58%,#06070d 100%);isolation:isolate;overflow:auto}
+#auth:before,#auth:after{inset:-24%;filter:blur(100px);opacity:.72}
+#auth:before{background:radial-gradient(ellipse at 18% 28%,#8c4cff70,transparent 34%),radial-gradient(ellipse at 82% 68%,#287dff65,transparent 36%);animation:authAurora 19s ease-in-out infinite alternate}
+#auth:after{background:radial-gradient(ellipse at 54% 4%,#4c4bff44,transparent 32%),radial-gradient(ellipse at 52% 100%,#9b42df38,transparent 36%);animation:authAurora 25s ease-in-out infinite alternate-reverse}
+@keyframes authAurora{0%{transform:translate3d(-2%,1%,0) scale(.96)}50%{transform:translate3d(2%,-2%,0) scale(1.06)}100%{transform:translate3d(4%,2%,0) scale(1.12)}}
+.card{width:min(470px,100%);padding:clamp(30px,5vw,48px);gap:16px;border:1px solid #a994ff38;border-radius:30px;background:linear-gradient(145deg,#1d1b35ed,#0d1221f2 72%);box-shadow:0 38px 120px #000c,0 0 0 1px #ffffff08 inset,0 0 70px #7554ff1b;backdrop-filter:blur(32px);position:relative;overflow:hidden;animation:welcomeIn .9s cubic-bezier(.2,.8,.2,1) both}
+.card:before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,#b69cff,#62b4ff,transparent)}
+.card:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at 50% 0%,#9472ff12,transparent 55%)}
+.brandmark{width:76px;height:76px;border-radius:25px;background:linear-gradient(140deg,#a05cff 0%,#6849df 48%,#287fe9 100%);box-shadow:0 16px 46px #754eff66,0 0 0 8px #8b6aff12,0 0 34px #378bff26;animation:brandFloat 5.5s ease-in-out infinite;position:relative;z-index:1}
+.welcome-title{font-size:clamp(29px,5vw,35px);letter-spacing:-.065em;background:linear-gradient(100deg,#fff 20%,#d9caff 58%,#a9d8ff);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:1}
+.welcome-sub{color:#a7a9c4;max-width:340px;margin:0 auto 5px;position:relative;z-index:1}
+.welcome-return{color:#c4b4ff;position:relative;z-index:1}
+.card input{background:#090d19;border:1px solid #ffffff19;border-radius:13px;padding:15px 16px;color:#f5f3ff;position:relative;z-index:1;transition:border-color .25s,box-shadow .25s,background .25s}
+.card input:hover{border-color:#9276ff55;background:#0c1020}
+.card input:focus{border-color:#9a7aff;box-shadow:0 0 0 3px #875dff24,0 0 24px #367cff18}
+.card .main{height:53px;border-radius:14px;background:linear-gradient(105deg,#8d53ed,#5865e9 58%,#267fe5);font-weight:750;letter-spacing:.01em;position:relative;z-index:1}
+.card .main:hover{background:linear-gradient(105deg,#a46aff,#6678ff 58%,#3699ff);box-shadow:0 12px 30px #6658ef55,0 0 24px #378aff2b;transform:translateY(-2px)}
+.card #authSwitch{color:#c4b9ee;position:relative;z-index:1}.card #authSwitch:hover{color:#fff;background:#ffffff0a}
+.card #forgot{color:#929bb8;position:relative;z-index:1}.card #forgot:hover{color:#b7caff}
+.card .err{position:relative;z-index:1}
+#authForm>*{animation:authItemIn .55s ease both}#authForm>*:nth-child(2){animation-delay:.05s}#authForm>*:nth-child(3){animation-delay:.1s}#authForm>*:nth-child(4){animation-delay:.15s}#authForm>*:nth-child(5){animation-delay:.2s}
+@keyframes authItemIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:520px){#auth{padding:18px}.card{padding:28px 23px;border-radius:25px}.welcome-title{font-size:29px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
