@@ -38,14 +38,27 @@ async function load() {
 let saveTimer = null, saving = Promise.resolve();
 function write() {
   saveTimer = null;
-  saving = saving.then(() => REDIS_URL
-    ? redis('SET', 'db', JSON.stringify(db))
-    : fs.promises.writeFile(FILE, JSON.stringify({ db, media: Object.fromEntries(media) }))
-  ).catch((e) => console.log('Kayıt hatası:', e.message));
+  // Dosya tabanlı kayıtta atomik yazım: Render/Node kapanırken yarım veri.json
+  // oluşma riskini azaltır. Önce aynı klasörde geçici dosyaya yazıp sonra rename eder.
+  saving = saving.then(async () => {
+    if (REDIS_URL) {
+      await redis('SET', 'db', JSON.stringify(db));
+      return;
+    }
+    const payload = JSON.stringify({ db, media: Object.fromEntries(media) });
+    const tmp = FILE + '.tmp';
+    await fs.promises.writeFile(tmp, payload, { mode: 0o600 });
+    await fs.promises.rename(tmp, FILE);
+  }).catch((e) => console.log('Kayıt hatası:', e.message));
   return saving;
 }
 function save() { saveTimer ||= setTimeout(write, 2000); }
-process.on('SIGTERM', () => { clearTimeout(saveTimer); write().then(() => process.exit(0)); });
+for (const signalName of ['SIGTERM', 'SIGINT']) {
+  process.on(signalName, () => {
+    clearTimeout(saveTimer);
+    write().then(() => process.exit(0));
+  });
+}
 
 async function addMedia(dataUrl, max) {
   if (typeof dataUrl !== 'string' || dataUrl.length > max || !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(dataUrl)) fail('Fotoğraf çok büyük ya da desteklenmiyor');
