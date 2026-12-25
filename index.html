@@ -1220,7 +1220,7 @@ async function submit() {
 }
 $('sendButton').onclick = submit;
 const mentionRoleButton = btn('@Rol',()=>{const g=guild();if(!g)return;const roles=g.roles||[];if(!roles.length){toast('Sunucuda henüz rol yok');return;}modal('Rol etiketle',roles.map(r=>btn(r.name,()=>{const t=$('text');t.value+=(t.value?' ':'')+`<@&${r.id}> `;t.focus();$('dialog').close();},'ghost')));},'ghost','Rol etiketle');
-$('composer .bar').insertBefore(mentionRoleButton,$('sendButton'));
+$('composer').querySelector('.bar').insertBefore(mentionRoleButton,$('sendButton'));
 function updateMentionButton(){const g=guild();mentionRoleButton.hidden=!(g&&may(g,'mention'));}
 const originalRenderHead=renderHead;
 
