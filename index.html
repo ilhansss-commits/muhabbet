@@ -1786,7 +1786,7 @@ async function toggleVideo(kind) {
       ? await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } } })
       : await navigator.mediaDevices.getDisplayMedia({
           video: { frameRate: { ideal: 30, max: 30 } },
-          audio: { suppressLocalAudioPlayback: false },
+          audio: true,
           preferCurrentTab: false,
           selfBrowserSurface: 'exclude',
           surfaceSwitching: 'include'
@@ -1799,8 +1799,11 @@ async function toggleVideo(kind) {
   const videoTrack = stream.getVideoTracks()[0];
   if (!videoTrack) { stop(stream); return toast('Paylaşım kaynağından görüntü alınamadı'); }
   voice[kind] = stream;
+  // Tarayıcı paylaşımı kullanıcı tarafından durdurulursa arayüz ve WebRTC sender'ları da temizle.
   videoTrack.onended = () => stopVideo(kind);
-  peers.forEach((p) => { p.senders[kind] = stream.getTracks().map((t) => p.pc.addTrack(t, stream)); });
+  peers.forEach((p) => {
+    p.senders[kind] = stream.getTracks().map((t) => p.pc.addTrack(t, stream));
+  });
   if (kind === 'screen') {
     if (stream.getAudioTracks().length) toast('Ekran paylaşılıyor; kaynak sistem sesini destekliyorsa sesi de aktarılıyor.');
     else toast('Ekran paylaşılıyor. Seçtiğin pencere/tarayıcı sistem sesi vermedi; paylaşım penceresinde ses paylaşımını etkinleştir.');
@@ -1810,9 +1813,12 @@ async function toggleVideo(kind) {
   renderStage();
 }
 function stopVideo(kind) {
-  if (!voice[kind]) return;
-  stop(voice[kind]);
+  const stream = voice[kind];
+  if (!stream) return;
+  // Track.stop() onended tetikleyebileceği için önce state'i temizle; tekrar/sonsuz çağrı engellenir.
   voice[kind] = null;
+  stream.getTracks().forEach((track) => { track.onended = null; });
+  stop(stream);
   peers.forEach((p) => { p.senders[kind]?.forEach((s) => p.pc.removeTrack(s)); delete p.senders[kind]; });
   sendVoice();
   renderVoiceBar();
