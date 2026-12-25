@@ -1791,16 +1791,19 @@ async function toggleVideo(kind) {
         selfBrowserSurface: 'exclude',
         surfaceSwitching: 'include'
       };
-      // Ses yakalama bazı Windows/Chrome kaynaklarında hata verip tüm paylaşımı
-      // engelleyebiliyor. Önce sesli dene, audio source hatasında görüntü-only dene.
-      try {
-        stream = await navigator.mediaDevices.getDisplayMedia({ ...displayOptions, audio: true });
-      } catch (audioError) {
-        const msg = String(audioError?.message || '').toLowerCase();
-        if (!msg.includes('audio source') && !msg.includes('audio')) throw audioError;
-        stream = await navigator.mediaDevices.getDisplayMedia({ ...displayOptions, audio: false });
-        toast('Ekran paylaşılıyor ama sistem sesi yakalanamadı. Ses için Chrome sekmesini seçip “Sekme sesini paylaş” seçeneğini açmayı dene.');
+      // Sistem sesi ile ekranı beraber yakala. Ses kaynağı gelmezse sessiz
+      // paylaşımı başlatıp kullanıcıyı yanıltma; sesli paylaşım talebini açıkça bildir.
+      stream = await navigator.mediaDevices.getDisplayMedia({ ...displayOptions, audio: true });
+      const audioTracks = stream.getAudioTracks();
+      if (!audioTracks.length) {
+        stop(stream);
+        toast('Tarayıcı bu paylaşım kaynağından sistem sesi vermedi. Paylaşım penceresinde ses paylaşımını etkinleştirip ekran/Chrome sekmesini tekrar seç.');
+        return;
       }
+      audioTracks.forEach((track) => {
+        track.enabled = true;
+        track.onended = () => toast('Ekran paylaşımının sistem sesi tarayıcı tarafından durduruldu.');
+      });
     }
   } catch (e) {
     if (kind === 'screen' && e?.name !== 'NotAllowedError') toast('Ekran paylaşımı başlatılamadı: ' + (e?.message || 'tarayıcı hatası'));
@@ -1813,12 +1816,11 @@ async function toggleVideo(kind) {
   // Tarayıcı paylaşımı kullanıcı tarafından durdurulursa arayüz ve WebRTC sender'ları da temizle.
   videoTrack.onended = () => stopVideo(kind);
   peers.forEach((p) => {
+    // Ekran + sistem sesi track'lerini mevcut görüşme bağlantısına ekle.
+    // addTrack, negotiationneeded ile yeni SDP teklifini başlatır.
     p.senders[kind] = stream.getTracks().map((t) => p.pc.addTrack(t, stream));
   });
-  if (kind === 'screen') {
-    if (stream.getAudioTracks().length) toast('Ekran paylaşılıyor; kaynak sistem sesini destekliyorsa sesi de aktarılıyor.');
-    else toast('Ekran paylaşılıyor. Seçtiğin pencere/tarayıcı sistem sesi vermedi; paylaşım penceresinde ses paylaşımını etkinleştir.');
-  }
+  if (kind === 'screen') toast('Ekran ve sistem sesi birlikte paylaşılıyor.');
   sendVoice();
   renderVoiceBar();
   renderStage();
