@@ -206,7 +206,7 @@ const say = (cid, info, text, bot = BOT) => post(cid, info, { bot, text });
 const pick = (list) => list[crypto.randomInt(list.length)];
 const HELP = [
   '/zar [en büyük sayı]', '/yazitura', '/sec pizza, döner, mantı', '/anket Soru | Seçenek 1 | Seçenek 2',
-  '/hatirlat 10 çayı al (dakika)', '/seviye', '/siralama', '/8top sorun', '/yardim',
+  '/tas-kagit-makas [taş|kağıt|makas]', '/bilmece', '/kelime', '/hatirlat 10 çayı al (dakika)', '/seviye', '/siralama', '/8top sorun', '/yardim',
 ].join('\n');
 
 // Komut ise botun yapacağı işi döndürür.
@@ -221,6 +221,9 @@ function command(user, cid, info, text) {
     case '/yazitura': return () => say(cid, info, `🪙 ${name}: ${pick(['Yazı', 'Tura'])}`);
     case '/sec': { const list = arg.split(',').map((x) => x.trim()).filter(Boolean); if (list.length < 2) fail('Örnek: /sec pizza, döner'); return () => say(cid, info, `🤔 Bence: ${pick(list)}`); }
     case '/8top': return () => say(cid, info, `🎱 ${pick(['Kesinlikle evet', 'Büyük ihtimalle', 'Belki', 'Sonra tekrar sor', 'Pek sanmam', 'Asla'])}`);
+    case '/tas-kagit-makas': { const choice=arg.toLocaleLowerCase('tr-TR'); if(!['taş','tas','kağıt','kagit','makas'].includes(choice)) fail('Örnek: /tas-kagit-makas taş'); const c=choice==='tas'?'taş':choice==='kagit'?'kağıt':choice, bot=pick(['taş','kağıt','makas']); const result=c===bot?'Berabere':(c==='taş'&&bot==='makas'||c==='kağıt'&&bot==='taş'||c==='makas'&&bot==='kağıt')?'Kazandın!':'Bot kazandı'; return () => say(cid,info,`🎮 ${name}: ${c} · Muhabbet: ${bot} → ${result}`); }
+    case '/bilmece': { const r=pick([{q:'Dışı var içi yok, tekme yer suçu yok.',a:'top'},{q:'Ben giderim o gider, arkamdan tin tin eder.',a:'gölge'},{q:'Kat kat ama pasta değil, açılır ama kapı değil.',a:'kitap'}]); return () => say(cid,info,`🧩 Bilmece: ${r.q}\nCevap için tahminini yaz! (Cevap: ${r.a})`); }
+    case '/kelime': return () => say(cid,info,`🔤 Kelime oyunu: ${pick(['K _ T _ P','A _ A _ A','B _ L _ K','D _ N _ Z'])} — eksik harfleri tamamla!`);
     case '/anket': {
       const [question, ...options] = arg.split('|').map((x) => x.trim()).filter(Boolean);
       if (options.length < 2 || options.length > 6) fail('Örnek: /anket Ne oynayalım? | Okey | Tavla');
@@ -724,6 +727,9 @@ const ops = {
   },
   guildAuditList(user,b) { const g=member(user,b.guild,'manage'); if(g.owner!==user && !can(g,user,'manage')) fail('Denetim kayıtları için yönetim yetkisi gerekli'); return { logs:(db.auditLogs[g.id]||[]).slice(-200).reverse() }; },
   guildBackup(user,b) { const g=member(user,b.guild); if(g.owner!==user && !can(g,user,'manage')) fail('Sunucu yedeği için yönetim yetkisi gerekli'); return { backup:{ format:'muhabbet-guild-backup-v1', exportedAt:new Date().toISOString(), guild:{...g}, channels:Object.fromEntries(g.channels.map(c=>[c.id,{channel:{...c},messages:(db.messages[c.id]||[]).map(m=>({...m}))}])) } }; },
+  guildModerationGet(user,b) { const g=member(user,b.guild,'manage'); return { settings:db.guildModeration[g.id]||{enabled:true,duplicateWindow:15000,duplicateCount:4,linkFlood:false,blockedWords:[]} }; },
+  guildModerationSave(user,b) { const g=member(user,b.guild,'manage'); const x=b.settings||{}; const words=Array.isArray(x.blockedWords)?x.blockedWords.map(w=>clean(w,40).toLocaleLowerCase('tr-TR')).filter(Boolean).slice(0,30):[]; db.guildModeration[g.id]={enabled:x.enabled!==false,duplicateWindow:Math.min(Math.max(Number(x.duplicateWindow)||15000,5000),60000),duplicateCount:Math.min(Math.max(Number(x.duplicateCount)||4,3),10),linkFlood:!!x.linkFlood,blockedWords:words}; audit(g,user,'Otomatik moderasyon ayarlarını değiştirdi'); save(); return {settings:db.guildModeration[g.id]}; },
+  guildBackupRestore(user,b) { const g=member(user,b.guild,'manage'), backup=b.backup; if(!backup||backup.format!=='muhabbet-guild-backup-v1'||backup.guild?.id!==g.id||!backup.channels||typeof backup.channels!=='object') fail('Yedek bu sunucuya ait değil veya biçimi geçersiz'); if(g.owner!==user&&!can(g,user,'manage')) fail('Yedeği geri yüklemek için yönetim yetkisi gerekli'); const channels=Object.values(backup.channels).slice(0,100); if(channels.some(x=>!x.channel?.id||!Array.isArray(x.messages))) fail('Yedek içeriği doğrulanamadı'); for(const item of channels){const live=g.channels.find(c=>c.id===item.channel.id); if(live) Object.assign(live,item.channel); else if(g.channels.length<100)g.channels.push(item.channel); db.messages[item.channel.id]=item.messages.slice(-5000); } audit(g,user,'Sunucu yedeğini geri yükledi','',`${channels.length} kanal`); save(); sync(); return {ok:true,channels:channels.length}; },
   history(user, b) {
     access(user, b.channel);
     return { messages: db.messages[b.channel] || [] };
@@ -737,6 +743,7 @@ const ops = {
     if (info.channel?.locked && !can(g, user, 'messages')) fail('Bu kanala sadece yetkililer yazabilir');
     limit('msg' + user, 8, 5000);
     const text = clean(b.text, 2000);
+    if (g && text) { const mod=db.guildModeration[g.id]||{enabled:true,duplicateWindow:15000,duplicateCount:4,blockedWords:[]}; if(mod.enabled){ const lower=text.toLocaleLowerCase('tr-TR'); if((mod.blockedWords||[]).some(w=>w&&lower.includes(w))) fail('Mesaj sunucunun otomatik moderasyon filtresine takıldı'); const key='flood:'+g.id+':'+user, now=Date.now(), hist=(hits.get(key)||[]).filter(x=>now-x.time<(mod.duplicateWindow||15000)); const sig=sha(lower.replace(/\s+/g,' ').trim()); const same=hist.filter(x=>x.sig===sig).length; if(same>=((mod.duplicateCount||4)-1)) fail('Spam/flood koruması aynı mesajı çok sık göndermeni engelledi'); hist.push({time:now,sig}); hits.set(key,hist); if(mod.linkFlood && (text.match(/https?:\/\//gi)||[]).length>3) fail('Çok sayıda bağlantı içeren mesaj engellendi'); } }
     if (g) { const taggedRoles=[...text.matchAll(/<@&([a-f0-9]+)>/gi)].map(m=>m[1]); if(taggedRoles.length && !can(g,user,'mention')) fail('Rol etiketlemek için rolünde Etiketleme izni olmalı'); if(taggedRoles.some(id=>!g.roles.some(r=>r.id===id))) fail('Etiketlenen rol bulunamadı'); }
     const up = b.file && uploads.get(b.file);
     const file = up && up.user === user ? { id: b.file, name: up.name, type: up.type, size: up.size } : null;
@@ -994,7 +1001,7 @@ function upgrade() {
       if (cat) matching.forEach(c => { if (!c.categoryId) c.categoryId = cat.id; });
     }
   }
-  db.reminders ||= []; db.savedMessages ||= {}; db.auditLogs ||= {};
+  db.reminders ||= []; db.savedMessages ||= {}; db.auditLogs ||= {}; db.guildModeration ||= {};
 }
 
 load().then(() => {

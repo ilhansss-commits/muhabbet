@@ -1377,15 +1377,16 @@ function resultList(list) {
   return el('div', { className: 'results' }, ...(list.length ? list.map((m) => el('div', {}, el('b', { textContent: m.bot || userOf(m.user).name }), ': ' + (m.text || m.poll?.question || m.file?.name || 'Ek'))) : [el('div', { textContent: 'Bir şey bulunamadı' })]));
 }
 function searchDialog() {
-  const input = el('input', { placeholder: 'Bu kanalda ara' });
+  const input = el('input', { placeholder: 'Mesaj metni veya dosya adı ara' });
+  const filter = el('select', {}, ...[['all','Tüm mesajlar'],['files','Dosya / medya'],['pinned','Sabitlenenler'],['mine','Benim mesajlarım'],['polls','Anketler']].map(([v,t])=>el('option',{value:v,textContent:t})));
   let box = el('div', { className: 'results' });
-  input.oninput = () => {
-    const q = input.value.toLocaleLowerCase('tr-TR').trim();
-    const next = q ? resultList(messages.filter((m) => (m.text + ' ' + (m.file?.name || '')).toLocaleLowerCase('tr-TR').includes(q))) : el('div', { className: 'results' });
-    box.replaceWith(next);
-    box = next;
+  const render = () => {
+    const q = input.value.toLocaleLowerCase('tr-TR').trim(), mode=filter.value;
+    const found=messages.filter(m=>{const text=(m.text+' '+(m.file?.name||'')).toLocaleLowerCase('tr-TR');if(q&&!text.includes(q))return false;if(mode==='files'&&!m.file)return false;if(mode==='pinned'&&!m.pinned)return false;if(mode==='mine'&&m.user!==S.me.id)return false;if(mode==='polls'&&!m.poll)return false;return true;});
+    const next=(q||mode!=='all')?resultList(found):el('div',{className:'results'});box.replaceWith(next);box=next;
   };
-  modal('Mesaj ara', [input, box]);
+  input.oninput=render;filter.onchange=render;
+  modal('Gelişmiş mesaj arama', [input,filter,box]);
 }
 const pinsDialog = () => modal('Sabitlenen mesajlar', [resultList(messages.filter((m) => m.pinned))]);
 
@@ -1536,7 +1537,9 @@ function guildSettings(g) {
     manage && btn('Davet linkini yenile (eskisi çalışmaz)', () => { run('guildEdit', { guild: g.id, newInvite: true }); close(); }),
     manage && btn('▤ Kanallar ve kategoriler', () => channelsDialog(g)),
     manage && btn('👥 Üyeleri yönet', () => membersDialog(g)),
-    manage && btn('📋 Sunucu denetim kayıtları', async()=>{try{const d=await api('guildAuditList',{guild:g.id});modal('Sunucu denetim kayıtları',d.logs.length?d.logs.map(x=>el('div',{className:'notification-row'},el('b',{textContent:userOf(x.actor).name+' · '+x.action}),el('p',{textContent:`Hedef: ${x.target||'-'} · ${x.detail||''}`}),el('small',{textContent:new Date(x.time).toLocaleString('tr-TR')}))):[el('p',{textContent:'Henüz denetim kaydı yok.'})]);}catch(e){toast(e.message);}}),    manage && btn('💾 Sunucu yedeğini indir (JSON)',async()=>{try{const d=await api('guildBackup',{guild:g.id});const blob=new Blob([JSON.stringify(d.backup,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='muhabbet-'+g.name.replace(/[^a-z0-9ğüşöçıİ_-]/gi,'_')+'-yedek.json';a.click();URL.revokeObjectURL(a.href);toast('Sunucu yedeği indirildi');}catch(e){toast(e.message);}}),
+    manage && btn('📋 Sunucu denetim kayıtları', async()=>{try{const d=await api('guildAuditList',{guild:g.id});modal('Sunucu denetim kayıtları',d.logs.length?d.logs.map(x=>el('div',{className:'notification-row'},el('b',{textContent:userOf(x.actor).name+' · '+x.action}),el('p',{textContent:`Hedef: ${x.target||'-'} · ${x.detail||''}`}),el('small',{textContent:new Date(x.time).toLocaleString('tr-TR')}))):[el('p',{textContent:'Henüz denetim kaydı yok.'})]);}catch(e){toast(e.message);}}),
+    manage && btn('🛡️ Spam ve otomatik moderasyon',async()=>{try{const d=await api('guildModerationGet',{guild:g.id}),x=d.settings;const enabled=el('input',{type:'checkbox'});enabled.checked=x.enabled!==false;const dup=el('input',{type:'number',min:3,max:10,value:x.duplicateCount||4});const win=el('input',{type:'number',min:5,max:60,value:Math.round((x.duplicateWindow||15000)/1000)});const links=el('input',{type:'checkbox'});links.checked=!!x.linkFlood;const words=el('textarea',{rows:4,placeholder:'Her satıra engellenecek kelime yaz',value:(x.blockedWords||[]).join('\n')});modal('Otomatik moderasyon',[field('Filtre aktif',enabled),field('Tekrarlanan mesaj sınırı (3–10)',dup),field('Tekrar aralığı saniye (5–60)',win),field('Çoklu link engeli',links),field('Engelli kelimeler (satır satır)',words)],'Ayarları kaydet',async()=>{await api('guildModerationSave',{guild:g.id,settings:{enabled:enabled.checked,duplicateCount:Number(dup.value),duplicateWindow:Number(win.value)*1000,linkFlood:links.checked,blockedWords:words.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}});toast('Moderasyon ayarları kaydedildi');});}catch(e){toast(e.message);}}),
+    manage && btn('♻️ Sunucu yedeğini geri yükle (JSON)',()=>{const f=el('input',{type:'file',accept:'application/json,.json'});f.onchange=async()=>{try{const file=f.files[0];if(!file)return;if(file.size>15*1024*1024)throw new Error('Yedek 15 MB sınırını aşamaz');const backup=JSON.parse(await file.text());if(!confirm('Bu yedekteki kanal ayarları ve mesajlar mevcut sunucuyla birleştirilecek. Devam edilsin mi?'))return;const d=await api('guildBackupRestore',{guild:g.id,backup});toast(`${d.channels} kanal yedeği geri yüklendi`);close();}catch(e){toast(e.message||'Yedek okunamadı');}};f.click();}),    manage && btn('💾 Sunucu yedeğini indir (JSON)',async()=>{try{const d=await api('guildBackup',{guild:g.id});const blob=new Blob([JSON.stringify(d.backup,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='muhabbet-'+g.name.replace(/[^a-z0-9ğüşöçıİ_-]/gi,'_')+'-yedek.json';a.click();URL.revokeObjectURL(a.href);toast('Sunucu yedeği indirildi');}catch(e){toast(e.message);}}),
     manage && btn('😎 Sunucu emojilerini yönet', async()=>{const name=el('input',{placeholder:'Emoji adı (küçük harf/rakam/_)',maxLength:24});let image;modal('Sunucu emojileri',[...((g.emojis||[]).map(x=>btn(':'+x.name+':  · Sil',async()=>{await api('guildEmojiDelete',{guild:g.id,id:x.id});toast('Emoji silindi');guildSettings(S.guilds.find(y=>y.id===g.id));},'ghost'))),name,btn('Görsel seç',async()=>{image=await pickImage(128,true);toast('Görsel seçildi');})],'Ekle',async()=>{await api('guildEmojiAdd',{guild:g.id,name:name.value,image});toast('Sunucu emojisi eklendi');});}),
     owner && btn('🎭 Roller ve izinler', () => rolesDialog(g)),
     manage && btn('🤖 Botlar ve komutlar', () => botsDialog(g)),
