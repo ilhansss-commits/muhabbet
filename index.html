@@ -347,6 +347,38 @@ input:focus,textarea:focus{border-color:#8b5cff;box-shadow:0 0 0 3px #783dff25,0
 @media(max-width:650px){#app{grid-template-columns:58px minmax(0,1fr)}#side{display:none}#feedView{padding:14px 10px 35px}.social-composer{padding:12px}.social-stories{gap:12px!important}.social-stories button{width:66px;height:66px;min-width:66px}.post-card{padding:13px}#mainHead{height:56px;padding:0 12px}}
 @media(prefers-reduced-motion:reduce){button,.post-card,.social-composer{transition:none!important}}
 
+
+/* Muhabbet usability refinements — preserve existing feature/API structure */
+#app.dm-home{grid-template-columns:76px 206px minmax(0,1fr)!important}
+#app.dm-home #side{display:flex!important;grid-column:2;grid-row:1;min-width:0}
+#app.dm-home #members{display:none!important}
+#app.dm-home #main{grid-column:3;grid-row:1}
+#app.dm-home #rail #mebar{display:none!important}
+#app.dm-home #side #mebar{display:flex!important;margin:auto 9px 10px;flex:none}
+@media(max-width:1150px){#app.dm-home{grid-template-columns:66px 190px minmax(0,1fr)!important}#app.dm-home #main{grid-column:3}}
+@media(max-width:950px){#app.dm-home{grid-template-columns:64px 190px minmax(0,1fr)!important}#app.dm-home #main{grid-column:3}}
+@media(max-width:850px){#app.dm-home{grid-template-columns:64px minmax(0,1fr)!important}#app.dm-home #side{display:none!important}#app.dm-home #main{grid-column:2}#app.dm-home #rail{display:flex!important;grid-column:1}}
+#members .member-role-heading{color:var(--member-role-color,#aaa2e8)!important}
+.member-role-badges{margin-top:2px;gap:4px}
+.member-role-badges .role-chip{font-size:9px;padding:0 5px;line-height:1.5;box-shadow:0 0 9px color-mix(in srgb,var(--role-color) 18%,transparent)}
+.social-stories button{flex:0 0 66px;width:66px;height:66px;min-width:66px;aspect-ratio:1;padding:0;border-radius:50%;overflow:hidden;background-position:center;background-repeat:no-repeat;background-size:contain;box-shadow:0 0 0 3px #1d1646,0 0 15px #7138ff40}
+.social-stories button.story-add{font-size:25px;background:linear-gradient(145deg,#24134e,#10244a);background-size:cover}.social-stories button:first-child:after{display:none}
+.social-stories button.story-personal{background-color:#10142d;background-size:contain}
+.social-stories button.story-personal:hover{border-color:#36a4ff;box-shadow:0 0 0 3px #171f50,0 0 22px #397fff60}
+.notification-trigger{width:42px;height:42px;min-width:42px;display:grid;place-items:center;border:1px solid #8e7bff35!important;border-radius:50%!important;font-size:18px!important;color:#dcd8ff!important;position:relative}
+.notification-trigger:hover{box-shadow:0 0 18px #783cff55!important}
+.settings-dialog{width:min(920px,96vw)!important;padding:26px!important;background:linear-gradient(145deg,#11152c,#090d1d)!important;border-color:#7167ce55!important}
+.settings-dialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;align-items:start}
+.settings-dialog form>h2,.settings-dialog form>.settings-section-title,.settings-dialog form>div[style*="justify-content:flex-end"]{grid-column:1/-1}
+.settings-dialog form>h2{font-size:23px;margin-bottom:4px}
+.settings-dialog .settings-section-title{grid-column:1/-1;margin-top:8px;padding:10px 12px;border:1px solid #786be333;border-radius:10px;background:linear-gradient(90deg,#773cff18,#267bff0c);color:#bdb3ff}
+.settings-dialog form>label,.settings-dialog form>button,.settings-dialog form>.server-stats,.settings-dialog form>.channel-type-note,.settings-dialog form>p{min-width:0}
+.settings-dialog form>button{min-height:42px;text-align:left;padding:11px 13px}
+.settings-dialog form>div[style*="justify-content:flex-end"]{margin-top:10px}
+.settings-dialog .server-stats{display:flex;gap:9px;flex-wrap:wrap}
+.settings-dialog .server-stats span{padding:10px 13px;flex:1;text-align:center}
+@media(max-width:620px){.settings-dialog form{grid-template-columns:1fr}.settings-dialog form>h2,.settings-dialog form>.settings-section-title,.settings-dialog form>div[style*="justify-content:flex-end"]{grid-column:1}}
+
 </style>
 </head>
 <body>
@@ -692,7 +724,8 @@ async function openSocial(mode) {
   renderSide();
   $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true;
   $('feedView').hidden = false;
-  $('mainHead').replaceChildren(el('span',{className:'grow',textContent:socialMode==='explore'?'Keşfet':'Akış'}),btn('Bildirimler',showSocialNotifications,'ghost'));
+  $('mainHead').replaceChildren(el('span',{className:'grow',textContent:socialMode==='explore'?'Keşfet':'Akış'}),btn('♧',showSocialNotifications,'ghost notification-trigger','Bildirimler'));
+  $('mainHead').lastElementChild.textContent='🔔';
   $('feedView').innerHTML = '<div class="social-loading">Muhabbet dünyası yükleniyor…</div>';
   try {
     const modeAtRequest = socialMode;
@@ -709,10 +742,10 @@ async function renderSocial() {
   const root = $('feedView');
   if (!root || !socialMode) return;
   const storyStrip = el('div', { className: 'social-stories', style: 'display:flex;gap:10px;overflow-x:auto;padding:12px 2px;margin-bottom:14px' },
-    btn('＋ Hikâyen', async () => { try { const picker=$('anyFile'); picker.value=''; picker.accept='image/*,video/mp4,video/webm,video/ogg'; picker.onchange=async()=>{const file=picker.files[0];if(!file)return;if(file.size>5*1024*1024){toast('Hikâye en fazla 5 MB olabilir');return;}try{const r=await fetch('/api/upload',{method:'POST',body:file,headers:{'x-token':token,'x-name':encodeURIComponent(file.name),'content-type':file.type}});const d=await r.json();if(!r.ok)throw new Error(d.error);await api('storyCreate',{file:d.id});socialStories=(await api('storyList')).stories;renderSocial();toast('Hikâyen 24 saat boyunca yayında');}catch(e){toast(e.message);}};picker.click(); } catch(e){toast(e.message);} }, 'ghost'),
-    ...socialStories.map(st => btn('', async () => { try { await api('storyView',{id:st.id}); const im=st.video?el('video',{src:'/media/'+st.video,controls:true,autoplay:true,style:'max-width:100%;max-height:65vh;border-radius:12px'}):el('img',{src:'/media/'+st.image,style:'max-width:100%;max-height:65vh;border-radius:12px'}); modal(st.author?.name || 'Hikâye',[im,el('p',{textContent:st.text||''}),el('small',{textContent:'24 saat içinde kaybolur'+(st.user===S.me.id?' · '+(st.viewers?.length||0)+' görüntülenme':'')}),st.user===S.me.id&&btn('Hikâyeyi sil',async()=>{await api('storyDelete',{id:st.id});socialStories=(await api('storyList')).stories;renderSocial();$('dialog').close();},'bad')]); } catch(e){toast(e.message);} }, 'ghost'))
+    ...(socialMode === 'following' ? [btn('＋', async () => { try { const picker=$('anyFile'); picker.value=''; picker.accept='image/*,video/mp4,video/webm,video/ogg'; picker.onchange=async()=>{const file=picker.files[0];if(!file)return;if(file.size>5*1024*1024){toast('Hikâye en fazla 5 MB olabilir');return;}try{const r=await fetch('/api/upload',{method:'POST',body:file,headers:{'x-token':token,'x-name':encodeURIComponent(file.name),'content-type':file.type}});const d=await r.json();if(!r.ok)throw new Error(d.error);await api('storyCreate',{file:d.id});socialStories=(await api('storyList')).stories;renderSocial();toast('Hikâyen 24 saat boyunca yayında');}catch(e){toast(e.message);}};picker.click(); } catch(e){toast(e.message);} }, 'ghost story-add','Hikâye ekle'),
+    ...socialStories.map(st => btn('', async () => { try { await api('storyView',{id:st.id}); const im=st.video?el('video',{src:'/media/'+st.video,controls:true,autoplay:true,style:'max-width:100%;max-height:65vh;border-radius:12px'}):el('img',{src:'/media/'+st.image,style:'max-width:100%;max-height:65vh;border-radius:12px'}); modal(st.author?.name || 'Hikâye',[im,el('p',{textContent:st.text||''}),el('small',{textContent:'24 saat içinde kaybolur'+(st.user===S.me.id?' · '+(st.viewers?.length||0)+' görüntülenme':'')}),st.user===S.me.id&&btn('Hikâyeyi sil',async()=>{await api('storyDelete',{id:st.id});socialStories=(await api('storyList')).stories;renderSocial();$('dialog').close();},'bad')]); } catch(e){toast(e.message);} }, 'ghost story-personal'))] : [])
   );
-  socialStories.forEach((st,i)=>{ const b=storyStrip.children[i+1]; if(b){ b.textContent=''; b.style.cssText+=';width:66px;height:66px;min-width:66px;border-radius:50%;border:2px solid #9b83ff;background:center/cover url(/media/'+(st.image||st.video)+')'; b.title=st.author?.name||'Hikâye'; } });
+  if (socialMode === 'following') socialStories.forEach((st,i)=>{ const b=storyStrip.children[i+1]; if(b){ b.textContent=''; b.style.backgroundImage='url(/media/'+(st.image||st.video)+')'; b.title=st.author?.name||'Hikâye'; b.setAttribute('aria-label',(st.author?.name||'Kullanıcı')+' hikâyesi'); } });
   const composer = el('div', { className: 'social-composer' },
     socialAvatar(S.me),
     el('div', { className: 'social-compose-main' },
@@ -731,9 +764,9 @@ async function renderSocial() {
       )
     )
   );
-  const tabs = el('div', { className: 'social-tabs' },
-    btn('✦ Takip ettiklerin', () => openSocial('following'), socialMode === 'following' ? 'active' : ''),
-    btn('⌕ Keşfet', () => openSocial('explore'), socialMode === 'explore' ? 'active' : ''),
+  const tabs = socialMode === 'following' ? el('div', { className: 'social-tabs' },
+    btn('✦ Takip ettiklerin', () => openSocial('following'), 'active'),
+    btn('⌕ Keşfet', () => openSocial('explore'), 'ghost'),
     btn('Takip istekleri', async () => {
       try {
         const d = await api('followRequests');
@@ -746,8 +779,9 @@ async function renderSocial() {
       } catch(e) { toast(e.message); }
     }, 'ghost'),
     el('span', { className: 'social-counts', textContent: `${socialFollowing.length} takip · ${socialFollowers.length} takipçi` })
-  );
-  const cards = socialPosts.map(p => {
+  ) : null;
+  const visiblePosts = socialMode === 'explore' ? socialPosts.filter(p => p.user !== S.me.id) : socialPosts;
+  const cards = visiblePosts.map(p => {
     const author = p.author || userOf(p.user), mine = p.user === S.me.id;
     const top = el('div', { className: 'post-top' },
       socialAvatar(author),
@@ -788,10 +822,10 @@ async function renderSocial() {
     el('div', { textContent: '✦', className: 'empty-star' }),
     el('h2', { textContent: socialMode === 'explore' ? 'Henüz keşfedilecek gönderi yok' : 'Akışın şimdilik sessiz' }),
     el('p', { textContent: socialMode === 'explore' ? 'İlk paylaşımı sen yap ve Muhabbet’i canlandır.' : 'Keşfet’e göz atıp yeni insanları takip edebilirsin.' }),
-    btn('Keşfet’e git', () => openSocial('explore'), 'main')
+    socialMode === 'following' && btn('Keşfet’e git', () => openSocial('explore'), 'main')
   );
   root.replaceChildren(el('div', { className: 'social-wrap' },
-    ...(socialMode === 'following' ? [composer] : []), storyStrip, tabs, ...(cards.length ? cards : [empty]),
+    ...(socialMode === 'following' ? [composer, storyStrip, tabs] : []), ...(cards.length ? cards : [empty]),
     ...(socialMode === 'explore' ? [el('div', { className: 'social-explore-note', textContent: 'Herkese açık paylaşımlar · Muhabbet topluluğu' })] : [])
   ));
 }
@@ -803,48 +837,31 @@ function renderRail() {
   if (S.dms.some((d) => unread(d.id))) home.append(el('span', { className: 'dot' }));
   const social = btn('✦', () => openSocial('following'), socialMode === 'following' ? 'on' : '', 'Akış');
   const discover = btn('⌕', () => openSocial('explore'), socialMode === 'explore' ? 'on' : '', 'Keşfet');
-  // Profil düğmesi DM ana ekranında rail içine taşınır. replaceChildren
-  // eski düğümü DOM'dan koparıp renderSide() içindeki seçiciyi null bırakmasın.
-  const mebar = $('mebar');
   $('rail').replaceChildren(home, social, discover, ...S.guilds.map((g) => {
     const b = btn(g.icon ? '' : [...g.name][0].toLocaleUpperCase('tr-TR'), () => openGuild(g.id), g.id === guildId ? 'on' : '', g.name);
     if (g.icon) b.style.backgroundImage = `url(/media/${g.icon})`;
     if (g.channels.some((c) => unread(c.id))) b.append(el('span', { className: 'dot' }));
     return b;
-  }), btn('＋', addGuild, '', 'Sunucu oluştur veya katıl'), ...(mebar ? [mebar] : []));
+  }), btn('＋', addGuild, '', 'Sunucu oluştur veya katıl'));
 }
 
 function renderSide() {
   const me = S.me;
   const mebar = $('mebar');
-  // Ana yerleşim değişirken profil alanı geçici olarak DOM'da olmayabilir.
-  // Eksik bir düğüm yüzünden tüm gezinmenin çökmesini önle.
   if (!mebar) return;
   mebar.replaceChildren(avatar(me, false, true), el('div', { className: 'grow profile-trigger', title: 'Kullanıcı menüsü' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn('⚙️', settings, 'ghost', 'Kullanıcı ayarları'));
   mebar.title = 'Kullanıcı menüsünü aç';
+  $('side').append(mebar);
+  mebar.onclick = (e) => { if (!e.target.closest('button')) profileMenu(); };
   const g = guild();
   const dmHome = !g && !channelId && !socialMode;
-  if (dmHome) {
+  if (dmHome || socialMode) {
     $('sideHead').hidden = true;
     $('list').hidden = true;
     $('voicebar').hidden = true;
     $('profileMenu').hidden = true;
-    $('mebar').onclick = () => profileCard(S.me);
-    $('rail').append($('mebar'));
     return;
   }
-  // On the social pages the secondary column is intentionally quiet; it only
-  // anchors the full user panel at the bottom, rather than showing duplicate DMs.
-  if (socialMode) {
-    $('sideHead').hidden = true;
-    $('list').hidden = true;
-    $('voicebar').hidden = true;
-    $('profileMenu').hidden = true;
-    $('mebar').onclick = (e) => { if (!e.target.closest('button')) profileMenu(); };
-    $('side').append($('mebar'));
-    return;
-  }
-  $('side').append($('mebar'));
   $('sideHead').hidden = false;
   $('list').hidden = false;
   $('voicebar').hidden = false;
@@ -1014,6 +1031,7 @@ function renderMembers() {
     const level = g ? memberLevel(g, u.id) : null;
     const copy = el('span', { className: 'member-copy' },
       el('span', { className: 'member-name', textContent: u.name }),
+      g && rolesOf(g, u.id).length ? el('span', { className: 'member-meta member-role-badges' }, ...roleBadges(g, u.id)) : null,
       g && el('span', { className: 'member-level', textContent: `Seviye ${level}` }));
     return el('div', { className: 'item member-row', onclick: () => profileCard(u) },
       avatar(u, false, true), copy,
@@ -1318,7 +1336,7 @@ function modal(title, content, okLabel, onOk) {
     e.preventDefault();
     try { await onOk(); if ($('dialog').firstChild === form) $('dialog').close(); } catch (err) { toast(err.message); }
   };
-  $('dialog').classList.remove('wide');
+  $('dialog').classList.remove('wide','settings-dialog');
   boardChannel = board = null;
   $('dialog').replaceChildren(form);
   if (!$('dialog').open) $('dialog').showModal();
@@ -1347,12 +1365,14 @@ function addChannel(g, defaultType = 'text', defaultCategory = '') {
   const preview = el('div',{className:'channel-type-note',textContent:'Metin kanalı: herkes yazabilir ve dosya paylaşabilir.'});
   const notes = {text:'Metin kanalı: sohbet, bağlantı ve dosya paylaşımı.',rules:'Kurallar: salt okunur kanal; yalnız yetkililer mesaj gönderebilir.',announcement:'Duyuru: önemli haberler ve topluluk güncellemeleri.',voice:'Ses kanalı: sesli görüşme, kamera ve ekran paylaşımı.'};
   type.onchange = () => { preview.textContent = notes[type.value]; fillCategories(); };
-  modal('Kanal oluştur', [field('Kanal adı', name), field('Kanal türü', type), field('Kategori', category), preview], 'Kanal oluştur', () => api('channelAdd', { guild:g.id, type:type.value, name:name.value, category:category.value }));
+  modal('Kanal oluştur', [el('div',{className:'settings-section-title',textContent:'YENİ KANAL'}), field('Kanal adı', name), field('Kanal türü', type), field('Kategori', category), preview], 'Kanal oluştur', () => api('channelAdd', { guild:g.id, type:type.value, name:name.value, category:category.value }));
+  $('dialog').classList.add('wide','settings-dialog');
 }
 function addCategory(g) {
   const name = el('input',{placeholder:'Örn. TOPLULUK, OYUNLAR, EKİP',maxLength:30,required:true});
   const type = el('select',{},el('option',{value:'text',textContent:'Metin kanalları'}),el('option',{value:'voice',textContent:'Ses kanalları'}));
-  modal('Kategori oluştur',[field('Kategori adı',name),field('Kategori türü',type)],'Oluştur',()=>api('categoryAdd',{guild:g.id,name:name.value,type:type.value}));
+  modal('Kategori oluştur',[el('div',{className:'settings-section-title',textContent:'KANALLARI DÜZENLİ TUT'}),field('Kategori adı',name),field('Kategori türü',type),el('p',{className:'channel-type-note',textContent:'Metin ve ses kategorileri ayrı tutulur. Kategori türü, içine ekleyebileceğin kanal türlerini belirler.'})],'Oluştur',()=>api('categoryAdd',{guild:g.id,name:name.value,type:type.value}));
+  $('dialog').classList.add('wide','settings-dialog');
 }
 function categorySettings(g, cat) {
   if (!cat) return addCategory(g);
@@ -1384,6 +1404,7 @@ function channelsDialog(g) {
   if (loose.length) { rows.push(el('div',{className:'manager-category'},el('b',{textContent:'KATEGORİSİZ'}))); for(const c of loose) rows.push(el('div',{className:'manager-channel'},el('span',{textContent:c.name}),btn('Düzenle',()=>{ $('dialog').close(); channelSettings(g,c); },'ghost'))); }
   rows.push(btn('＋ Kategori oluştur',()=>{ $('dialog').close(); addCategory(g); },'main'),btn('＋ Kanal oluştur',()=>{ $('dialog').close(); addChannel(g); },'ghost'));
   modal('Kanallar ve kategoriler',rows);
+  $('dialog').classList.add('wide','settings-dialog');
 }
 function membersDialog(g) {
   const rows = g.members.map(id=>{ const u=userOf(id); return el('div',{className:'manager-member',onclick:()=>{ $('dialog').close(); profileCard(u); }},avatar(u,true,true),el('span',{className:'grow',textContent:u.name+'  @'+u.username}),el('small',{textContent:id===g.owner?'SUNUCU SAHİBİ':rolesOf(g,id).map(r=>r.name).join(', ')})); });
@@ -1413,6 +1434,7 @@ function guildSettings(g) {
     owner ? btn('Sunucuyu sil', () => { if (confirm(`"${g.name}" tamamen silinsin mi?`)) { run('guildDelete', { guild: g.id }); close(); } }, 'bad')
       : btn('Sunucudan ayrıl', () => { run('guildLeave', { guild: g.id }); close(); }, 'bad'),
   ].filter(Boolean), manage && 'Kaydet', manage ? () => api('guildEdit', { guild: g.id, name: name.value, description: description.value, icon, banner }) : null);
+  $('dialog').classList.add('wide','settings-dialog');
 }
 function rolesDialog(g) {
   modal('Roller', [...g.roles.map((r) => btn('● ' + r.name, () => roleDialog(g, r))), btn('＋ Yeni rol', () => roleDialog(g), 'main'),
@@ -1520,14 +1542,18 @@ async function settings() {
   let picture;
   const ptt = check('Bas-konuş: yalnız boşluk tuşuna basılıyken konuş (bilgisayar)', store.get('ptt') === '1');
   ptt.box.onchange = () => { store.set('ptt', ptt.box.checked ? '1' : null); applyMic(); };
-  modal('Ayarlar', [field('Görünen ad', name), field('Hakkımda', about), field('Zamirler',pronouns), field('Web sitesi',website), field('Profil rengi',profileTheme), field('Durum', status), privateAccount.row, field('Tema', theme), field('Mikrofon', micSelect), ptt.row,
+  modal('Ayarlar', [el('div',{className:'settings-section-title',textContent:'PROFİL VE HESAP'}), field('Görünen ad', name), field('Hakkımda', about), field('Zamirler',pronouns), field('Web sitesi',website), field('Profil rengi',profileTheme), field('Durum', status), privateAccount.row, field('Tema', theme), field('Mikrofon', micSelect), ptt.row,
+    el('div',{className:'settings-section-title',textContent:'GÖRSEL VE GİZLİLİK'}),
     btn('Profil fotoğrafı / animasyonlu GIF seç', async () => { picture = await pickAvatarImage(); toast('Profil görseli seçildi, Kaydet’e bas'); }),
     btn('Profil kapak fotoğrafı seç',async()=>{cover=await pickImage(1400,false);toast('Kapak seçildi, Kaydet’e bas');}),
+    el('div',{className:'settings-section-title',textContent:'GÜVENLİK VE GİZLİLİK'}),
     me.twoFactorEnabled ? btn('🔐 İki aşamalı doğrulamayı kapat',()=>{const code=el('input',{placeholder:'Authenticator kodu',inputMode:'numeric',maxLength:6,required:true});modal('İki aşamalı doğrulama',[code],'Kapat',async()=>{await api('totpDisable',{code:code.value});S.me.twoFactorEnabled=false;toast('İki aşamalı doğrulama kapatıldı');settings();});},'ghost') : btn('🔐 İki aşamalı doğrulamayı etkinleştir',async()=>{try{const d=await api('totpSetup');const code=el('input',{placeholder:'Authenticator uygulamasındaki 6 haneli kod',inputMode:'numeric',maxLength:6,required:true});const secret=el('div',{className:'settings-section-title',textContent:'Gizli anahtar: '+d.secret});modal('İki aşamalı doğrulama',[el('p',{textContent:'Authenticator uygulamasında hesap ekle > anahtarı manuel gir seçeneğini kullan. Anahtarını kimseyle paylaşma.'}),secret,btn('Anahtarı kopyala',()=>navigator.clipboard.writeText(d.secret).then(()=>toast('Anahtar kopyalandı'),()=>toast('Kopyalanamadı')),'ghost'),el('small',{textContent:d.otpauth}),field('Doğrulama kodu',code)],'Etkinleştir',async()=>{await api('totpEnable',{code:code.value});S.me.twoFactorEnabled=true;toast('İki aşamalı doğrulama etkin');settings();});}catch(e){toast(e.message);}},'ghost'),
     me.admin && btn('Platform şikâyetlerini yönet',async()=>{try{const d=await api('reportList');modal('Şikâyet kuyruğu',d.reports.length?d.reports.map(r=>el('div',{className:'notification-row'},el('span',{textContent:r.type+' · '+r.target+' · '+r.reason}),btn('Çözüldü',async()=>{await api('reportResolve',{id:r.id});toast('Şikâyet kapatıldı');settings();},'main'))):[el('p',{textContent:'Bekleyen şikâyet yok.'})]);}catch(e){toast(e.message);}}),
+    el('div',{className:'settings-section-title',textContent:'BİLDİRİMLER VE ENGELLEMELER'}),
     btn('Engellenen kullanıcıları yönet',async()=>{try{const d=await api('blockList');modal('Engellenen kullanıcılar',d.users.length?d.users.map(u=>btn(u.name+' · Engeli kaldır',async()=>{await api('blockToggle',{user:u.id});toast('Engel kaldırıldı');settings();})): [el('p',{textContent:'Engellenen kullanıcı yok.'})]);}catch(e){toast(e.message);}}),
     el('small', { textContent:'Animasyonlu GIF kullanabilirsin. Dosya boyutu en fazla 140 KB olmalı.' }),
     btn('Bildirimleri aç', () => window.Notification ? Notification.requestPermission().then((p) => toast(p === 'granted' ? 'Bildirimler açık' : 'Bildirim izni verilmedi')) : toast('Bu tarayıcı desteklemiyor')),
+    el('div',{className:'settings-section-title',textContent:'ŞİFRE VE HESAP KURTARMA'}),
     field('Eski şifre (değiştirmek için)', oldPw), field('Yeni şifre', newPw),
     btn('Yeni kurtarma kodu al (önce eski şifreni yaz)', () => api('newRecovery', { password: oldPw.value }).then((d) => showRecovery(d.recovery), (e) => toast(e.message))),
     btn('Çıkış yap', () => { run('logout').then(logoutLocal); }, 'bad')],
@@ -1535,6 +1561,7 @@ async function settings() {
     if (newPw.value) await api('password', { old: oldPw.value, password: newPw.value });
     await api('profile', { name: name.value, about: about.value, pronouns:pronouns.value, website:website.value, profileTheme:profileTheme.value, privateAccount:privateAccount.box.checked, cover, status: status.value, avatar: picture });
   });
+  $('dialog').classList.add('wide','settings-dialog');
 }
 
 // ---------- Ses efektleri ----------
