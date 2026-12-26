@@ -82,7 +82,7 @@
 
 
 #side{position:relative}
-#profileMenu{position:absolute;z-index:20;left:12px;bottom:86px;width:min(270px,calc(100vw - 95px));padding:12px;display:flex;flex-direction:column;gap:9px;border:1px solid #ffffff19;border-radius:15px;background:#191b20;box-shadow:0 20px 65px #000b;animation:welcomeRise .16s ease both}
+#profileMenu{position:fixed;z-index:100;left:12px;bottom:86px;width:min(270px,calc(100vw - 95px));padding:12px;display:flex;flex-direction:column;gap:9px;border:1px solid #ffffff19;border-radius:15px;background:#191b20;box-shadow:0 20px 65px #000b;animation:welcomeRise .16s ease both}
 #profileMenu[hidden]{display:none!important}
 #profileMenu .quick-profile{padding:9px;background:linear-gradient(120deg,#5865f21c,#ffffff04)}
 #profileMenu .quick-profile .avatar{width:44px;height:44px}
@@ -477,6 +477,23 @@ input:focus,textarea:focus{border-color:#8b5cff;box-shadow:0 0 0 3px #783dff25,0
 @media(max-width:900px){.reference-home{grid-template-columns:1fr}.reference-sidebar{display:none}#app.social-home .social-layout{grid-template-columns:1fr}#app.social-home .social-right{position:static;display:grid;grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.reference-topbar{height:62px;padding:0 12px}.reference-topbar .reference-user-chip{display:none}#app.social-home .social-layout{padding:12px}#app.social-home .social-right{grid-template-columns:1fr}}
 
+
+/* Persistent compact navigation for message and server destinations */
+#rail .nav-icon-button{display:grid;place-items:center;background:linear-gradient(145deg,#14172b,#0d1020);border:1px solid #ffffff12;color:#aeb7df;border-radius:17px;width:54px;height:54px;box-shadow:0 6px 18px #0005}
+#rail .nav-icon-button .icon svg{width:21px;height:21px}
+#rail .nav-icon-button:hover,#rail .nav-icon-button.on{background:linear-gradient(140deg,#8655ff,#3f66e8);color:#fff;border-color:#b8a4ff88;box-shadow:0 8px 24px #704bff66}
+#rail .rail-divider{height:1px;width:42px;flex:none;background:linear-gradient(90deg,transparent,#7166c8aa,transparent);margin:3px 0}
+.reference-home.compact-nav{grid-template-columns:78px minmax(0,1fr)!important}
+.compact-nav .reference-sidebar{width:78px!important;align-items:center;padding:18px 9px!important;gap:14px!important}
+.compact-nav .reference-brand{justify-content:center!important;width:100%}
+.compact-nav .reference-brand b,.compact-nav .reference-sidebar .reference-user-copy{display:none!important}
+.compact-nav .reference-nav{width:100%;align-items:center;gap:9px!important}
+.compact-nav .reference-nav .nav-icon-button{width:54px;height:54px;min-width:54px;padding:0!important;display:grid;place-items:center;font-size:0!important;border-radius:17px!important;background:#11132c!important;border:1px solid #7767ce2c!important;color:#b8b3ec!important}
+.compact-nav .reference-nav .nav-icon-button .icon svg{width:21px;height:21px}
+.compact-nav .reference-nav .nav-icon-button:hover,.compact-nav .reference-nav .nav-icon-button.on{background:linear-gradient(140deg,#7c2cff,#3c4fff 72%,#167bdf)!important;color:#fff!important;box-shadow:0 8px 25px #6c35ff66!important}
+.compact-nav .reference-sidebar .reference-user{justify-content:center!important;width:56px;padding:8px!important}
+@media(max-width:900px){.reference-home{grid-template-columns:64px minmax(0,1fr)!important}.reference-sidebar{display:flex!important;width:64px!important;padding:12px 5px!important}.compact-nav .reference-nav .nav-icon-button{width:48px;height:48px;min-width:48px}}
+
 </style>
 </head>
 <body>
@@ -547,12 +564,14 @@ const ICONS = {
   '💬':'message-circle','🎤':'mic','🎧':'headphones','＋':'plus','✏️':'pencil','⚙️':'settings','⚙':'settings','⋯':'more-horizontal','👋':'hand','🔊':'volume-2','🔒':'lock','📞':'phone','🔍':'search','📌':'pin','🎨':'palette','👥':'users','➕':'plus','😀':'smile','↩️':'reply','🗑️':'trash-2','🗑':'trash-2','📎':'paperclip','🔇':'mic-off','🙉':'headphones','📷':'camera','🖥️':'monitor','☰':'menu','👍':'thumbs-up','❤️':'heart','😂':'laugh','😮':'surprise','😢':'frown','🔥':'flame','✏':'pencil','＋':'plus'
 };
 const PATHS = {
-  'message-circle':'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/>',
+  'message-circle':'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/>' ,'compass':'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/>','house':'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z"/>','server':'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>',
   'plus':'<path d="M12 5v14M5 12h14"/>','settings':'<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/>',
   'pencil':'<path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15l-.8 5Z"/>','more-horizontal':'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>','hand':'<path d="M8 12V5a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v9-6a2 2 0 0 1 4 0v9a7 7 0 0 1-7 7h-1a7 7 0 0 1-5-2l-3-3a2 2 0 0 1 3-3l2 2"/>',
   'volume-2':'<path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>','lock':'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>','phone':'<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 2.7a2 2 0 0 1-.6 1.9L8.1 11a16 16 0 0 0 4.9 4.9l1.7-1.9a2 2 0 0 1 1.9-.6l2.7.5a2 2 0 0 1 1.7 2Z"/>','search':'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>','pin':'<path d="m16 3 5 5-4 1-4 4-1 5-2-2-4 4-1-1 4-4-2-2 5-1 4-4 1-5Z"/>','palette':'<path d="M12 22a10 10 0 1 1 10-10c0 2-1 3-3 3h-2a2 2 0 0 0-2 2c0 1 1 2 1 3 0 1-1 2-4 2Z"/><path d="M7.5 10h.01M10 6.5h.01M14 6.5h.01M17 10h.01"/>','users':'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/>','smile':'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>','reply':'<path d="m9 17-5-5 5-5M4 12h10a6 6 0 0 1 6 6v1"/>','trash-2':'<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>','paperclip':'<path d="m21 11.5-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.5-8.5"/>','mic-off':'<path d="m3 3 18 18M9 9v3a3 3 0 0 0 5.1 2.1M15 9V5a3 3 0 0 0-5.8-1M5 10v2a7 7 0 0 0 12 5M12 19v3m-4 0h8"/>','headphones':'<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v7H5a2 2 0 0 1-2-2v-5Zm18 0h-4v7h2a2 2 0 0 0 2-2v-5Z"/>' ,'mic':'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/>','camera':'<path d="M14 5h-4l-2 3H4a2 2 0 0 0-2 2v9h20v-9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3"/>','monitor':'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>','menu':'<path d="M4 6h16M4 12h16M4 18h16"/>','thumbs-up':'<path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3Zm0 0 5-8a3 3 0 0 1 2 3l-1 5h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/>','heart':'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>','laugh':'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9h.01M15 9h.01"/>','surprise':'<circle cx="12" cy="12" r="10"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><ellipse cx="12" cy="15" rx="2" ry="3"/>','frown':'<circle cx="12" cy="12" r="10"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01"/>','flame':'<path d="M8 14c0-3 3-4 3-8 4 3 6 6 5 10a4 4 0 0 1-8 0c0-1 .3-1.5 0-2Z"/><path d="M12 22a7 7 0 0 0 7-7c0-2-1-4-3-6"/>'
 };
 function iconNode(name){const svg=el('span',{className:'icon',innerHTML:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]||''}</svg>`});return svg;}
+function navIconButton(name,label,onclick,active=false){const b=el('button',{type:'button',className:'nav-icon-button'+(active?' on':''),title:label,ariaLabel:label,onclick});b.append(iconNode(name));return b;}
+function referenceNav(compact=false){const nav=el('nav',{className:'reference-nav'});const actions=[['compass','Keşfet',()=>openSocial('explore'),'explore'],['house','Akış',()=>openSocial('following'),'following'],['message-circle','Mesajlar',openReferenceMessages,'messages'],['server','Sunucular',openReferenceServers,'servers'],['settings','Ayarlar',settings,'settings']];for(const [ic,label,fn,key] of actions){let b;if(compact)b=navIconButton(ic,label,fn,socialMode===key);else{b=el('button',{type:'button',className:'reference-link'+(socialMode===key?' reference-active':''),title:label,onclick:fn},iconNode(ic),el('span',{textContent:label}));}b.classList.add('reference-link');nav.append(b);}return nav;}
 const btn = (text, onclick, className = '', title = '') => { const b=el('button',{type:'button',onclick,className,title}); const raw=String(text??''); const glyph=Object.keys(ICONS).sort((a,b)=>b.length-a.length).find(k=>raw.startsWith(k)); if(glyph){b.append(iconNode(ICONS[glyph]));const rest=raw.slice(glyph.length).trim();if(rest)b.append(document.createTextNode(' '+rest));}else b.textContent=raw;return b; };
 
 let token = store.get('token'), S = null, conn = null, ice = [], events = null;
@@ -741,7 +760,7 @@ async function onSync(data) {
   // Açık sunucu/kanal artık yoksa ana sayfaya dön.
   if (guildId && !S.guilds.some((g) => g.id === guildId)) guildId = null;
   const valid = channelId && (guildId ? guild()?.channels.some((c) => c.id === channelId && c.type === 'text') : S.dms.some((d) => d.id === channelId));
-  if (!valid) { if (first) return openSocial('following'); return openGuild(guildId); }
+  if (!valid) { if (first) return openReferenceMessages(); return openGuild(guildId); }
   if (first) return openChannel(guildId, channelId);
   render();
   syncPeers();
@@ -957,7 +976,7 @@ async function renderSocial() {
   const friends=friendRows(onlineFriends);
   const right=el('aside',{className:'social-right'},el('section',{className:'social-side-card'},el('h3',{textContent:'Çevrimiçi Arkadaşların · '+onlineFriends.length}),...(friends.length?friends:[el('p',{className:'social-side-empty',textContent:'Şu anda çevrimiçi arkadaşın yok.'})]),btn('Tüm arkadaşları gör',()=>modal('Arkadaşların',[...(friendRows(allFriends)),...(allFriends.length?[]:[el('p',{textContent:'Arkadaş listen boş.'})])]),'ghost')));
 
-  const nav=el('aside',{className:'reference-sidebar'},el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'})),el('nav',{className:'reference-nav'},btn('◉  Keşfet',()=>openSocial('explore'),socialMode==='explore'?'reference-active':'reference-link'),btn('▤  Akış',()=>openSocial('following'),socialMode==='following'?'reference-active':'reference-link'),btn('▣  Mesajlar',()=>openReferenceMessages(),'reference-link'),btn('♧  Sunucular',openReferenceServers,'reference-link'),el('div',{className:'reference-nav-sep'}),btn('⚙  Ayarlar',settings,'reference-link'),),el('div',{className:'reference-user'},socialAvatar(S.me),el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username}),el('small',{className:'reference-status',textContent:({online:'● Çevrimiçi',idle:'☾ Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Görünmez',offline:'○ Çevrimdışı'})[S.me.status||'online']}))));
+  const nav=el('aside',{className:'reference-sidebar'},el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'})),referenceNav(false),el('div',{className:'reference-user'},socialAvatar(S.me),el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username}),el('small',{className:'reference-status',textContent:({online:'● Çevrimiçi',idle:'☾ Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Görünmez',offline:'○ Çevrimdışı'})[S.me.status||'online']}))));
   const topbar=el('header',{className:'reference-topbar'},el('input',{className:'reference-search',placeholder:'⌕  Kullanıcı, sunucu veya içerik ara…',onkeydown:e=>{if(e.key==='Enter')toast('Arama: '+e.target.value);}}),btn('♧',showSocialNotifications,'ghost reference-bell','Bildirimler'));
   const homeShell=el('div',{className:'reference-home'},nav,el('div',{className:'reference-content'},topbar,el('div',{className:'social-wrap social-layout'},center,right))); const userPanel=homeShell.querySelector('.reference-user'); if(userPanel){userPanel.style.cursor='pointer';userPanel.title='Durumunu ve kullanıcı menünü aç';userPanel.onclick=()=>profileMenu();} root.replaceChildren(homeShell);
 }
@@ -966,7 +985,7 @@ function openReferenceServers(){
   $('app').classList.remove('dm-home'); $('app').classList.add('social-home'); renderRail(); renderSide();
   $('stage').hidden=$('messages').hidden=$('composer').hidden=$('members').hidden=true; $('feedView').hidden=false; $('mainHead').replaceChildren();
   const brand=el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'}));
-  const links=el('nav',{className:'reference-nav'},btn('◉  Keşfet',()=>openSocial('explore'),socialMode==='explore'?'reference-active':'reference-link'),btn('▤  Akış',()=>openSocial('following'),socialMode==='following'?'reference-active':'reference-link'),btn('▣  Mesajlar',openReferenceMessages,'reference-link'),btn('♧  Sunucular',openReferenceServers,'reference-active'),el('div',{className:'reference-nav-sep'}),btn('⚙  Ayarlar',settings,'reference-link'));
+  const links=referenceNav(true);
   const userCopy=el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username}),el('small',{className:'reference-status',textContent:({online:'● Çevrimiçi',idle:'☾ Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Görünmez'})[S.me.status||'online']}));
   const userPanel=el('div',{className:'reference-user'},socialAvatar(S.me),userCopy); userPanel.onclick=()=>profileMenu();
   const nav=el('aside',{className:'reference-sidebar'},brand,links,userPanel);
@@ -975,7 +994,7 @@ function openReferenceServers(){
   const heading=el('div',{className:'reference-message-heading'},el('small',{textContent:'MUHABBET / TOPLULUKLAR'}),el('h1',{textContent:'Sunucularım'}),el('p',{textContent:'Katıldığın tüm sunucular burada. Bir sunucuya dokunarak doğrudan aç.'}));
   const grid=el('div',{className:'reference-guild-grid'},...(cards.length?cards:[el('p',{textContent:'Henüz bir sunucuya katılmadın.'}),btn('Sunucu oluştur veya davetle katıl',addGuild,'main')]));
   const content=el('section',{className:'reference-message-content'},heading,grid);
-  const shell=el('div',{className:'reference-home'},nav,el('div',{className:'reference-content'},top,content)); $('feedView').replaceChildren(shell);
+  const shell=el('div',{className:'reference-home compact-nav'},nav,el('div',{className:'reference-content'},top,content)); $('feedView').replaceChildren(shell);
 }
 function openReferenceMessages(){
   ++navigationVersion; socialMode='messages'; guildId=null; channelId=null; store.set('guild',null); store.set('channel',null); leaveVoice();
@@ -986,27 +1005,31 @@ function openReferenceMessages(){
 function renderReferenceMessages(){
   const root=$('feedView'); if(!root||socialMode!=='messages')return;
   const cards=(S.dms||[]).map(d=>{ const u=dmOther(d); const info=el('span',{className:'reference-dm-copy'},el('b',{textContent:u.name}),el('small',{textContent:'@'+u.username+' · '+(u.status==='online'?'Çevrimiçi':'Sohbet')})); return el('button',{className:'reference-dm-card',onclick:()=>openChannel(null,d.id)},avatar(u,false,true),info,el('span',{className:'reference-dm-open',textContent:'Sohbeti aç'})); });
-  const nav=el('aside',{className:'reference-sidebar'},el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'})),el('nav',{className:'reference-nav'},btn('◉  Keşfet',()=>openSocial('explore'),socialMode==='explore'?'reference-active':'reference-link'),btn('▤  Akış',()=>openSocial('following'),socialMode==='following'?'reference-active':'reference-link'),btn('▣  Mesajlar',openReferenceMessages,'reference-active'),btn('♧  Sunucular',openReferenceServers,'reference-link'),el('div',{className:'reference-nav-sep'}),btn('⚙  Ayarlar',settings,'reference-link'),),el('div',{className:'reference-user'},socialAvatar(S.me),el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username}))));
+  const userPanel=el('div',{className:'reference-user'},socialAvatar(S.me),el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username})));userPanel.onclick=()=>profileMenu();
+  const nav=el('aside',{className:'reference-sidebar'},el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'})),referenceNav(true),userPanel);
   const top=el('header',{className:'reference-topbar'},el('input',{className:'reference-search',placeholder:'⌕  Kullanıcı, sunucu veya içerik ara…'}),btn('＋ Yeni mesaj',newDm,'main'));
   const content=el('section',{className:'reference-message-content'},el('div',{className:'reference-message-heading'},el('small',{textContent:'MUHABBET / MESAJ MERKEZİ'}),el('h1',{textContent:'Mesajların'}),el('p',{textContent:'Arkadaşlarınla sohbetlerin burada. Eski dar menü yerine yeni neon tasarım.'})),el('div',{className:'reference-message-list'},...(cards.length?cards:[el('p',{textContent:'Henüz sohbetin yok. Yeni mesaj ile arkadaşına yaz.'})])));
-  root.replaceChildren(el('div',{className:'reference-home'},nav,el('div',{className:'reference-content'},top,content)));
+  root.replaceChildren(el('div',{className:'reference-home compact-nav'},nav,el('div',{className:'reference-content'},top,content)));
 }
 async function refreshSocial(){const d=await api('feedList',{mode:socialMode});socialPosts=d.posts;socialFollowing=d.following;socialFollowers=d.followers;renderSocial();}
 async function showSocialNotifications(){try{const d=await api('feedNotifications');modal('Bildirimler',d.notifications.length?d.notifications.map(n=>el('div',{className:'notification-row'},socialAvatar(n.author),el('span',{textContent:(n.author?.name||'Bir kullanıcı')+({like:' gönderini beğendi',comment:' gönderine yorum yaptı',follow:' seni takip etmeye başladı',follow_request:' sana takip isteği gönderdi',follow_accepted:' takip isteğini kabul etti',story_view:' hikâyeni görüntüledi'}[n.type]||' etkileşimde bulundu')}))):[el('p',{textContent:'Henüz bildirimin yok.'})]);}catch(e){toast(e.message);}}
 
 function renderRail() {
-  const home = btn('💬', () => openGuild(null), !guildId && !socialMode ? 'on' : '', 'Özel mesajlar');
-  if (S.dms.some((d) => unread(d.id))) home.append(el('span', { className: 'dot' }));
-  const social = btn('✦', () => openSocial('following'), socialMode === 'following' ? 'on' : '', 'Akış');
-  const discover = btn('⌕', () => openSocial('explore'), socialMode === 'explore' ? 'on' : '', 'Keşfet');
-  $('rail').replaceChildren(home, social, discover, ...S.guilds.map((g) => {
+  const links = [
+    navIconButton('house','Akış',() => openSocial('following'),socialMode === 'following'),
+    navIconButton('compass','Keşfet',() => openSocial('explore'),socialMode === 'explore'),
+    navIconButton('message-circle','Mesajlar',openReferenceMessages,socialMode === 'messages'),
+    navIconButton('server','Sunucular',openReferenceServers,socialMode === 'servers'),
+    navIconButton('settings','Ayarlar',settings,false)
+  ];
+  const divider=el('div',{className:'rail-divider','aria-hidden':'true'});
+  $('rail').replaceChildren(...links,divider,...S.guilds.map((g) => {
     const b = btn(g.icon ? '' : [...g.name][0].toLocaleUpperCase('tr-TR'), () => openGuild(g.id), g.id === guildId ? 'on' : '', g.name);
     if (g.icon) b.style.backgroundImage = `url(/media/${g.icon})`;
     if (g.channels.some((c) => unread(c.id))) b.append(el('span', { className: 'dot' }));
     return b;
-  }), btn('＋', addGuild, '', 'Sunucu oluştur veya katıl'));
+  }), navIconButton('plus','Sunucu oluştur veya katıl',addGuild,false));
 }
-
 function renderSide() {
   const me = S.me;
   const mebar = $('mebar');
@@ -1718,10 +1741,11 @@ function profileCard(u) {
 }
 function profileMenu() {
   const panel = $('profileMenu');
+  if (panel.parentElement !== document.body) document.body.append(panel);
   if (!panel.hidden) { panel.hidden = true; return; }
   const me = S.me;
-  const status = el('select', {}, ...[['online','🟢 Çevrimiçi'],['idle','🌙 Boşta'],['dnd','⛔ Rahatsız etmeyin'],['invisible','⚫ Görünmez']].map(([v,t]) => el('option',{value:v,textContent:t})));
-  status.value = me.status;
+  const status = el('select', {}, ...[['online','🟢 Çevrimiçi'],['idle','🌙 Uzakta / Boşta'],['dnd','⛔ Rahatsız etmeyin'],['invisible','⚫ Çevrimdışı (Görünmez)']].map(([v,t]) => el('option',{value:v,textContent:t})));
+  status.value = ['online','idle','dnd','invisible'].includes(me.status) ? me.status : 'online';
   const top = el('div',{className:'quick-profile'},avatar(me,false,true),el('div',{},el('b',{textContent:me.name}),el('small',{textContent:'@'+me.username}),el('p',{textContent:me.about || 'Hakkında bir şey yazmadın.'})));
   // Ses kontrol düğmelerini yalnızca gerçekten bir ses kanalına bağlıyken göster.
   const voiceActions = voice.channel ? el('div',{className:'quick-voice'},btn(voice.muted ? '🔇' : '🎤',()=>{voice.muted=!voice.muted;applyMic();sendVoice();renderVoiceBar();profileMenu();},'ghost','Mikrofonu aç/kapat'),btn(voice.deaf ? '🙉' : '🎧',()=>{voice.deaf=!voice.deaf;voice.muted=voice.deaf||voice.muted;applyMic();applyAudio();sendVoice();renderVoiceBar();profileMenu();},'ghost','Sesi aç/kapat')) : null;
@@ -1729,9 +1753,9 @@ function profileMenu() {
     btn('Profil ve kullanıcı ayarları',()=>{panel.hidden=true;settings();},'quick-menu-item'),
     btn('Çıkış yap',()=>{panel.hidden=true;run('logout').then(logoutLocal);},'quick-menu-item quick-logout'));
   panel.hidden = false;
-  status.onchange = async () => { try { const next=status.value; await api('profile',{status:next}); S.me.status=next; const label=$('mebar')?.querySelector('.profile-status-label'); if(label) label.textContent=({online:'● Çevrimiçi',idle:'☾ Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Görünmez'})[next]; toast('Durumun güncellendi'); } catch(e){ toast(e.message); } };
+  status.onchange = async () => { const next=status.value; status.disabled=true; try { await api('profile',{status:next}); S.me.status=next; const labels={online:'● Çevrimiçi',idle:'☾ Uzakta / Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Çevrimdışı'}; document.querySelectorAll('.profile-status-label,.reference-status').forEach(n=>n.textContent=labels[next]); const a=$('mebar')?.querySelector('.avatar'); if(a)a.dataset.status=next; toast('Durumun güncellendi'); } catch(e){ toast('Durum değiştirilemedi: '+e.message); status.value=S.me.status||'online'; } finally { status.disabled=false; } };
 }
-document.addEventListener('click',(e)=>{if(!e.target.closest('#mebar')&&!e.target.closest('#profileMenu')) $('profileMenu')?.setAttribute('hidden','');});
+document.addEventListener('click',(e)=>{if(!e.target.closest('#mebar')&&!e.target.closest('.reference-user')&&!e.target.closest('#profileMenu')) $('profileMenu')?.setAttribute('hidden','');});
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&$('profileMenu')) $('profileMenu').hidden=true;});
 
 async function settings() {
