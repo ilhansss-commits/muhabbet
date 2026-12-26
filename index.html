@@ -900,7 +900,7 @@ async function renderSocial() {
     }, 'ghost'),
     el('span', { className: 'social-counts', textContent: `${socialFollowing.length} takip · ${socialFollowers.length} takipçi` })
   ) : null;
-  const visiblePosts = socialMode === 'explore' ? socialPosts.filter(p => p.user !== S.me.id) : socialPosts;
+  const visiblePosts = socialMode === 'explore' ? socialPosts.filter(p => p.user !== S.me.id) : socialPosts.filter(p => p.user === S.me.id || socialFollowing.includes(p.user));
   const cards = visiblePosts.map(p => {
     const author = p.author || userOf(p.user), mine = p.user === S.me.id;
     const top = el('div', { className: 'post-top' },
@@ -941,7 +941,7 @@ async function renderSocial() {
   const empty = el('div', { className: 'social-empty' },
     el('div', { textContent: '✦', className: 'empty-star' }),
     el('h2', { textContent: socialMode === 'explore' ? 'Henüz keşfedilecek gönderi yok' : 'Akışın şimdilik sessiz' }),
-    el('p', { textContent: socialMode === 'explore' ? 'İlk paylaşımı sen yap ve Muhabbet’i canlandır.' : 'Keşfet’e göz atıp yeni insanları takip edebilirsin.' }),
+    el('p', { textContent: socialMode === 'explore' ? 'Henüz başkalarının herkese açık paylaşımı yok.' : 'Takip ettiklerinin paylaşımı burada görünür. Yeni kişiler keşfet.' }),
     socialMode === 'following' && btn('Keşfet’e git', () => openSocial('explore'), 'main')
   );
   const center = el('div',{className:'social-center'}, el('div',{className:'social-compose-card'},socialAvatar(S.me),el('div',{className:'social-compose-placeholder',textContent:'Ne düşünüyorsun?'}),btn('▧ Fotoğraf',()=>document.getElementById('socialText')?.focus(),'ghost')), ...(socialMode === 'following' ? [composer, storyStrip, tabs] : []), ...(cards.length ? cards : [empty]), ...(socialMode === 'explore' ? [el('div', { className: 'social-explore-note', textContent: 'Herkese açık paylaşımlar · Muhabbet topluluğu' })] : []));
@@ -956,7 +956,7 @@ async function renderSocial() {
   const friends=friendRows(onlineFriends);
   const right=el('aside',{className:'social-right'},el('section',{className:'social-side-card'},el('h3',{textContent:'Çevrimiçi Arkadaşların · '+onlineFriends.length}),...(friends.length?friends:[el('p',{className:'social-side-empty',textContent:'Şu anda çevrimiçi arkadaşın yok.'})]),btn('Tüm arkadaşları gör',()=>modal('Arkadaşların',[...(friendRows(allFriends)),...(allFriends.length?[]:[el('p',{textContent:'Arkadaş listen boş.'})])]),'ghost')));
 
-  const nav=el('aside',{className:'reference-sidebar'},el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'})),el('nav',{className:'reference-nav'},btn('◉  Keşfet',()=>openSocial('explore'),'reference-active'),btn('▤  Akış',()=>openSocial('following'),'reference-link'),btn('▣  Mesajlar',()=>openReferenceMessages(),'reference-link'),btn('♧  Sunucular',openReferenceServers,'reference-link'),el('div',{className:'reference-nav-sep'}),btn('⚙  Ayarlar',settings,'reference-link'),),el('div',{className:'reference-user'},socialAvatar(S.me),el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username}),el('small',{className:'reference-status',textContent:({online:'● Çevrimiçi',idle:'☾ Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Görünmez',offline:'○ Çevrimdışı'})[S.me.status||'online']}))));
+  const nav=el('aside',{className:'reference-sidebar'},el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'})),el('nav',{className:'reference-nav'},btn('◉  Keşfet',()=>openSocial('explore'),socialMode==='explore'?'reference-active':'reference-link'),btn('▤  Akış',()=>openSocial('following'),socialMode==='following'?'reference-active':'reference-link'),btn('▣  Mesajlar',()=>openReferenceMessages(),'reference-link'),btn('♧  Sunucular',openReferenceServers,'reference-link'),el('div',{className:'reference-nav-sep'}),btn('⚙  Ayarlar',settings,'reference-link'),),el('div',{className:'reference-user'},socialAvatar(S.me),el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username}),el('small',{className:'reference-status',textContent:({online:'● Çevrimiçi',idle:'☾ Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Görünmez',offline:'○ Çevrimdışı'})[S.me.status||'online']}))));
   const topbar=el('header',{className:'reference-topbar'},el('input',{className:'reference-search',placeholder:'⌕  Kullanıcı, sunucu veya içerik ara…',onkeydown:e=>{if(e.key==='Enter')toast('Arama: '+e.target.value);}}),btn('♧',showSocialNotifications,'ghost reference-bell','Bildirimler'));
   const homeShell=el('div',{className:'reference-home'},nav,el('div',{className:'reference-content'},topbar,el('div',{className:'social-wrap social-layout'},center,right))); const userPanel=homeShell.querySelector('.reference-user'); if(userPanel){userPanel.style.cursor='pointer';userPanel.title='Durumunu ve kullanıcı menünü aç';userPanel.onclick=()=>profileMenu();} root.replaceChildren(homeShell);
 }
@@ -965,7 +965,7 @@ function openReferenceServers(){
   $('app').classList.remove('dm-home'); $('app').classList.add('social-home'); renderRail(); renderSide();
   $('stage').hidden=$('messages').hidden=$('composer').hidden=$('members').hidden=true; $('feedView').hidden=false; $('mainHead').replaceChildren();
   const brand=el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'}));
-  const links=el('nav',{className:'reference-nav'},btn('◉  Keşfet',()=>openSocial('explore'),'reference-link'),btn('▤  Akış',()=>openSocial('following'),'reference-link'),btn('▣  Mesajlar',openReferenceMessages,'reference-link'),btn('♧  Sunucular',openReferenceServers,'reference-active'),el('div',{className:'reference-nav-sep'}),btn('⚙  Ayarlar',settings,'reference-link'));
+  const links=el('nav',{className:'reference-nav'},btn('◉  Keşfet',()=>openSocial('explore'),socialMode==='explore'?'reference-active':'reference-link'),btn('▤  Akış',()=>openSocial('following'),socialMode==='following'?'reference-active':'reference-link'),btn('▣  Mesajlar',openReferenceMessages,'reference-link'),btn('♧  Sunucular',openReferenceServers,'reference-active'),el('div',{className:'reference-nav-sep'}),btn('⚙  Ayarlar',settings,'reference-link'));
   const userCopy=el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username}),el('small',{className:'reference-status',textContent:({online:'● Çevrimiçi',idle:'☾ Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Görünmez'})[S.me.status||'online']}));
   const userPanel=el('div',{className:'reference-user'},socialAvatar(S.me),userCopy); userPanel.onclick=()=>profileMenu();
   const nav=el('aside',{className:'reference-sidebar'},brand,links,userPanel);
@@ -985,7 +985,7 @@ function openReferenceMessages(){
 function renderReferenceMessages(){
   const root=$('feedView'); if(!root||socialMode!=='messages')return;
   const cards=(S.dms||[]).map(d=>{ const u=dmOther(d); const info=el('span',{className:'reference-dm-copy'},el('b',{textContent:u.name}),el('small',{textContent:'@'+u.username+' · '+(u.status==='online'?'Çevrimiçi':'Sohbet')})); return el('button',{className:'reference-dm-card',onclick:()=>openChannel(null,d.id)},avatar(u,false,true),info,el('span',{className:'reference-dm-open',textContent:'Sohbeti aç'})); });
-  const nav=el('aside',{className:'reference-sidebar'},el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'})),el('nav',{className:'reference-nav'},btn('◉  Keşfet',()=>openSocial('explore'),'reference-link'),btn('▤  Akış',()=>openSocial('following'),'reference-link'),btn('▣  Mesajlar',openReferenceMessages,'reference-active'),btn('♧  Sunucular',openReferenceServers,'reference-link'),el('div',{className:'reference-nav-sep'}),btn('⚙  Ayarlar',settings,'reference-link'),),el('div',{className:'reference-user'},socialAvatar(S.me),el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username}))));
+  const nav=el('aside',{className:'reference-sidebar'},el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'})),el('nav',{className:'reference-nav'},btn('◉  Keşfet',()=>openSocial('explore'),socialMode==='explore'?'reference-active':'reference-link'),btn('▤  Akış',()=>openSocial('following'),socialMode==='following'?'reference-active':'reference-link'),btn('▣  Mesajlar',openReferenceMessages,'reference-active'),btn('♧  Sunucular',openReferenceServers,'reference-link'),el('div',{className:'reference-nav-sep'}),btn('⚙  Ayarlar',settings,'reference-link'),),el('div',{className:'reference-user'},socialAvatar(S.me),el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username}))));
   const top=el('header',{className:'reference-topbar'},el('input',{className:'reference-search',placeholder:'⌕  Kullanıcı, sunucu veya içerik ara…'}),btn('＋ Yeni mesaj',newDm,'main'));
   const content=el('section',{className:'reference-message-content'},el('div',{className:'reference-message-heading'},el('small',{textContent:'MUHABBET / MESAJ MERKEZİ'}),el('h1',{textContent:'Mesajların'}),el('p',{textContent:'Arkadaşlarınla sohbetlerin burada. Eski dar menü yerine yeni neon tasarım.'})),el('div',{className:'reference-message-list'},...(cards.length?cards:[el('p',{textContent:'Henüz sohbetin yok. Yeni mesaj ile arkadaşına yaz.'})])));
   root.replaceChildren(el('div',{className:'reference-home'},nav,el('div',{className:'reference-content'},top,content)));
@@ -1010,7 +1010,7 @@ function renderSide() {
   const me = S.me;
   const mebar = $('mebar');
   if (!mebar) return;
-  mebar.replaceChildren(avatar(me, false, true), el('div', { className: 'grow profile-trigger', title: 'Kullanıcı menüsü' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username })), btn('⚙️', settings, 'ghost', 'Kullanıcı ayarları'));
+  mebar.replaceChildren(avatar(me, false, true), el('div', { className: 'grow profile-trigger', title: 'Durum ve kullanıcı menüsü' }, el('b', { textContent: me.name }), el('br'), el('small', { textContent: '@' + me.username }), el('br'), el('small', { className:'profile-status-label', textContent: ({online:'● Çevrimiçi',idle:'☾ Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Görünmez'})[me.status] || '○ Çevrimdışı' })));
   mebar.title = 'Kullanıcı menüsünü aç';
   $('side').append(mebar);
   mebar.onclick = (e) => { if (!e.target.closest('button')) profileMenu(); };
@@ -1728,7 +1728,7 @@ function profileMenu() {
     btn('Profil ve kullanıcı ayarları',()=>{panel.hidden=true;settings();},'quick-menu-item'),
     btn('Çıkış yap',()=>{panel.hidden=true;run('logout').then(logoutLocal);},'quick-menu-item quick-logout'));
   panel.hidden = false;
-  status.onchange = () => api('profile',{status:status.value}).then(()=>toast('Durumun güncellendi'),e=>toast(e.message));
+  status.onchange = async () => { try { const next=status.value; await api('profile',{status:next}); S.me.status=next; const label=$('mebar')?.querySelector('.profile-status-label'); if(label) label.textContent=({online:'● Çevrimiçi',idle:'☾ Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Görünmez'})[next]; toast('Durumun güncellendi'); } catch(e){ toast(e.message); } };
 }
 document.addEventListener('click',(e)=>{if(!e.target.closest('#mebar')&&!e.target.closest('#profileMenu')) $('profileMenu')?.setAttribute('hidden','');});
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&$('profileMenu')) $('profileMenu').hidden=true;});
@@ -2094,3 +2094,15 @@ start();
 </style>
 
 <style>.reference-guild-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:20px}.reference-guild-card{display:flex;align-items:center;gap:12px;text-align:left;padding:18px;border:1px solid #302765;border-radius:16px;background:#10132d;color:#f3efff;cursor:pointer}.reference-guild-card:hover{border-color:#8a4bff;background:#17183b}.reference-guild-card b{flex:1}.reference-guild-card small{color:#898db2}.reference-user{cursor:pointer}.reference-user:hover{border-color:#7a45ff;background:#17183b}</style>
+
+<style id="muhabbet-navigation-consistency-fix">
+/* Keep the existing server/channel functionality, but carry the social neon skin into it. */
+#app:not(.social-home){background:#07091b!important;color:#f2efff}
+#app:not(.social-home) #rail{background:#080a1b!important;border-right:1px solid #25214d!important}
+#app:not(.social-home) #side{background:#0b0d22!important;border-right:1px solid #25214d!important}
+#app:not(.social-home) #mainHead,#app:not(.social-home) #stage{background:#080a1b!important;border-color:#25214d!important}
+#app:not(.social-home) .channel-item.active,#app:not(.social-home) .guild-item.on{background:linear-gradient(110deg,#5924c9,#282b8e)!important;border:1px solid #7746ff!important}
+#app:not(.social-home) #mebar{border:1px solid #30265d!important;border-radius:14px!important;background:#11132b!important}
+#app:not(.social-home) #mebar .profile-status-label{font-size:10px;color:#a9a0dd}
+#profileMenu select{background:#10122b;color:#eee;border:1px solid #493b8a;border-radius:8px;padding:8px}
+</style>
