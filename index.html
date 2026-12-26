@@ -824,6 +824,7 @@ function render() {
   const dmHome = !guildId && !channelId && !socialMode;
   $('app').classList.toggle('dm-home', dmHome);
   $('app').classList.toggle('social-home', !!socialMode);
+  $('app').classList.toggle('reference-chat-view', !socialMode && (!!guildId || !!channelId));
   renderRail();
   renderSide();
   if (socialMode) { if (socialMode === 'messages') renderReferenceMessages(); else renderSocial(); $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true; $('feedView').hidden = false; return; }
@@ -2105,4 +2106,22 @@ start();
 #app:not(.social-home) #mebar{border:1px solid #30265d!important;border-radius:14px!important;background:#11132b!important}
 #app:not(.social-home) #mebar .profile-status-label{font-size:10px;color:#a9a0dd}
 #profileMenu select{background:#10122b;color:#eee;border:1px solid #493b8a;border-radius:8px;padding:8px}
+</style>
+
+<style>
+/* Consistent neon skin for existing DM, server and channel views */
+#app.reference-chat-view{background:#07091b!important;color:#f2efff!important}
+#app.reference-chat-view #rail{background:#080a1b!important;border-right:1px solid #25214d!important}
+#app.reference-chat-view #side{background:#0b0d22!important;border-right:1px solid #25214d!important}
+#app.reference-chat-view #main{background:#07091b!important}
+#app.reference-chat-view #mainHead{background:#090a20!important;border-bottom:1px solid #282452!important;color:#f1edff}
+#app.reference-chat-view #stage,#app.reference-chat-view #messages{background:#07091b!important}
+#app.reference-chat-view .channel-item.active,#app.reference-chat-view .item.on,#app.reference-chat-view .guild-item.on{background:linear-gradient(110deg,#5924c9,#282b8e)!important;border:1px solid #7746ff!important;color:#fff!important}
+#app.reference-chat-view #composer .bar{background:#11132b!important;border:1px solid #30265d!important;border-radius:16px!important}
+#app.reference-chat-view .msg{border-radius:12px}
+#app.reference-chat-view #mebar{border:1px solid #30265d!important;border-radius:14px!important;background:#11132b!important;cursor:pointer}
+#app.reference-chat-view #mebar:hover{border-color:#7a45ff!important;background:#17183b!important}
+#app.reference-chat-view dialog{background:#10122b!important;border:1px solid #30265d!important;color:#f2efff!important}
+#app.reference-chat-view button{transition:background .16s,border-color .16s,transform .12s}
+#app.reference-chat-view button:hover{border-color:#7541ff}
 </style>
