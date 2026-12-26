@@ -494,6 +494,20 @@ input:focus,textarea:focus{border-color:#8b5cff;box-shadow:0 0 0 3px #783dff25,0
 .compact-nav .reference-sidebar .reference-user{justify-content:center!important;width:56px;padding:8px!important}
 @media(max-width:900px){.reference-home{grid-template-columns:64px minmax(0,1fr)!important}.reference-sidebar{display:flex!important;width:64px!important;padding:12px 5px!important}.compact-nav .reference-nav .nav-icon-button{width:48px;height:48px;min-width:48px}}
 
+
+/* Final icon alignment and transparent notification bell */
+.compact-nav .reference-nav .nav-icon-button,
+#rail .nav-icon-button{display:grid!important;place-items:center!important;box-sizing:border-box}
+.compact-nav .reference-nav .nav-icon-button .icon,
+#rail .nav-icon-button .icon{width:25px;height:25px;display:grid;place-items:center;line-height:0}
+.compact-nav .reference-nav .nav-icon-button .icon svg,
+#rail .nav-icon-button .icon svg{width:23px!important;height:23px!important;display:block;overflow:visible}
+.notification-trigger{background:transparent!important;border:1px solid #ffffff18!important;box-shadow:none!important;backdrop-filter:none!important;color:#c9c6e9!important}
+.notification-trigger .icon{width:22px;height:22px;display:grid;place-items:center}
+.notification-trigger .icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7}
+.notification-trigger:hover{background:#ffffff08!important;border-color:#9284ff55!important;box-shadow:0 0 14px #714cff18!important;color:#fff!important}
+.reference-bell{border-radius:50%!important}
+
 </style>
 </head>
 <body>
@@ -564,13 +578,14 @@ const ICONS = {
   '💬':'message-circle','🎤':'mic','🎧':'headphones','＋':'plus','✏️':'pencil','⚙️':'settings','⚙':'settings','⋯':'more-horizontal','👋':'hand','🔊':'volume-2','🔒':'lock','📞':'phone','🔍':'search','📌':'pin','🎨':'palette','👥':'users','➕':'plus','😀':'smile','↩️':'reply','🗑️':'trash-2','🗑':'trash-2','📎':'paperclip','🔇':'mic-off','🙉':'headphones','📷':'camera','🖥️':'monitor','☰':'menu','👍':'thumbs-up','❤️':'heart','😂':'laugh','😮':'surprise','😢':'frown','🔥':'flame','✏':'pencil','＋':'plus'
 };
 const PATHS = {
-  'message-circle':'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/>' ,'compass':'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/>','house':'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z"/>','server':'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>',
-  'plus':'<path d="M12 5v14M5 12h14"/>','settings':'<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/>',
+  'bell':'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/>','message-circle':'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8v.5Z"/>' ,'compass':'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/>','house':'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z"/>','server':'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>',
+  'plus':'<path d="M12 5v14M5 12h14"/>','settings':'<path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.6 1.3 1-1.5 2.6-1.6-.6a7.8 7.8 0 0 1-1.5.9l-.3 1.7h-3l-.3-1.7a7.8 7.8 0 0 1-1.5-.9l-1.6.6-1.5-2.6 1.3-1a7.6 7.6 0 0 1 0-1.8l-1.3-1 1.5-2.6 1.6.6a7.8 7.8 0 0 1 1.5-.9l.3-1.7h3l.3 1.7a7.8 7.8 0 0 1 1.5.9l1.6-.6 1.5 2.6-1.3 1a7.6 7.6 0 0 1 0 1.8Z"/><path d="M12 2.5v1.4M12 20.1v1.4M2.5 12h1.4M20.1 12h1.4"/>',
   'pencil':'<path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15l-.8 5Z"/>','more-horizontal':'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>','hand':'<path d="M8 12V5a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v9-6a2 2 0 0 1 4 0v9a7 7 0 0 1-7 7h-1a7 7 0 0 1-5-2l-3-3a2 2 0 0 1 3-3l2 2"/>',
   'volume-2':'<path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>','lock':'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>','phone':'<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5.1 3h3a2 2 0 0 1 2 1.7l.5 2.7a2 2 0 0 1-.6 1.9L8.1 11a16 16 0 0 0 4.9 4.9l1.7-1.9a2 2 0 0 1 1.9-.6l2.7.5a2 2 0 0 1 1.7 2Z"/>','search':'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>','pin':'<path d="m16 3 5 5-4 1-4 4-1 5-2-2-4 4-1-1 4-4-2-2 5-1 4-4 1-5Z"/>','palette':'<path d="M12 22a10 10 0 1 1 10-10c0 2-1 3-3 3h-2a2 2 0 0 0-2 2c0 1 1 2 1 3 0 1-1 2-4 2Z"/><path d="M7.5 10h.01M10 6.5h.01M14 6.5h.01M17 10h.01"/>','users':'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/>','smile':'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>','reply':'<path d="m9 17-5-5 5-5M4 12h10a6 6 0 0 1 6 6v1"/>','trash-2':'<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>','paperclip':'<path d="m21 11.5-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.5-8.5"/>','mic-off':'<path d="m3 3 18 18M9 9v3a3 3 0 0 0 5.1 2.1M15 9V5a3 3 0 0 0-5.8-1M5 10v2a7 7 0 0 0 12 5M12 19v3m-4 0h8"/>','headphones':'<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v7H5a2 2 0 0 1-2-2v-5Zm18 0h-4v7h2a2 2 0 0 0 2-2v-5Z"/>' ,'mic':'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/>','camera':'<path d="M14 5h-4l-2 3H4a2 2 0 0 0-2 2v9h20v-9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3"/>','monitor':'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>','menu':'<path d="M4 6h16M4 12h16M4 18h16"/>','thumbs-up':'<path d="M7 10v12H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3Zm0 0 5-8a3 3 0 0 1 2 3l-1 5h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/>','heart':'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>','laugh':'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9h.01M15 9h.01"/>','surprise':'<circle cx="12" cy="12" r="10"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><ellipse cx="12" cy="15" rx="2" ry="3"/>','frown':'<circle cx="12" cy="12" r="10"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01"/>','flame':'<path d="M8 14c0-3 3-4 3-8 4 3 6 6 5 10a4 4 0 0 1-8 0c0-1 .3-1.5 0-2Z"/><path d="M12 22a7 7 0 0 0 7-7c0-2-1-4-3-6"/>'
 };
 function iconNode(name){const svg=el('span',{className:'icon',innerHTML:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]||''}</svg>`});return svg;}
 function navIconButton(name,label,onclick,active=false){const b=el('button',{type:'button',className:'nav-icon-button'+(active?' on':''),title:label,ariaLabel:label,onclick});b.append(iconNode(name));return b;}
+function notificationButton(extraClass=''){const b=el('button',{type:'button',className:'ghost notification-trigger '+extraClass,title:'Bildirimler',ariaLabel:'Bildirimler',onclick:showSocialNotifications});b.append(iconNode('bell'));return b;}
 function referenceNav(compact=false){const nav=el('nav',{className:'reference-nav'});const actions=[['compass','Keşfet',()=>openSocial('explore'),'explore'],['house','Akış',()=>openSocial('following'),'following'],['message-circle','Mesajlar',openReferenceMessages,'messages'],['server','Sunucular',openReferenceServers,'servers'],['settings','Ayarlar',settings,'settings']];for(const [ic,label,fn,key] of actions){let b;if(compact)b=navIconButton(ic,label,fn,socialMode===key);else{b=el('button',{type:'button',className:'reference-link'+(socialMode===key?' reference-active':''),title:label,onclick:fn},iconNode(ic),el('span',{textContent:label}));}b.classList.add('reference-link');nav.append(b);}return nav;}
 const btn = (text, onclick, className = '', title = '') => { const b=el('button',{type:'button',onclick,className,title}); const raw=String(text??''); const glyph=Object.keys(ICONS).sort((a,b)=>b.length-a.length).find(k=>raw.startsWith(k)); if(glyph){b.append(iconNode(ICONS[glyph]));const rest=raw.slice(glyph.length).trim();if(rest)b.append(document.createTextNode(' '+rest));}else b.textContent=raw;return b; };
 
@@ -865,7 +880,7 @@ async function openSocial(mode) {
   renderSide();
   $('stage').hidden = $('messages').hidden = $('composer').hidden = $('members').hidden = true;
   $('feedView').hidden = false;
-  $('mainHead').replaceChildren(el('input',{className:'social-global-search',placeholder:'Kullanıcı, sunucu veya içerik ara…',ariaLabel:'Genel arama'}),btn('🔔',showSocialNotifications,'ghost notification-trigger reference-bell','Bildirimler'));
+  $('mainHead').replaceChildren(el('input',{className:'social-global-search',placeholder:'Kullanıcı, sunucu veya içerik ara…',ariaLabel:'Genel arama'}),notificationButton('reference-bell'));
   $('feedView').innerHTML = '<div class="social-loading">Muhabbet dünyası yükleniyor…</div>';
   try {
     const modeAtRequest = socialMode;
@@ -977,7 +992,7 @@ async function renderSocial() {
   const right=el('aside',{className:'social-right'},el('section',{className:'social-side-card'},el('h3',{textContent:'Çevrimiçi Arkadaşların · '+onlineFriends.length}),...(friends.length?friends:[el('p',{className:'social-side-empty',textContent:'Şu anda çevrimiçi arkadaşın yok.'})]),btn('Tüm arkadaşları gör',()=>modal('Arkadaşların',[...(friendRows(allFriends)),...(allFriends.length?[]:[el('p',{textContent:'Arkadaş listen boş.'})])]),'ghost')));
 
   const nav=el('aside',{className:'reference-sidebar'},el('div',{className:'reference-brand'},el('span',{className:'reference-logo',textContent:'M'}),el('b',{textContent:'Muhabbet'})),referenceNav(false),el('div',{className:'reference-user'},socialAvatar(S.me),el('div',{className:'reference-user-copy'},el('b',{textContent:S.me.name}),el('small',{textContent:'@'+S.me.username}),el('small',{className:'reference-status',textContent:({online:'● Çevrimiçi',idle:'☾ Boşta',dnd:'⊖ Rahatsız etmeyin',invisible:'○ Görünmez',offline:'○ Çevrimdışı'})[S.me.status||'online']}))));
-  const topbar=el('header',{className:'reference-topbar'},el('input',{className:'reference-search',placeholder:'⌕  Kullanıcı, sunucu veya içerik ara…',onkeydown:e=>{if(e.key==='Enter')toast('Arama: '+e.target.value);}}),btn('♧',showSocialNotifications,'ghost reference-bell','Bildirimler'));
+  const topbar=el('header',{className:'reference-topbar'},el('input',{className:'reference-search',placeholder:'⌕  Kullanıcı, sunucu veya içerik ara…',onkeydown:e=>{if(e.key==='Enter')toast('Arama: '+e.target.value);}}),notificationButton('reference-bell'));
   const homeShell=el('div',{className:'reference-home'},nav,el('div',{className:'reference-content'},topbar,el('div',{className:'social-wrap social-layout'},center,right))); const userPanel=homeShell.querySelector('.reference-user'); if(userPanel){userPanel.style.cursor='pointer';userPanel.title='Durumunu ve kullanıcı menünü aç';userPanel.onclick=()=>profileMenu();} root.replaceChildren(homeShell);
 }
 function openReferenceServers(){
@@ -2112,13 +2127,55 @@ start();
 
 <style>
 .reference-message-content{max-width:1050px;margin:42px auto;padding:0 30px;color:#f2efff}.reference-message-heading small{color:#9b8bff;letter-spacing:2px;font-weight:800}.reference-message-heading h1{font-size:36px;margin:12px 0}.reference-message-heading p{color:#8f91ad}.reference-message-list{display:grid;gap:12px;margin-top:30px}.reference-dm-card{display:flex;align-items:center;gap:14px;text-align:left;padding:17px 20px;border:1px solid #282650;border-radius:17px;background:linear-gradient(110deg,#11132d,#101020);color:#f4f1ff;cursor:pointer}.reference-dm-card:hover{border-color:#7545ff;box-shadow:0 0 22px #5c2bff28}.reference-dm-copy{display:flex;flex-direction:column;flex:1}.reference-dm-copy small{color:#898db2;margin-top:4px}.reference-dm-open{background:linear-gradient(110deg,#7c2cff,#287dff);padding:9px 14px;border-radius:10px;font-size:12px}@media(max-width:900px){.reference-message-content{padding:20px 14px;margin:12px auto}}
+
+/* Final icon alignment and transparent notification bell */
+.compact-nav .reference-nav .nav-icon-button,
+#rail .nav-icon-button{display:grid!important;place-items:center!important;box-sizing:border-box}
+.compact-nav .reference-nav .nav-icon-button .icon,
+#rail .nav-icon-button .icon{width:25px;height:25px;display:grid;place-items:center;line-height:0}
+.compact-nav .reference-nav .nav-icon-button .icon svg,
+#rail .nav-icon-button .icon svg{width:23px!important;height:23px!important;display:block;overflow:visible}
+.notification-trigger{background:transparent!important;border:1px solid #ffffff18!important;box-shadow:none!important;backdrop-filter:none!important;color:#c9c6e9!important}
+.notification-trigger .icon{width:22px;height:22px;display:grid;place-items:center}
+.notification-trigger .icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7}
+.notification-trigger:hover{background:#ffffff08!important;border-color:#9284ff55!important;box-shadow:0 0 14px #714cff18!important;color:#fff!important}
+.reference-bell{border-radius:50%!important}
+
 </style>
 
 <style>
 .reference-bell{background:transparent!important;border:0!important;box-shadow:none!important;color:#b9aaff!important;font-size:20px!important;padding:8px 12px!important;min-width:38px;opacity:.9}.reference-bell:hover{background:#181638!important;border:1px solid #29245a!important;opacity:1}.reference-status{margin-top:4px;color:#8f91b8!important;font-size:10px!important}.reference-user{cursor:pointer;transition:border-color .18s,background .18s}.reference-user:hover{border-color:#7a45ff;background:#17183b}.reference-server-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #292653;border-radius:12px;background:#10122b;margin:8px 0;color:#eee}.reference-server-row b{flex:1}.reference-server-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#30206b;color:#a98cff}#app.social-home .social-right{grid-template-columns:minmax(0,1fr)!important}
+
+/* Final icon alignment and transparent notification bell */
+.compact-nav .reference-nav .nav-icon-button,
+#rail .nav-icon-button{display:grid!important;place-items:center!important;box-sizing:border-box}
+.compact-nav .reference-nav .nav-icon-button .icon,
+#rail .nav-icon-button .icon{width:25px;height:25px;display:grid;place-items:center;line-height:0}
+.compact-nav .reference-nav .nav-icon-button .icon svg,
+#rail .nav-icon-button .icon svg{width:23px!important;height:23px!important;display:block;overflow:visible}
+.notification-trigger{background:transparent!important;border:1px solid #ffffff18!important;box-shadow:none!important;backdrop-filter:none!important;color:#c9c6e9!important}
+.notification-trigger .icon{width:22px;height:22px;display:grid;place-items:center}
+.notification-trigger .icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7}
+.notification-trigger:hover{background:#ffffff08!important;border-color:#9284ff55!important;box-shadow:0 0 14px #714cff18!important;color:#fff!important}
+.reference-bell{border-radius:50%!important}
+
 </style>
 
-<style>.reference-guild-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:20px}.reference-guild-card{display:flex;align-items:center;gap:12px;text-align:left;padding:18px;border:1px solid #302765;border-radius:16px;background:#10132d;color:#f3efff;cursor:pointer}.reference-guild-card:hover{border-color:#8a4bff;background:#17183b}.reference-guild-card b{flex:1}.reference-guild-card small{color:#898db2}.reference-user{cursor:pointer}.reference-user:hover{border-color:#7a45ff;background:#17183b}</style>
+<style>.reference-guild-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:20px}.reference-guild-card{display:flex;align-items:center;gap:12px;text-align:left;padding:18px;border:1px solid #302765;border-radius:16px;background:#10132d;color:#f3efff;cursor:pointer}.reference-guild-card:hover{border-color:#8a4bff;background:#17183b}.reference-guild-card b{flex:1}.reference-guild-card small{color:#898db2}.reference-user{cursor:pointer}.reference-user:hover{border-color:#7a45ff;background:#17183b}
+/* Final icon alignment and transparent notification bell */
+.compact-nav .reference-nav .nav-icon-button,
+#rail .nav-icon-button{display:grid!important;place-items:center!important;box-sizing:border-box}
+.compact-nav .reference-nav .nav-icon-button .icon,
+#rail .nav-icon-button .icon{width:25px;height:25px;display:grid;place-items:center;line-height:0}
+.compact-nav .reference-nav .nav-icon-button .icon svg,
+#rail .nav-icon-button .icon svg{width:23px!important;height:23px!important;display:block;overflow:visible}
+.notification-trigger{background:transparent!important;border:1px solid #ffffff18!important;box-shadow:none!important;backdrop-filter:none!important;color:#c9c6e9!important}
+.notification-trigger .icon{width:22px;height:22px;display:grid;place-items:center}
+.notification-trigger .icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7}
+.notification-trigger:hover{background:#ffffff08!important;border-color:#9284ff55!important;box-shadow:0 0 14px #714cff18!important;color:#fff!important}
+.reference-bell{border-radius:50%!important}
+
+</style>
 
 <style id="muhabbet-navigation-consistency-fix">
 /* Keep the existing server/channel functionality, but carry the social neon skin into it. */
@@ -2130,6 +2187,20 @@ start();
 #app:not(.social-home) #mebar{border:1px solid #30265d!important;border-radius:14px!important;background:#11132b!important}
 #app:not(.social-home) #mebar .profile-status-label{font-size:10px;color:#a9a0dd}
 #profileMenu select{background:#10122b;color:#eee;border:1px solid #493b8a;border-radius:8px;padding:8px}
+
+/* Final icon alignment and transparent notification bell */
+.compact-nav .reference-nav .nav-icon-button,
+#rail .nav-icon-button{display:grid!important;place-items:center!important;box-sizing:border-box}
+.compact-nav .reference-nav .nav-icon-button .icon,
+#rail .nav-icon-button .icon{width:25px;height:25px;display:grid;place-items:center;line-height:0}
+.compact-nav .reference-nav .nav-icon-button .icon svg,
+#rail .nav-icon-button .icon svg{width:23px!important;height:23px!important;display:block;overflow:visible}
+.notification-trigger{background:transparent!important;border:1px solid #ffffff18!important;box-shadow:none!important;backdrop-filter:none!important;color:#c9c6e9!important}
+.notification-trigger .icon{width:22px;height:22px;display:grid;place-items:center}
+.notification-trigger .icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7}
+.notification-trigger:hover{background:#ffffff08!important;border-color:#9284ff55!important;box-shadow:0 0 14px #714cff18!important;color:#fff!important}
+.reference-bell{border-radius:50%!important}
+
 </style>
 
 <style>
@@ -2148,4 +2219,18 @@ start();
 #app.reference-chat-view dialog{background:#10122b!important;border:1px solid #30265d!important;color:#f2efff!important}
 #app.reference-chat-view button{transition:background .16s,border-color .16s,transform .12s}
 #app.reference-chat-view button:hover{border-color:#7541ff}
+
+/* Final icon alignment and transparent notification bell */
+.compact-nav .reference-nav .nav-icon-button,
+#rail .nav-icon-button{display:grid!important;place-items:center!important;box-sizing:border-box}
+.compact-nav .reference-nav .nav-icon-button .icon,
+#rail .nav-icon-button .icon{width:25px;height:25px;display:grid;place-items:center;line-height:0}
+.compact-nav .reference-nav .nav-icon-button .icon svg,
+#rail .nav-icon-button .icon svg{width:23px!important;height:23px!important;display:block;overflow:visible}
+.notification-trigger{background:transparent!important;border:1px solid #ffffff18!important;box-shadow:none!important;backdrop-filter:none!important;color:#c9c6e9!important}
+.notification-trigger .icon{width:22px;height:22px;display:grid;place-items:center}
+.notification-trigger .icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7}
+.notification-trigger:hover{background:#ffffff08!important;border-color:#9284ff55!important;box-shadow:0 0 14px #714cff18!important;color:#fff!important}
+.reference-bell{border-radius:50%!important}
+
 </style>
